@@ -1713,6 +1713,22 @@ at the cost of your ability.</string>
   <string name="TouOptionTransporterGetUsesFromTasks">Get More Uses From Completing Tasks</string>
   <!-- Transporter Feedback -->
     <string name="TownOfUsMira.Role.TransporterYouWereTransported">You were transported!</string>
+  <!-- Cartographer - Crewmate Investigative -->
+  <string name="TownOfUsMira.Role.Cartographer">Cartographer</string>
+  <string name="TownOfUsMira.Role.Cartographer.IntroBlurb">Chart the paths through the ship</string>
+  <string name="TownOfUsMira.Role.Cartographer.MedDescription">Place markers and review who passed them.</string>
+  <string name="TownOfUsMira.Role.Cartographer.TabDescription">Place markers to record the players who cross them.</string>
+  <string name="TownOfUsMira.Role.Cartographer.WikiDescription">The Cartographer is a Crewmate Investigative role that places markers around the map. At the next meeting, they privately receive the most recent players to cross each marker.</string>
+  <string name="TownOfUsMira.Role.CartographerPlaceMarker">Mark</string>
+  <string name="TownOfUsMira.Role.CartographerReportTitle">Cartographer Report</string>
+  <string name="TownOfUsMira.Role.CartographerMarkerLabel">Marker</string>
+  <string name="TownOfUsMira.Role.CartographerNoEntries">No players recorded</string>
+  <string name="TownOfUsMira.Role.CartographerNoMarkers">You did not place any markers this round.</string>
+  <string name="TouOptionCartographerMarkerCooldown">Marker Cooldown</string>
+  <string name="TouOptionCartographerMarkersPerRound">Markers Per Round</string>
+  <string name="TouOptionCartographerMarkerRadius">Marker Radius</string>
+  <string name="TouOptionCartographerEntriesPerMarker">Players Recorded Per Marker</string>
+
   <!-- Trapper - Crewmate Investigative -->
     <!-- Trapper Wiki / Abilities -->
     <string name="TownOfUsMira.Role.Trapper">Trapper</string>
