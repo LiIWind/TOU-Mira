@@ -1342,4 +1342,19 @@ Nie można z tobą wchodzić w interakcję.</string>
   <string name="TownOfUsMira.TownOfPolus.Role.Engineer.IntroBlurb">Dbaj o placówkę</string>
   <string name="TownOfUsMira.TownOfPolus.Role.Engineer.TabDescription">Ukończ swoje zadania.[nl]Możesz naprawić 1 sabotaż.</string>
   <string name="TownOfUsMira.TownOfPolus.Role.Engineer.WikiDescription">Inżynier jest Załogantem potrafiącym naprawić jeden sabotaż na grę, niezależnie od tego gdzie się znajduje.</string>
+  <!-- Corruptor - Impostor Support -->
+  <string name="TownOfUsMira.Role.Corruptor">Skaziciel</string>
+  <string name="TownOfUsMira.Role.Corruptor.IntroBlurb">Zamień zadania w pułapki</string>
+  <string name="TownOfUsMira.Role.Corruptor.MedDescription">Skaż konsole zadań, aby ukarać członków załogi, którzy z nich korzystają.</string>
+  <string name="TownOfUsMira.Role.Corruptor.TabDescription">Skaż konsolę zadania. Następny członek załogi, który tam skończy zadanie, straci postęp i zostanie oznaczony dla Intruzów.</string>
+  <string name="TownOfUsMira.Role.Corruptor.WikiDescription">Skaziciel to Intruz Wsparcia, który potrafi skażać konsole zadań. Skażone konsole widzą tylko Intruzi. Następny członek załogi z prawdziwymi zadaniami, który ukończy zadanie na skażonej konsoli, ma to zadanie zresetowane, zostaje oznaczony dla Intruzów, a skażenie zostaje zużyte.</string>
+  <string name="TownOfUsMira.Role.CorruptorCorrupt">Skaż</string>
+  <string name="TownOfUsMira.Role.CorruptorCorrupt.WikiDescription">Skaż konsolę zadania, przy której stoisz. Jednocześnie może być aktywna tylko ograniczona liczba skażeń.</string>
+  <string name="TownOfUsMira.Role.CorruptorVictimNotification">Skażona konsola cofnęła Twoje zadanie!</string>
+  <string name="TouOptionCorruptorCorruptCooldown">Odnowienie Skażania</string>
+  <string name="TouOptionCorruptorMaxActiveCorruptions">Maks. Aktywnych Skażeń</string>
+  <string name="TouOptionCorruptorResetTaskProgress">Resetuj Postęp Zadania</string>
+  <string name="TouOptionCorruptorMarkDuration">Czas Oznaczenia (0 = Do Spotkania)</string>
+  <string name="TouOptionCorruptorVictimIsNotified">Ofiara Dostaje Powiadomienie</string>
+  <string name="TouOptionCorruptorCorruptionsPersistThroughMeetings">Skażenia Trwają Po Spotkaniach</string>
 </resources>

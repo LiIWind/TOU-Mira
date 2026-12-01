@@ -162,6 +162,10 @@ public enum TownOfUsRpc : uint
     DraftCreateNotif,
     DraftBroadcastRecap,
     DraftShuffleLimitedNotification,
+
+    // Corruptor
+    CorruptConsole,
+    TriggerCorruption,
 }
 
 internal enum TownOfUsInternalRpc : uint

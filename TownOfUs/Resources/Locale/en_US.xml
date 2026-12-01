@@ -4058,4 +4058,19 @@ No one can interact with you.</string>
   <string name="TouRoleGroupNeutral">Neutral Roles</string>
   <string name="TouRoleGroupImpostor">Impostor Roles</string>
   
+  <!-- Corruptor - Impostor Support -->
+  <string name="TownOfUsMira.Role.Corruptor">Corruptor</string>
+  <string name="TownOfUsMira.Role.Corruptor.IntroBlurb">Turn tasks into traps</string>
+  <string name="TownOfUsMira.Role.Corruptor.MedDescription">Corrupt task consoles to punish the Crewmates who use them.</string>
+  <string name="TownOfUsMira.Role.Corruptor.TabDescription">Corrupt a task console. The next Crewmate to finish a task there loses their progress and is marked for the Impostors.</string>
+  <string name="TownOfUsMira.Role.Corruptor.WikiDescription">The Corruptor is an Impostor Support role that can corrupt task consoles. Corrupted consoles are only visible to Impostors. The next Crewmate with real tasks to complete a task on a corrupted console has that task reset, is marked for the Impostors, and the corruption is used up.</string>
+  <string name="TownOfUsMira.Role.CorruptorCorrupt">Corrupt</string>
+  <string name="TownOfUsMira.Role.CorruptorCorrupt.WikiDescription">Corrupt the task console you are standing at. You can only have a limited number of corruptions active at once.</string>
+  <string name="TownOfUsMira.Role.CorruptorVictimNotification">A corrupted console undid your task!</string>
+  <string name="TouOptionCorruptorCorruptCooldown">Corrupt Cooldown</string>
+  <string name="TouOptionCorruptorMaxActiveCorruptions">Max Active Corruptions</string>
+  <string name="TouOptionCorruptorResetTaskProgress">Reset Task Progress</string>
+  <string name="TouOptionCorruptorMarkDuration">Mark Duration (0 = Until Meeting)</string>
+  <string name="TouOptionCorruptorVictimIsNotified">Victim Is Notified</string>
+  <string name="TouOptionCorruptorCorruptionsPersistThroughMeetings">Corruptions Persist Through Meetings</string>
 </resources>
