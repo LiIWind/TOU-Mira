@@ -69,8 +69,8 @@ public sealed class PhotographerSnapButton : TownOfUsRoleButton<PhotographerRole
 
         if (options.IncludeDeadBodies)
         {
-            // Decoy fake bodies never appear in photos.
-            foreach (var body in DeadBodyUtils.RealBodies())
+            // Includes the Decoy's fake bodies on purpose: a photo shows them exactly like real ones.
+            foreach (var body in UnityEngine.Object.FindObjectsOfType<DeadBody>())
             {
                 Vector2 pos = body.TruePosition;
                 if (!IsInView(localPos, pos, viewDistance))
@@ -79,7 +79,8 @@ public sealed class PhotographerSnapButton : TownOfUsRoleButton<PhotographerRole
                 }
 
                 // The body's look is set on its own renderer (Rotting etc. recolour it), so read it from there and
-                // never from the owner's live cosmetics.
+                // never from the owner's live cosmetics. The look impostors see on a fake body (transparency, outline) is not
+                // part of the body colour, so it never shows on a photo.
                 var tint = body.bodyRenderers != null && body.bodyRenderers.Length > 0 && body.bodyRenderers[0] != null
                     ? body.bodyRenderers[0].material.GetColor(PlayerMaterial.BodyColor)
                     : Color.grey;
