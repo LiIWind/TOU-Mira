@@ -10,27 +10,52 @@ using TownOfUs.Networking;
 using TownOfUs.Options.Roles.Neutral;
 using TownOfUs.Roles.Neutral;
 using UnityEngine;
-using Random = UnityEngine.Random;
 
 namespace TownOfUs.Modules;
-
-public enum DealerBetKind : byte
-{
-    Normal,
-    AllIn
-}
 
 public enum DealerBetState : byte
 {
     Pending,
-    WonDouble,
-    LostVote,
-    WonImmunity,
-    LostLife
+    Spinning,
+    Finished
+}
+
+public enum DealerBetOutcome : byte
+{
+    TargetDies,
+    DealerDies,
+    Jackpot
+}
+
+public sealed class DealerBet(byte dealerId, byte targetId)
+{
+    public byte DealerId { get; } = dealerId;
+    public byte TargetId { get; } = targetId;
+    public DealerBetState State { get; set; } = DealerBetState.Pending;
+    public DealerColor Choice { get; set; }
+    public byte Pocket { get; set; }
+
+    /// <summary>
+    /// Gets or sets the time spent in the current state.
+    /// </summary>
+    public float Elapsed { get; set; }
+
+    public DealerBetOutcome Outcome
+    {
+        get
+        {
+            if (DealerWheel.GetColor(Pocket) != Choice)
+            {
+                return DealerBetOutcome.TargetDies;
+            }
+
+            return Choice is DealerColor.Green ? DealerBetOutcome.Jackpot : DealerBetOutcome.DealerDies;
+        }
+    }
 }
 
 /// <summary>
-/// Meeting-scoped bet state, kept on every client. Only the host's copy decides the outcome of the vote.
+/// Meeting-scoped bets, kept on every client so that a new host can finish them. Only one bet is open at a time.
 /// </summary>
 public static class DealerBets
 {
@@ -42,69 +67,76 @@ public static class DealerBets
     // How long the host waits past the target's own timeout before choosing for them (unresponsive client, dummy).
     private const float HostGracePeriod = 3f;
 
-    // Pending bets are resolved this long before voting time runs out, so they never outlive the vote.
-    private const float VotingEndMargin = 1.5f;
+    // A new bet needs this much time to choose a colour before the wheel has to spin.
+    private const float MinChoiceTime = 4f;
+
+    // The wheel starts this long before voting time runs out, so the bet does not outlive the vote.
+    private const float VotingEndMargin = DealerWheelOverlay.TotalSeconds + 1.5f;
 
     // Coroutines started for an earlier meeting stop once this changes.
     private static int _meetingToken;
-    private static bool _resolvingAll;
+    private static bool _spinningAll;
 
-    public static Dictionary<byte, DealerBetState> ByTarget { get; } = [];
-
-    /// <summary>
-    /// Gets the id of the Dealer who made the bet, by target id.
-    /// </summary>
-    public static Dictionary<byte, byte> DealerByTarget { get; } = [];
+    public static Dictionary<byte, DealerBet> ByTarget { get; } = [];
 
     /// <summary>
-    /// Gets the targets whose forced vote arrived while their bet was pending. Kept on every client in case the host changes.
+    /// Gets the targets whose forced vote arrived while their bet was open. Kept on every client in case the host changes.
     /// </summary>
     public static HashSet<byte> HeldForcedVotes { get; } = [];
+
+    /// <summary>
+    /// Gets or sets the player who hit green. Lasts until the next lobby, because it decides the winner.
+    /// </summary>
+    public static byte? JackpotWinnerId { get; set; }
 
     public static bool IsVotingPhase => MeetingHud.Instance &&
                                         MeetingHud.Instance.state is MeetingHud.MeetingStates.NotVoted
                                             or MeetingHud.MeetingStates.Voted;
 
-    public static bool IsPending(byte playerId)
+    public static bool AnyOpen => ByTarget.Values.Any(x => x.State is not DealerBetState.Finished);
+
+    /// <summary>
+    /// Whether the player has a bet that is not finished. They cannot vote until it is.
+    /// </summary>
+    public static bool IsOpen(byte playerId)
     {
-        return ByTarget.TryGetValue(playerId, out var state) && state is DealerBetState.Pending;
+        return ByTarget.TryGetValue(playerId, out var bet) && bet.State is not DealerBetState.Finished;
     }
 
-    public static bool IsVoteBlocked(byte playerId)
+    public static bool CanStartBet()
     {
-        return ByTarget.TryGetValue(playerId, out var state) &&
-               state is DealerBetState.Pending or DealerBetState.LostVote;
+        return IsVotingPhase && !AnyOpen && GetVotingTimeLeft() > VotingEndMargin + MinChoiceTime;
     }
 
     public static void Clear()
     {
         _meetingToken++;
-        _resolvingAll = false;
+        _spinningAll = false;
         ByTarget.Clear();
-        DealerByTarget.Clear();
         HeldForcedVotes.Clear();
         DealerBetPrompt.CloseActive();
+        DealerWheelOverlay.CloseActive();
     }
 
     public static void Begin(byte dealerId, byte targetId)
     {
-        ByTarget[targetId] = DealerBetState.Pending;
-        DealerByTarget[targetId] = dealerId;
-        Coroutines.Start(CoWatchBet(targetId, _meetingToken));
+        var bet = new DealerBet(dealerId, targetId);
+        ByTarget[targetId] = bet;
+        Coroutines.Start(CoWatchBet(bet, _meetingToken));
     }
 
     /// <summary>
-    /// Silently drops a bet that has not been resolved yet.
+    /// Silently drops a bet that is not finished.
     /// </summary>
     public static void Cancel(byte targetId)
     {
-        if (!IsPending(targetId))
+        if (!IsOpen(targetId))
         {
             return;
         }
 
         ByTarget.Remove(targetId);
-        DealerByTarget.Remove(targetId);
+        DealerWheelOverlay.CloseActive();
 
         if (PlayerControl.LocalPlayer && PlayerControl.LocalPlayer.PlayerId == targetId)
         {
@@ -112,57 +144,59 @@ public static class DealerBets
         }
     }
 
-    public static void CancelAllPending()
+    public static void CancelAllOpen()
     {
-        foreach (var targetId in ByTarget.Keys.Where(IsPending).ToList())
+        foreach (var targetId in ByTarget.Keys.Where(IsOpen).ToList())
         {
             Cancel(targetId);
         }
     }
 
-    public static DealerBetKind GetRandomKind()
-    {
-        return OptionGroupSingleton<DealerOptions>.Instance.AllInOptionEnabled && Random.value < 0.5f
-            ? DealerBetKind.AllIn
-            : DealerBetKind.Normal;
-    }
-
     /// <summary>
-    /// Flips the coin and sends the outcome to everyone. Host only.
+    /// Spins the wheel and shows it to everyone. Host only.
     /// </summary>
-    public static void HostResolve(PlayerControl target, DealerBetKind kind)
+    public static void HostSpin(PlayerControl target, DealerColor choice)
     {
-        if (!AmongUsClient.Instance.AmHost || !IsVotingPhase || !IsPending(target.PlayerId))
+        if (!AmongUsClient.Instance.AmHost || !IsVotingPhase ||
+            !ByTarget.TryGetValue(target.PlayerId, out var bet) || bet.State is not DealerBetState.Pending)
         {
             return;
         }
 
-        if (!IsStillBettable(target))
+        if (!IsStillValid(bet))
         {
             Cancel(target.PlayerId);
             HostCastHeldVote(target);
             return;
         }
 
-        var options = OptionGroupSingleton<DealerOptions>.Instance;
-        var won = Random.value < options.CoinWinChance / 100f;
-
-        DealerBetState state;
-        if (kind is DealerBetKind.AllIn && options.AllInOptionEnabled)
+        var allowed = choice is DealerColor.Red or DealerColor.Black ||
+                      (choice is DealerColor.Green && OptionGroupSingleton<DealerOptions>.Instance.GreenBetEnabled);
+        if (!allowed)
         {
-            state = won ? DealerBetState.WonImmunity : DealerBetState.LostLife;
-        }
-        else
-        {
-            state = won ? DealerBetState.WonDouble : DealerBetState.LostVote;
+            choice = DealerWheel.GetRandomChoice();
         }
 
-        DealerRole.RpcResolveBet(PlayerControl.LocalPlayer, target.PlayerId, (byte)state);
+        DealerRole.RpcSpinWheel(PlayerControl.LocalPlayer, target.PlayerId, (byte)choice, DealerWheel.Spin());
+    }
 
-        if (state is DealerBetState.LostLife)
+    /// <summary>
+    /// Applies the result once the wheel has stopped. Host only.
+    /// </summary>
+    private static void HostFinish(DealerBet bet, PlayerControl target)
+    {
+        DealerRole.RpcFinishBet(PlayerControl.LocalPlayer, bet.TargetId);
+
+        // Same as a failed guess: whoever loses is their own killer.
+        var loser = bet.Outcome switch
         {
-            // Same as a failed guess: the target is their own killer, the Dealer gets no kill.
-            target.RpcMeetingMurder(target, MeetingAnimation.PlayerNameplateAnimation,
+            DealerBetOutcome.TargetDies => target,
+            DealerBetOutcome.DealerDies => MiscUtils.PlayerById(bet.DealerId),
+            _ => null
+        };
+        if (loser != null && loser && !loser.HasDied())
+        {
+            loser.RpcMeetingMurder(loser, MeetingAnimation.PlayerNameplateAnimation,
                 CustomTouMurderRpcs.GetRandomMeetingAnim(DeathAnimType.Nameplate), causeOfDeath: "DealerBet");
         }
 
@@ -187,7 +221,7 @@ public static class DealerBets
             return;
         }
 
-        if (target.Data == null || target.Data.Disconnected || target.HasDied() || IsVoteBlocked(target.PlayerId) ||
+        if (target.Data == null || target.Data.Disconnected || target.HasDied() || IsOpen(target.PlayerId) ||
             target.GetVoteData().VotesRemaining <= 0)
         {
             return;
@@ -197,20 +231,20 @@ public static class DealerBets
     }
 
     /// <summary>
-    /// Resolves every open bet with a random choice on the next frame, then lets the meeting end. Host only.
+    /// Spins for whoever has not chosen yet on the next frame. The meeting ends once the wheel has stopped. Host only.
     /// </summary>
-    public static void HostResolveAllNextFrame()
+    public static void HostSpinAllNextFrame()
     {
-        if (_resolvingAll)
+        if (_spinningAll || ByTarget.Values.All(x => x.State is not DealerBetState.Pending))
         {
             return;
         }
 
-        _resolvingAll = true;
-        Coroutines.Start(CoResolveAll(_meetingToken));
+        _spinningAll = true;
+        Coroutines.Start(CoSpinAll(_meetingToken));
     }
 
-    private static IEnumerator CoResolveAll(int token)
+    private static IEnumerator CoSpinAll(int token)
     {
         yield return null;
 
@@ -219,72 +253,97 @@ public static class DealerBets
             yield break;
         }
 
-        _resolvingAll = false;
-        foreach (var targetId in ByTarget.Keys.Where(IsPending).ToList())
+        _spinningAll = false;
+        foreach (var bet in ByTarget.Values.Where(x => x.State is DealerBetState.Pending).ToList())
         {
-            var target = MiscUtils.PlayerById(targetId);
+            var target = MiscUtils.PlayerById(bet.TargetId);
             if (target)
             {
-                HostResolve(target, GetRandomKind());
+                HostSpin(target, DealerWheel.GetRandomChoice());
             }
 
-            // Anything that could not be resolved must not keep the meeting open.
-            Cancel(targetId);
+            // Anything that could not be spun must not keep the meeting open.
+            if (bet.State is DealerBetState.Pending)
+            {
+                Cancel(bet.TargetId);
+            }
         }
 
-        if (IsVotingPhase)
+        if (IsVotingPhase && !AnyOpen)
         {
             MeetingHud.Instance.CheckForEndVoting();
         }
     }
 
-    private static IEnumerator CoWatchBet(byte targetId, int token)
+    private static IEnumerator CoWatchBet(DealerBet bet, int token)
     {
-        var elapsed = 0f;
         while (true)
         {
             yield return null;
 
-            if (token != _meetingToken || !MeetingHud.Instance || !IsPending(targetId))
+            if (token != _meetingToken || !MeetingHud.Instance || !IsOpen(bet.TargetId))
             {
                 yield break;
             }
 
-            var target = MiscUtils.PlayerById(targetId);
-            if (!IsStillBettable(target))
+            var target = MiscUtils.PlayerById(bet.TargetId);
+            if (!IsStillValid(bet))
             {
-                Cancel(targetId);
+                Cancel(bet.TargetId);
                 HostCastHeldVote(target);
+                if (AmongUsClient.Instance.AmHost && IsVotingPhase)
+                {
+                    MeetingHud.Instance.CheckForEndVoting();
+                }
+
                 yield break;
             }
 
             // Checked every frame so that a new host takes over after a migration.
-            elapsed += Time.deltaTime;
-            if (AmongUsClient.Instance.AmHost && IsVotingPhase &&
-                (elapsed >= OptionGroupSingleton<DealerOptions>.Instance.ChoiceTimeout + HostGracePeriod ||
-                 IsVotingAboutToEnd()))
+            bet.Elapsed += Time.deltaTime;
+            if (!AmongUsClient.Instance.AmHost || !IsVotingPhase)
             {
-                HostResolve(target, GetRandomKind());
-                yield break;
+                continue;
+            }
+
+            if (bet.State is DealerBetState.Spinning)
+            {
+                if (bet.Elapsed >= DealerWheelOverlay.TotalSeconds)
+                {
+                    HostFinish(bet, target!);
+                }
+            }
+            else if (bet.Elapsed >= OptionGroupSingleton<DealerOptions>.Instance.ChoiceTimeout + HostGracePeriod ||
+                     GetVotingTimeLeft() <= VotingEndMargin)
+            {
+                HostSpin(target!, DealerWheel.GetRandomChoice());
             }
         }
     }
 
-    private static bool IsStillBettable(PlayerControl? target)
+    private static bool IsStillValid(DealerBet bet)
     {
-        return target != null && target.Data != null && !target.Data.Disconnected && !target.HasDied() &&
-               !target.HasModifier<JailedModifier>();
-    }
-
-    private static bool IsVotingAboutToEnd()
-    {
-        var options = GameManager.Instance.LogicOptions.TryCast<LogicOptionsNormal>();
-        if (options == null || options.GetVotingTime() <= 0)
+        var target = MiscUtils.PlayerById(bet.TargetId);
+        if (target == null || !target || target.Data == null || target.Data.Disconnected || target.HasDied() ||
+            target.HasModifier<JailedModifier>())
         {
             return false;
         }
 
-        return MeetingHud.Instance.discussionTimer - options.GetDiscussionTime() >=
-               options.GetVotingTime() - VotingEndMargin;
+        // Once the wheel spins, the target's fate no longer depends on the Dealer.
+        var dealer = MiscUtils.PlayerById(bet.DealerId);
+        return bet.State is DealerBetState.Spinning ||
+               (dealer != null && dealer && dealer.Data != null && !dealer.Data.Disconnected && !dealer.HasDied());
+    }
+
+    private static float GetVotingTimeLeft()
+    {
+        var options = GameManager.Instance.LogicOptions.TryCast<LogicOptionsNormal>();
+        if (options == null || options.GetVotingTime() <= 0)
+        {
+            return float.MaxValue;
+        }
+
+        return options.GetVotingTime() - (MeetingHud.Instance.discussionTimer - options.GetDiscussionTime());
     }
 }

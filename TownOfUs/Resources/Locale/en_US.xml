@@ -4086,38 +4086,39 @@ No one can interact with you.</string>
   <string name="TouOptionPhotographerShowMiniMap">Show Mini-Map</string>
   <string name="TownOfUsMira.Role.PhotographerUnknownName">Unknown</string>
 
-  <!-- Dealer - Neutral Benign -->
+  <!-- Dealer - Neutral Evil -->
   <string name="TownOfUsMira.Role.Dealer">Dealer</string>
-  <string name="TownOfUsMira.Role.Dealer.IntroBlurb">Make them bet on their fate</string>
-  <string name="TownOfUsMira.Role.Dealer.MedDescription">Force players to gamble during meetings and survive until the end.</string>
-  <string name="TownOfUsMira.Role.Dealer.TabDescription">Force players into a bet during meetings. Stay alive to win with any faction remaining.</string>
-  <string name="TownOfUsMira.Role.Dealer.WikiDescription">The Dealer is a Neutral Benign role that wins with the winning faction by surviving until the end of the game. During meetings, they can force players who have not voted yet into a bet decided by a coin flip.</string>
+  <string name="TownOfUsMira.Role.Dealer.IntroBlurb">Place your bets, please</string>
+  <string name="TownOfUsMira.Role.Dealer.MedDescription">Force players to bet their life at your roulette wheel during meetings.</string>
+  <string name="TownOfUsMira.Role.Dealer.TabDescription">Force players to your roulette wheel during meetings. You win once enough of them have lost their life, but if they guess the color, you die.</string>
+  <string name="TownOfUsMira.Role.Dealer.WikiDescription">The Dealer is a Neutral Evil role that wins once enough players have died at their roulette wheel. During meetings, they force a player to bet on a color. The wheel has 18 red pockets, 18 black pockets and 1 green pocket. A wrong color kills the player, the right one kills the Dealer. Whoever bets on green and hits it wins the game on the spot.</string>
   <string name="TownOfUsMira.Role.DealerBet">Bet</string>
-  <string name="TownOfUsMira.Role.DealerBet.WikiDescription">Choose a player who has not voted yet. They cannot decline, and cannot vote until they pick a bet. Normal bet: their vote counts twice or is lost. All-in: they cannot be ejected this meeting or they die on the spot. If they take too long, the bet is picked at random.</string>
-  <string name="TownOfUsMira.Role.DealerPromptTitle">The Dealer offers you a bet!</string>
-  <string name="TownOfUsMira.Role.DealerPromptInfo">You cannot decline. Choose your bet, then the coin is flipped.</string>
+  <string name="TownOfUsMira.Role.DealerBet.WikiDescription">Choose a player who has not voted yet. They cannot decline, and cannot vote until the wheel has stopped. If they take too long, red or black is picked for them. Only one wheel can spin at a time.</string>
+  <string name="TownOfUsMira.Role.DealerPromptTitle">The Dealer invites you to the wheel!</string>
+  <string name="TownOfUsMira.Role.DealerPromptInfo">You cannot decline. Bet your life on a color.</string>
   <string name="TownOfUsMira.Role.DealerPromptTimer">Random choice in [seconds]s</string>
-  <string name="TownOfUsMira.Role.DealerBetNormal">Normal Bet</string>
-  <string name="TownOfUsMira.Role.DealerBetNormalInfo">Win: your vote counts twice. Lose: you lose your vote.</string>
-  <string name="TownOfUsMira.Role.DealerBetAllIn">All-In</string>
-  <string name="TownOfUsMira.Role.DealerBetAllInInfo">Win: you cannot be ejected this meeting. Lose: you die.</string>
-  <string name="TownOfUsMira.Role.DealerOfferSent">[player] has to choose a bet.</string>
-  <string name="TownOfUsMira.Role.DealerMessageTitle">Dealer Bet</string>
-  <string name="TownOfUsMira.Role.DealerResultWonDouble">[player] won a normal bet. Their vote counts twice this meeting.</string>
-  <string name="TownOfUsMira.Role.DealerResultLostVote">[player] lost a normal bet. They cannot vote this meeting.</string>
-  <string name="TownOfUsMira.Role.DealerResultWonImmunity">[player] went all-in and won. They cannot be ejected this meeting.</string>
-  <string name="TownOfUsMira.Role.DealerResultLostLife">[player] went all-in and lost their life.</string>
-  <string name="TownOfUsMira.Role.DealerResultSelfWonDouble">You won the bet! Your vote counts twice this meeting.</string>
-  <string name="TownOfUsMira.Role.DealerResultSelfLostVote">You lost the bet. You cannot vote this meeting.</string>
-  <string name="TownOfUsMira.Role.DealerResultSelfWonImmunity">You won the bet! You cannot be ejected this meeting.</string>
-  <string name="TownOfUsMira.Role.DealerResultSelfLostLife">You lost everything, including your life.</string>
+  <string name="TownOfUsMira.Role.DealerColorRed">Red</string>
+  <string name="TownOfUsMira.Role.DealerColorBlack">Black</string>
+  <string name="TownOfUsMira.Role.DealerColorGreen">Green</string>
+  <string name="TownOfUsMira.Role.DealerChoiceInfo">18 of 37 pockets. Hit: the Dealer dies. Miss: you die.</string>
+  <string name="TownOfUsMira.Role.DealerChoiceGreenInfo">1 of 37 pockets. Hit: you win the game. Miss: you die.</string>
+  <string name="TownOfUsMira.Role.DealerWheelBet">[player] bets on [choice]</string>
+  <string name="TownOfUsMira.Role.DealerWheelTargetDies">The house wins!</string>
+  <string name="TownOfUsMira.Role.DealerWheelDealerDies">The Dealer loses!</string>
+  <string name="TownOfUsMira.Role.DealerWheelJackpot">JACKPOT!</string>
+  <string name="TownOfUsMira.Role.DealerOfferSent">[player] has to bet on a color.</string>
+  <string name="TownOfUsMira.Role.DealerCannotBetNow">The wheel cannot be started right now.</string>
+  <string name="TownOfUsMira.Role.DealerMessageTitle">Dealer's Wheel</string>
+  <string name="TownOfUsMira.Role.DealerResultTargetDies">[player] bet on [choice]. The wheel stopped at [number] ([pocket]). [player] loses their life.</string>
+  <string name="TownOfUsMira.Role.DealerResultDealerDies">[player] bet on [choice]. The wheel stopped at [number] ([pocket]). The Dealer loses their life.</string>
+  <string name="TownOfUsMira.Role.DealerResultJackpot">[player] bet on [choice]. The wheel stopped at [number] ([pocket]). [player] wins the game!</string>
+  <string name="TownOfUsMira.Role.DealerJackpotWin">[player] Wins By Jackpot</string>
   <string name="DiedToDealerBet">Lost a Bet</string>
+  <string name="TouOptionDealerVictimsToWin">Victims To Win</string>
   <string name="TouOptionDealerBetsPerMeeting">Bets Per Meeting</string>
   <string name="TouOptionDealerTotalBetsPerGame">Total Bets Per Game (0 = Unlimited)</string>
-  <string name="TouOptionDealerCoinWinChance">Coin Win Chance</string>
-  <string name="TouOptionDealerAllInOptionEnabled">All-In Option Enabled</string>
   <string name="TouOptionDealerChoiceTimeout">Choice Timeout</string>
-  <string name="TouOptionDealerAnnounceBetResults">Announce Bet Results</string>
+  <string name="TouOptionDealerGreenBetEnabled">Players Can Bet On Green</string>
   <string name="TouOptionDealerCanBetOnSamePlayerTwiceInARow">Can Bet On Same Player Twice In A Row</string>
 
   <!-- Decoy - Impostor Support -->

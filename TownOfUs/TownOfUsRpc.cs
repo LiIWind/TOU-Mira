@@ -171,7 +171,8 @@ public enum TownOfUsRpc : uint
     DealerOfferBet,
     DealerConfirmBet,
     DealerChooseBet,
-    DealerResolveBet,
+    DealerSpinWheel,
+    DealerFinishBet,
 
     // Decoy
     PlantDecoy,

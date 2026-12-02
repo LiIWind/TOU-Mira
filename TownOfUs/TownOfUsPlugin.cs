@@ -141,6 +141,7 @@ public partial class TownOfUsPlugin : BasePlugin, IMiraPlugin
     /// </summary>
     public static void RegisterWinConditions()
     {
+        WinConditionRegistry.Register(new DealerJackpotWinCondition());
         WinConditionRegistry.Register(new NeutralRoleWinCondition());
         WinConditionRegistry.Register(new LoversWinCondition());
     }

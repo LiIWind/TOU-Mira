@@ -8,6 +8,7 @@ using MiraAPI.Utilities;
 using Reactor.Networking.Attributes;
 using Reactor.Utilities;
 using Reactor.Utilities.Extensions;
+using TownOfUs.Interfaces;
 using TownOfUs.Modifiers.Crewmate;
 using TownOfUs.Modules;
 using TownOfUs.Modules.Components;
@@ -18,7 +19,7 @@ using UnityEngine;
 namespace TownOfUs.Roles.Neutral;
 
 public sealed class DealerRole(IntPtr cppPtr)
-    : NeutralRole(cppPtr), ITownOfUsRole, IWikiDiscoverable, IDoomable
+    : NeutralRole(cppPtr), ITownOfUsRole, IWikiDiscoverable, IDoomable, IProgressTally
 {
     private MeetingMenu meetingMenu;
 
@@ -27,11 +28,20 @@ public sealed class DealerRole(IntPtr cppPtr)
     public int TotalBets { get; set; }
     public byte LastTargetId { get; set; } = byte.MaxValue;
 
+    /// <summary>
+    /// Gets or sets the number of players who lost their life to this Dealer's wheel.
+    /// </summary>
+    public int Victims { get; set; }
+
+    public bool MetWinCon => Victims >= VictimsRequired;
+
+    private static int VictimsRequired => (int)OptionGroupSingleton<DealerOptions>.Instance.VictimsToWin;
+
     public DoomableType DoomHintType => DoomableType.Trickster;
     public string IdPart => "Dealer";
     public Color RoleColor => TownOfUsColors.Dealer;
     public ModdedRoleTeams Team => ModdedRoleTeams.Custom;
-    public RoleAlignment RoleAlignment => RoleAlignment.NeutralBenign;
+    public RoleAlignment RoleAlignment => RoleAlignment.NeutralEvil;
 
     public CustomRoleConfiguration Configuration => new(this)
     {
@@ -83,7 +93,7 @@ public sealed class DealerRole(IntPtr cppPtr)
 
         ImportantTextTask orCreateTask = PlayerTask.GetOrCreateTask<ImportantTextTask>(playerControl, 0);
         orCreateTask.Text =
-            $"{TownOfUsColors.Neutral.ToTextColor()}{MiraLocaleManager.Get("NeutralBenignTaskHeader")}</color>";
+            $"{TownOfUsColors.Neutral.ToTextColor()}{MiraLocaleManager.Get("NeutralEvilTaskHeader")}</color>";
         orCreateTask.name = "NeutralRoleText";
     }
 
@@ -142,18 +152,33 @@ public sealed class DealerRole(IntPtr cppPtr)
     {
         ResetState();
         DealerBets.Clear();
+        DealerBets.JackpotWinnerId = null;
     }
 
     public override bool DidWin(GameOverReason gameOverReason)
     {
-        return !Player.HasDied();
+        return WinConditionMet();
     }
 
-    // The Dealer never ends the game, they only share the win of whoever does.
     public bool WinConditionMet()
     {
+        return MetWinCon && !Player.HasDied();
+    }
+
+    public bool ProgressOnName(bool localDead, bool inMeeting, bool amOwner, out string progress)
+    {
+        if (amOwner || localDead)
+        {
+            progress = $"{TownOfUsColors.Dealer.ToTextColor()}({Victims}/{VictimsRequired})</color>";
+            return true;
+        }
+
+        progress = string.Empty;
         return false;
     }
+
+    public string ProgressOnSummaryNormal => string.Empty;
+    public string ProgressOnSummaryDetailed => $"({Victims}/{VictimsRequired})";
 
     [HideFromIl2Cpp]
     public void HideBetButton(byte targetId)
@@ -165,6 +190,7 @@ public sealed class DealerRole(IntPtr cppPtr)
     {
         BetsThisMeeting = 0;
         TotalBets = 0;
+        Victims = 0;
         LastTargetId = byte.MaxValue;
     }
 
@@ -180,6 +206,13 @@ public sealed class DealerRole(IntPtr cppPtr)
         if (target == null || IsExempt(voteArea) || !CanVoteNow(target))
         {
             HideBetButton(voteArea.PlayerId);
+            return;
+        }
+
+        // Only one wheel at a time, and not so late that there is no time left to choose. The button stays for later.
+        if (!DealerBets.CanStartBet())
+        {
+            ShowNotification(MiraLocaleManager.Get("TownOfUsMira.Role.DealerCannotBetNow"));
             return;
         }
 
@@ -238,7 +271,7 @@ public sealed class DealerRole(IntPtr cppPtr)
             return;
         }
 
-        if (!PlayerControl.LocalPlayer.IsHost() || !DealerBets.IsVotingPhase || !target)
+        if (!PlayerControl.LocalPlayer.IsHost() || !DealerBets.CanStartBet() || !target)
         {
             return;
         }
@@ -253,7 +286,7 @@ public sealed class DealerRole(IntPtr cppPtr)
     }
 
     /// <summary>
-    /// The host accepted the bet: every client marks it as pending.
+    /// The host accepted the bet: every client opens it.
     /// </summary>
     [MethodRpc((uint)TownOfUsRpc.DealerConfirmBet)]
     public static void RpcConfirmBet(PlayerControl host, byte dealerId, byte targetId)
@@ -310,10 +343,10 @@ public sealed class DealerRole(IntPtr cppPtr)
     }
 
     /// <summary>
-    /// The target chose a bet. Only the host reacts, by flipping the coin.
+    /// The target chose a colour. Only the host reacts, by spinning the wheel.
     /// </summary>
     [MethodRpc((uint)TownOfUsRpc.DealerChooseBet)]
-    public static void RpcChooseBet(PlayerControl target, byte kind)
+    public static void RpcChooseBet(PlayerControl target, byte color)
     {
         if (LobbyBehaviour.Instance)
         {
@@ -323,15 +356,15 @@ public sealed class DealerRole(IntPtr cppPtr)
 
         if (PlayerControl.LocalPlayer.IsHost())
         {
-            DealerBets.HostResolve(target, (DealerBetKind)kind);
+            DealerBets.HostSpin(target, (DealerColor)color);
         }
     }
 
     /// <summary>
-    /// The host shares the outcome of the coin flip.
+    /// The host has spun the wheel: everyone watches it. Nothing happens until it stops.
     /// </summary>
-    [MethodRpc((uint)TownOfUsRpc.DealerResolveBet)]
-    public static void RpcResolveBet(PlayerControl host, byte targetId, byte state)
+    [MethodRpc((uint)TownOfUsRpc.DealerSpinWheel)]
+    public static void RpcSpinWheel(PlayerControl host, byte targetId, byte color, byte pocket)
     {
         if (LobbyBehaviour.Instance)
         {
@@ -340,30 +373,58 @@ public sealed class DealerRole(IntPtr cppPtr)
         }
 
         var target = MiscUtils.PlayerById(targetId);
-        if (!host.IsHost() || !MeetingHud.Instance || !target)
+        if (!host.IsHost() || !MeetingHud.Instance || !target || pocket >= DealerWheel.PocketCount ||
+            !DealerBets.ByTarget.TryGetValue(targetId, out var bet) || bet.State is not DealerBetState.Pending)
         {
             return;
         }
 
-        var betState = (DealerBetState)state;
-        DealerBets.ByTarget[targetId] = betState;
+        bet.Choice = (DealerColor)color;
+        bet.Pocket = pocket;
+        bet.Elapsed = 0f;
+        bet.State = DealerBetState.Spinning;
 
         if (target.AmOwner)
         {
             DealerBetPrompt.CloseActive();
         }
 
-        if (betState is DealerBetState.LostVote)
+        DealerWheelOverlay.Open(MeetingHud.Instance, target.Data.PlayerName, bet);
+    }
+
+    /// <summary>
+    /// The wheel has stopped. Every client works out the same outcome; the host carries out the death.
+    /// </summary>
+    [MethodRpc((uint)TownOfUsRpc.DealerFinishBet)]
+    public static void RpcFinishBet(PlayerControl host, byte targetId)
+    {
+        if (LobbyBehaviour.Instance)
         {
-            target.GetVoteData().VotesRemaining = 0;
-            if (target.AmOwner)
-            {
-                MeetingHud.Instance.SkipVoteButton.VoteComplete = true;
-                MeetingHud.Instance.SkipVoteButton.gameObject.SetActive(false);
-            }
+            MiscUtils.RunAnticheatWarning(host);
+            return;
         }
 
-        ShowResult(target, betState);
+        var target = MiscUtils.PlayerById(targetId);
+        if (!host.IsHost() || !target || !DealerBets.ByTarget.TryGetValue(targetId, out var bet) ||
+            bet.State is not DealerBetState.Spinning)
+        {
+            return;
+        }
+
+        bet.State = DealerBetState.Finished;
+        DealerWheelOverlay.CloseActive();
+
+        var dealer = MiscUtils.PlayerById(bet.DealerId);
+        if (bet.Outcome is DealerBetOutcome.TargetDies && dealer && dealer.Data.Role is DealerRole role)
+        {
+            role.Victims++;
+        }
+        else if (bet.Outcome is DealerBetOutcome.Jackpot)
+        {
+            DealerBets.JackpotWinnerId = targetId;
+        }
+
+        ShowResult(target, bet);
     }
 
     // The host accepted the bet, so it had not received a vote: one that was cast in the meantime does not count.
@@ -399,26 +460,16 @@ public sealed class DealerRole(IntPtr cppPtr)
     }
 
     [HideFromIl2Cpp]
-    private static void ShowResult(PlayerControl target, DealerBetState state)
+    private static void ShowResult(PlayerControl target, DealerBet bet)
     {
-        var isDealer = DealerBets.DealerByTarget.TryGetValue(target.PlayerId, out var dealerId) &&
-                       PlayerControl.LocalPlayer.PlayerId == dealerId;
-        if (!target.AmOwner && !isDealer && !OptionGroupSingleton<DealerOptions>.Instance.AnnounceBetResults)
-        {
-            return;
-        }
-
-        var key = target.AmOwner ? "DealerResultSelf" : "DealerResult";
-        var message = MiraLocaleManager.Get($"TownOfUsMira.Role.{key}{state}")
-            .Replace("<player>", target.Data.PlayerName);
+        var message = MiraLocaleManager.Get($"TownOfUsMira.Role.DealerResult{bet.Outcome}")
+            .Replace("<player>", target.Data.PlayerName)
+            .Replace("<choice>", MiraLocaleManager.Get($"TownOfUsMira.Role.DealerColor{bet.Choice}"))
+            .Replace("<number>", DealerWheel.GetNumber(bet.Pocket).ToString(TownOfUsPlugin.Culture))
+            .Replace("<pocket>", MiraLocaleManager.Get($"TownOfUsMira.Role.DealerColor{DealerWheel.GetColor(bet.Pocket)}"));
         var title =
             $"<color=#{TownOfUsColors.Dealer.ToHtmlStringRGBA()}>{MiraLocaleManager.Get("TownOfUsMira.Role.DealerMessageTitle")}</color>";
         MiscUtils.AddFakeChat(PlayerControl.LocalPlayer.Data, title, message, false, true);
-
-        if (target.AmOwner || isDealer)
-        {
-            ShowNotification(message);
-        }
     }
 
     [HideFromIl2Cpp]

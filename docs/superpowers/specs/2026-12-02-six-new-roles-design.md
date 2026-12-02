@@ -193,32 +193,18 @@ Kolejność budowy *(decyzja autora projektu, od najmniej do najbardziej ryzykow
 
 ---
 
-## 6. Dealer (Krupier) — Neutral Benign
+## 6. Dealer (Krupier) — Neutral Evil
 
-**Idea:** na spotkaniu proponuje graczowi zakład. Gracz **nie może odmówić** — wybiera tylko rodzaj zakładu. Krupier wygrywa, jeśli przeżyje.
+**Wersja 2 (decyzja właściciela, zastępuje zakłady o głos i ochronę).**
 
-**Mechanika**
-- Zdolność na spotkaniu (`MeetingMenu`, jak Doomsayer/Swapper): Krupier wybiera gracza. Warunki: cel żyje, nie jest Krupierem i **jeszcze nie zagłosował**; Krupier może to zrobić tylko w fazie głosowania i limit zakładów na spotkanie z opcji.
-- Od momentu wyboru cel **nie może głosować**, dopóki nie wybierze zakładu. Cel dostaje okienko z dwoma przyciskami (bez „odrzuć”):
-  1. **Zwykły zakład** — rzut monetą: wygrana = głos liczy się podwójnie na tym spotkaniu; przegrana = cel traci głos na tym spotkaniu.
-  2. **Wszystko albo nic** — rzut monetą: wygrana = cel nie może zostać wyrzucony na tym spotkaniu (jeśli wypadnie na niego, nikt nie wylatuje, jak przy Oracle); przegrana = cel ginie od razu na spotkaniu (jak po błędnym zgadywaniu).
-- *Decyzja autora (po recenzji):* śmierć po przegranym „wszystko albo nic” to samobójstwo celu, jak po błędnym zgadywaniu — nie jest zapisana jako zabójstwo Krupiera (Krupier jest Benign i nie zabija). Normalnie wyzwala łańcuch Lovers i dalej idzie zwykłe głosowanie.
-- Brak wyboru w czasie z opcji albo do końca głosowania → wybór losowy *(decyzja autora: cel nie może odmówić, a spotkanie nie może czekać)*.
-- Wynik zna cel i Krupier; reszta tylko przy włączonej opcji ogłaszania. **Decyzja właściciela:** przy włączonym ogłaszaniu dodatkowy głos jest też widoczny wśród głosów w wynikach; przy wyłączonym liczy się, ale pozostaje ukryty.
-- Rzut monetą wykonuje host *(decyzja autora: wynik wpływa na głosy u wszystkich)*, wynik rozsyłany RPC.
-- Podwójny głos: wzorzec Knighted (`ProcessVotesEvent` / `HandleVoteEvent`). Utrata głosu: `VotesRemaining = 0` (wzorzec Prosecutora). Ochrona: wzorzec Oracle (`ExiledPlayer = null`).
-- Wygrana: Krupier żyje w chwili końca gry → wygrywa razem ze zwycięską drużyną (wzorzec `SurvivorRole.DidWin`). Nie kończy gry sam.
+- Na spotkaniu Krupier wybiera żywego gracza, który jeszcze nie zagłosował. Gracz **nie może odmówić** i nie głosuje, dopóki koło się nie zatrzyma.
+- Koło europejskie: 37 pól, 18 czerwonych, 18 czarnych, 1 zielone.
+- Zły kolor: ginie gracz. Trafione czerwone lub czarne: ginie Krupier. Trafione zielone: gracz od razu wygrywa grę.
+- Śmierć następuje na spotkaniu, po zatrzymaniu koła, i liczy się jak samobójstwo.
+- Krupier wygrywa (koniec gry), gdy zginie wymagana liczba graczy (domyślnie 3), a on żyje.
+- Koło widzą wszyscy; pole losuje host. *Decyzje autora:* naraz jedno koło; brak wyboru = losowo czerwone lub czarne; zakład nie rusza, gdy do końca głosowania jest za mało czasu; śmierć Krupiera przed zakręceniem anuluje zakład, w trakcie kręcenia już nie.
 
-**Opcje**
-| Opcja | Zakres | Domyślnie |
-|---|---|---|
-| Bets Per Meeting | 1–3 | 1 |
-| Total Bets Per Game | 0–10 (0 = bez limitu) | 0 |
-| Coin Win Chance | 10–90 % | 50 % |
-| All-In Option Enabled | on/off (off = cel ma tylko zwykły zakład) | on |
-| Choice Timeout | 5–30 s | 15 |
-| Announce Bet Results | on/off | off |
-| Can Bet On Same Player Twice In A Row | on/off | off |
+**Opcje:** Victims To Win (1–5, 3), Bets Per Meeting (1–3, 1), Total Bets Per Game (0–10, 0 = bez limitu), Choice Timeout (5–30 s, 15), Players Can Bet On Green (on), Can Bet On Same Player Twice In A Row (off).
 
 ---
 
