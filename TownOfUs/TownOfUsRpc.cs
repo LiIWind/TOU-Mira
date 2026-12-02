@@ -166,6 +166,12 @@ public enum TownOfUsRpc : uint
     // Corruptor
     CorruptConsole,
     TriggerCorruption,
+
+    // Dealer
+    DealerOfferBet,
+    DealerConfirmBet,
+    DealerChooseBet,
+    DealerResolveBet,
 }
 
 internal enum TownOfUsInternalRpc : uint
