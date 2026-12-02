@@ -173,6 +173,10 @@ public enum TownOfUsRpc : uint
 
     // Anarchist
     AnarchistSyncProgress,
+
+    // Decoy
+    PlantDecoy,
+    RemoveDecoy,
 }
 
 internal enum TownOfUsInternalRpc : uint

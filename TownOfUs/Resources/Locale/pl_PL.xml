@@ -1420,4 +1420,22 @@ Nie można z tobą wchodzić w interakcję.</string>
   <string name="TouOptionPhotographerShowTimeBeforeMeeting">Pokaż Czas Przed Spotkaniem</string>
   <string name="TouOptionPhotographerShowMiniMap">Pokaż Mini-Mapę</string>
   <string name="TownOfUsMira.Role.PhotographerUnknownName">Nieznany</string>
+
+  <!-- Decoy - Impostor Support -->
+  <string name="TownOfUsMira.Role.Decoy">Przynęta</string>
+  <string name="TownOfUsMira.Role.Decoy.IntroBlurb">Podkładaj ciała tych, którzy żyją</string>
+  <string name="TownOfUsMira.Role.Decoy.MedDescription">Podłóż fałszywe ciało żywego gracza i zasiej chaos.</string>
+  <string name="TownOfUsMira.Role.Decoy.TabDescription">Pobierz próbkę gracza, a potem podłóż fałszywe ciało o jego wyglądzie. Kto je zgłosi, zwoła spotkanie, na którym „ofiara” będzie siedzieć przy stole.</string>
+  <string name="TownOfUsMira.Role.Decoy.WikiDescription">Przynęta to Intruz Wsparcia, który potrafi pobrać próbkę żywego gracza i podłożyć fałszywe ciało o jego wyglądzie. Ciało można zgłosić jak prawdziwe, ale żadna inna zdolność na nie nie działa. Jednocześnie może istnieć tylko jedno fałszywe ciało. Znika ono na początku spotkania, po upływie swojego czasu albo gdy tylko naśladowany gracz naprawdę zginie lub opuści grę.</string>
+  <string name="TownOfUsMira.Role.DecoySample">Próbka</string>
+  <string name="TownOfUsMira.Role.DecoySample.WikiDescription">Zapamiętaj wygląd pobliskiego gracza. Nowa próbka zastępuje poprzednią, a po spotkaniu próbka przepada.</string>
+  <string name="TownOfUsMira.Role.DecoyPlant">Podłóż</string>
+  <string name="TownOfUsMira.Role.DecoyPlant.WikiDescription">Połóż w swoim miejscu fałszywe ciało o zapamiętanym wyglądzie. Jednocześnie możesz mieć tylko jedno fałszywe ciało.</string>
+  <string name="TownOfUsMira.Role.DecoySampleNotif">Pobrano próbkę gracza [player]. Próbka przepadnie po najbliższym spotkaniu.</string>
+  <string name="TouOptionDecoySampleCooldown">Czas Odnowienia Próbki</string>
+  <string name="TouOptionDecoyPlantCooldown">Czas Odnowienia Podłożenia</string>
+  <string name="TouOptionDecoyDecoysPerGame">Fałszywych Ciał Na Grę</string>
+  <string name="TouOptionDecoyDecoyLifetime">Czas Trwania Fałszywego Ciała (0 = Do Spotkania)</string>
+  <string name="TouOptionDecoyImpostorsSeeDecoyAsFake">Intruzi Widzą, Że Ciało Jest Fałszywe</string>
+  <string name="TouOptionDecoyDecoyCanBeReportedByImpostors">Intruzi Mogą Zgłosić Fałszywe Ciało</string>
 </resources>

@@ -45,7 +45,7 @@ public static class MedicEvents
             var showShieldedMedic = mod.AllMedics.Contains(PlayerControl.LocalPlayer) &&
                                     showShielded is MedicOption.Medic or MedicOption.ShieldedAndMedic;
 
-            var body = UnityEngine.Object.FindObjectsOfType<DeadBody>().FirstOrDefault(x =>
+            var body = DeadBodyUtils.RealBodies().FirstOrDefault(x =>
                 x.ParentId == PlayerControl.LocalPlayer.PlayerId && !TutorialManager.InstanceExists);
             var fakePlayer = !TutorialManager.InstanceExists ? MiscUtils.GetFakePlayer(PlayerControl.LocalPlayer.PlayerId) : null;
 

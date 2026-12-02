@@ -15,7 +15,6 @@ using TownOfUs.Roles;
 using TownOfUs.Roles.Crewmate;
 using TownOfUs.Roles.Impostor;
 using UnityEngine;
-using Object = UnityEngine.Object;
 using System.Runtime.CompilerServices;
 using TownOfUs.Interfaces;
 using TownOfUs.Modifiers.Crewmate;
@@ -1237,7 +1236,7 @@ public static class TimeLordRewindSystem
         var cap = Math.Clamp(samplesNeeded, 64, MaxSnapshotSamples);
 
         var seen = new HashSet<byte>();
-        foreach (var body in Object.FindObjectsOfType<DeadBody>())
+        foreach (var body in DeadBodyUtils.RealBodies())
         {
             if (body == null)
             {
@@ -2607,7 +2606,7 @@ return true;*/
             StonedPlayer.FakePlayers.Remove(stonedPlayer);
         }
 
-        var body = Object.FindObjectsOfType<DeadBody>().FirstOrDefault(b => b.ParentId == revived.PlayerId);
+        var body = DeadBodyUtils.RealBodies().FirstOrDefault(b => b.ParentId == revived.PlayerId);
         var pos = revived.GetTruePosition();
         if (body != null)
         {

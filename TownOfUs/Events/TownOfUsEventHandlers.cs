@@ -368,6 +368,12 @@ public static class TownOfUsEventHandlers
             return;
         }
 
+        // A Decoy body has no killer. An old kill record (revived player) must not produce a report about it.
+        if (DeadBodyUtils.IsFakeReport(@event))
+        {
+            return;
+        }
+
         var matches = GameHistory.KilledPlayers.Where(x => x.VictimId == deadPlayerId);
         if (matches.FirstOrDefault() is not { } killer)
         {
@@ -796,7 +802,7 @@ public static class TownOfUsEventHandlers
         }
         else
         {
-            var body = Object.FindObjectsOfType<DeadBody>().FirstOrDefault(x => x.ParentId == target.PlayerId);
+            var body = DeadBodyUtils.RealBodies().FirstOrDefault(x => x.ParentId == target.PlayerId);
 
             if ((target.HasModifier<MiniModifier>() || target.HasModifier<HnsMiniModifier>()) && body != null)
             {

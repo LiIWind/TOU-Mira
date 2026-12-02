@@ -35,7 +35,7 @@ public static class WardenEvents
             var showShieldedWarden = PlayerControl.LocalPlayer.PlayerId == mod.Warden.PlayerId &&
                                      show is FortifyOptions.Warden or FortifyOptions.SelfAndWarden;
 
-            var body = UnityEngine.Object.FindObjectsOfType<DeadBody>().FirstOrDefault(x =>
+            var body = DeadBodyUtils.RealBodies().FirstOrDefault(x =>
                 x.ParentId == PlayerControl.LocalPlayer.PlayerId && !TutorialManager.InstanceExists);
             var fakePlayer = !TutorialManager.InstanceExists ? MiscUtils.GetFakePlayer(PlayerControl.LocalPlayer.PlayerId) : null;
 
