@@ -479,6 +479,14 @@ public static class TimeLordRewindSystem
         }
     }
 
+    /// <summary>
+    /// Whether the task uses up objects on the map, so that it cannot be done again once it was completed.
+    /// </summary>
+    public static bool ConsumesObjects(TaskTypes taskType)
+    {
+        return taskType is TaskTypes.PickUpTowels or TaskTypes.SortRecords or TaskTypes.PutAwayPistols or TaskTypes.PutAwayRifles;
+    }
+
     public static void ConfigureHostTaskUndosFromHistory(float durationSeconds, float historySeconds)
     {
         if (!AmongUsClient.Instance || !AmongUsClient.Instance.AmHost)
@@ -508,7 +516,7 @@ public static class TimeLordRewindSystem
                 var n = normal.Cast<NormalPlayerTask>();
                 var taskType = n.TaskType;
                 // Don't schedule undo for tasks that consume objects
-                if (taskType is TaskTypes.PickUpTowels or TaskTypes.SortRecords or TaskTypes.PutAwayPistols or TaskTypes.PutAwayRifles)
+                if (ConsumesObjects(taskType))
                 {
                     return false;
                 }

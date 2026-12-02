@@ -24,6 +24,8 @@ public sealed class CorruptorCorruptButton : TownOfUsRoleButton<CorruptorRole, C
         return base.CanUse();
     }
 
+    private int _targetIndex = -1;
+
     public override Console? GetTarget()
     {
         if (!ShipStatus.Instance)
@@ -37,11 +39,14 @@ public sealed class CorruptorCorruptButton : TownOfUsRoleButton<CorruptorRole, C
 
         var position = PlayerControl.LocalPlayer.GetTruePosition();
         Console? best = null;
+        _targetIndex = -1;
         var bestDistance = float.MaxValue;
 
-        foreach (var console in ShipStatus.Instance.AllConsoles)
+        var consoles = ShipStatus.Instance.AllConsoles;
+        for (var i = 0; i < consoles.Length; i++)
         {
-            if (console == null || !console || corrupted.Contains(console.ConsoleId))
+            var console = consoles[i];
+            if (console == null || !console || corrupted.Contains(i))
             {
                 continue;
             }
@@ -58,6 +63,7 @@ public sealed class CorruptorCorruptButton : TownOfUsRoleButton<CorruptorRole, C
             }
 
             best = console;
+            _targetIndex = i;
             bestDistance = distance;
         }
 
@@ -78,11 +84,11 @@ public sealed class CorruptorCorruptButton : TownOfUsRoleButton<CorruptorRole, C
 
     protected override void OnClick()
     {
-        if (Target == null)
+        if (Target == null || _targetIndex < 0)
         {
             return;
         }
 
-        CorruptorRole.RpcCorruptConsole(PlayerControl.LocalPlayer, Target.ConsoleId);
+        CorruptorRole.RpcCorruptConsole(PlayerControl.LocalPlayer, _targetIndex);
     }
 }

@@ -18,7 +18,7 @@ public static class CorruptorEvents
     public static void CompleteTaskEventHandler(CompleteTaskEvent @event)
     {
         var player = @event.Player;
-        if (!player.AmOwner || !CorruptorRole.HasRealTasks(player))
+        if (!player.AmOwner || player.HasDied() || !CorruptorRole.HasRealTasks(player))
         {
             return;
         }
@@ -31,46 +31,42 @@ public static class CorruptorEvents
             return;
         }
 
-        var consoleId = FindCorruptedConsole(player, @event.Task, corrupted);
-        if (consoleId == null)
+        var consoleIndex = FindCorruptedConsole(player, @event.Task, corrupted);
+        if (consoleIndex == null)
         {
             return;
         }
 
-        CorruptorRole.RpcTriggerCorruption(player, consoleId.Value, @event.Task.Id);
+        CorruptorRole.RpcTriggerCorruption(player, consoleIndex.Value, @event.Task.Id);
     }
 
+    /// <summary>
+    /// The corrupted console the player is standing at, if it serves the type of the completed task. Tasks completed from
+    /// anywhere else (e.g. by the Taskmaster) trigger nothing.
+    /// </summary>
     private static int? FindCorruptedConsole(PlayerControl player, PlayerTask task, HashSet<int> corrupted)
     {
-        // The task's own console(s). A completed multi-step task may no longer report any.
-        try
+        var position = player.GetTruePosition();
+        int? nearest = null;
+        var nearestDistance = float.MaxValue;
+
+        foreach (var index in corrupted)
         {
-            foreach (var console in task.FindConsoles())
+            var console = CorruptorRole.FindConsole(index);
+            if (console == null || !CorruptorRole.ConsoleServesTask(console, task.TaskType))
             {
-                if (console != null && corrupted.Contains(console.ConsoleId))
-                {
-                    return console.ConsoleId;
-                }
+                continue;
+            }
+
+            var distance = Vector2.Distance(position, console.transform.position);
+            if (distance <= console.UsableDistance + 0.5f && distance < nearestDistance)
+            {
+                nearest = index;
+                nearestDistance = distance;
             }
         }
-        catch
-        {
-            // Fall back to proximity below.
-        }
 
-        // Fallback: the player is standing at the console that matches the task type.
-        if (!ShipStatus.Instance)
-        {
-            return null;
-        }
-
-        var position = player.GetTruePosition();
-        return ShipStatus.Instance.AllConsoles
-            .Where(x => x != null && corrupted.Contains(x.ConsoleId) && CorruptorRole.ConsoleServesTask(x, task.TaskType) &&
-                        Vector2.Distance(position, x.transform.position) <= x.UsableDistance + 0.5f)
-            .OrderBy(x => Vector2.Distance(position, x.transform.position))
-            .Select(x => (int?)x.ConsoleId)
-            .FirstOrDefault();
+        return nearest;
     }
 
     [RegisterEvent]
@@ -123,22 +119,23 @@ public static class CorruptorHudPatch
             return;
         }
 
-        foreach (var console in ShipStatus.Instance.AllConsoles)
+        var consoles = ShipStatus.Instance.AllConsoles;
+        for (var i = 0; i < consoles.Length; i++)
         {
+            var console = consoles[i];
             if (console == null || !console || !console.Image)
             {
                 continue;
             }
 
-            var id = console.ConsoleId;
-            if (corrupted.Contains(id))
+            if (corrupted.Contains(i))
             {
                 var material = console.Image.material;
                 material.SetFloat(Outline, 1f);
                 material.SetColor(OutlineColor, TownOfUsColors.Corruptor);
-                OutlinedConsoles.Add(id);
+                OutlinedConsoles.Add(i);
             }
-            else if (OutlinedConsoles.Remove(id))
+            else if (OutlinedConsoles.Remove(i))
             {
                 console.Image.material.SetFloat(Outline, 0f);
             }

@@ -31,6 +31,7 @@ public static class LobbyBehaviourPatches
         CustomTouMurderRpcs.StoredKillAnimations = [];
         HaunterRole.ResetReveals();
         GameTimerPatch.ResetTimer();
+        CorruptorTaskReset.Clear();
         foreach (var role in GameHistory.AllRoles)
         {
             if (!role || role is not ITownOfUsRole touRole) //This code will shit absolute bricks if this is removed

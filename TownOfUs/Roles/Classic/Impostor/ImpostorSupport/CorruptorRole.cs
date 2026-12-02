@@ -1,4 +1,3 @@
-using System.Collections;
 using Il2CppInterop.Runtime.Attributes;
 using MiraAPI.GameOptions;
 using MiraAPI.Modifiers;
@@ -6,9 +5,9 @@ using MiraAPI.Patches.Stubs;
 using MiraAPI.Roles;
 using MiraAPI.Utilities;
 using Reactor.Networking.Attributes;
-using Reactor.Utilities;
 using TownOfUs.Modifiers.Game;
 using TownOfUs.Modifiers.Impostor;
+using TownOfUs.Modules;
 using TownOfUs.Options.Roles.Impostor;
 using UnityEngine;
 
@@ -17,7 +16,9 @@ namespace TownOfUs.Roles.Impostor;
 public sealed class CorruptorRole(IntPtr cppPtr) : ImpostorRole(cppPtr), ITownOfUsRole, IWikiDiscoverable, IDoomable
 {
     /// <summary>
-    /// Console ids this Corruptor has corrupted. Kept identical on every client by the RPCs below.
+    /// Consoles this Corruptor has corrupted, as indexes in <see cref="ShipStatus.AllConsoles"/> (the same on every client).
+    /// A console's own id is not enough: it only tells apart consoles of the same task type.
+    /// Kept identical on every client by the RPCs below.
     /// </summary>
     [HideFromIl2Cpp]
     public HashSet<int> CorruptedConsoles { get; } = [];
@@ -125,18 +126,22 @@ public sealed class CorruptorRole(IntPtr cppPtr) : ImpostorRole(cppPtr), ITownOf
         return false;
     }
 
-    public static Console? FindConsole(int consoleId)
+    /// <summary>
+    /// The console at the given index in <see cref="ShipStatus.AllConsoles"/>.
+    /// </summary>
+    public static Console? FindConsole(int consoleIndex)
     {
-        if (!ShipStatus.Instance)
+        if (!ShipStatus.Instance || consoleIndex < 0 || consoleIndex >= ShipStatus.Instance.AllConsoles.Length)
         {
             return null;
         }
 
-        return ShipStatus.Instance.AllConsoles.FirstOrDefault(x => x != null && x.ConsoleId == consoleId);
+        var console = ShipStatus.Instance.AllConsoles[consoleIndex];
+        return console ? console : null;
     }
 
     [MethodRpc((uint)TownOfUsRpc.CorruptConsole)]
-    public static void RpcCorruptConsole(PlayerControl corruptor, int consoleId)
+    public static void RpcCorruptConsole(PlayerControl corruptor, int consoleIndex)
     {
         if (LobbyBehaviour.Instance)
         {
@@ -150,11 +155,11 @@ public sealed class CorruptorRole(IntPtr cppPtr) : ImpostorRole(cppPtr), ITownOf
             return;
         }
 
-        role.CorruptedConsoles.Add(consoleId);
+        role.CorruptedConsoles.Add(consoleIndex);
     }
 
     [MethodRpc((uint)TownOfUsRpc.TriggerCorruption)]
-    public static void RpcTriggerCorruption(PlayerControl victim, int consoleId, uint taskId)
+    public static void RpcTriggerCorruption(PlayerControl victim, int consoleIndex, uint taskId)
     {
         if (LobbyBehaviour.Instance)
         {
@@ -163,7 +168,7 @@ public sealed class CorruptorRole(IntPtr cppPtr) : ImpostorRole(cppPtr), ITownOf
         }
 
         var corruptors = CustomRoleUtils.GetActiveRolesOfType<CorruptorRole>()
-            .Where(x => x.CorruptedConsoles.Contains(consoleId))
+            .Where(x => x.CorruptedConsoles.Contains(consoleIndex))
             .ToList();
 
         if (corruptors.Count == 0 || !HasRealTasks(victim))
@@ -172,13 +177,13 @@ public sealed class CorruptorRole(IntPtr cppPtr) : ImpostorRole(cppPtr), ITownOf
         }
 
         // The corruption is consumed.
-        corruptors.ForEach(x => x.CorruptedConsoles.Remove(consoleId));
+        corruptors.ForEach(x => x.CorruptedConsoles.Remove(consoleIndex));
 
         var options = OptionGroupSingleton<CorruptorOptions>.Instance;
 
         if (options.ResetTaskProgress)
         {
-            ResetTask(victim, consoleId, taskId);
+            CorruptorTaskReset.Begin(victim, consoleIndex, taskId);
         }
 
         victim.AddModifier<CorruptedMarkModifier>();
@@ -189,69 +194,6 @@ public sealed class CorruptorRole(IntPtr cppPtr) : ImpostorRole(cppPtr), ITownOf
                 $"<b>{TownOfUsColors.ImpSoft.ToTextColor()}{MiraLocaleManager.Get("TownOfUsMira.Role.CorruptorVictimNotification")}</color></b>",
                 Color.white, new Vector3(0f, 1f, -20f), spr: TouRoleIcons.Blackmailer);
             notif.Text.SetOutlineThickness(0.35f);
-        }
-    }
-
-    private static IEnumerator CoClearTaskInfo(byte playerId, uint taskId)
-    {
-        var elapsed = 0f;
-        while (elapsed < 5f)
-        {
-            var data = GameData.Instance ? GameData.Instance.GetPlayerById(playerId) : null;
-            var info = data?.Tasks?.ToArray().FirstOrDefault(x => x.Id == taskId);
-            if (info == null)
-            {
-                yield break;
-            }
-
-            if (info.Complete)
-            {
-                info.Complete = false;
-                GameData.Instance.RecomputeTaskCounts();
-                if (AmongUsClient.Instance.AmHost)
-                {
-                    data!.MarkDirty();
-                }
-
-                yield break;
-            }
-
-            elapsed += Time.deltaTime;
-            yield return null;
-        }
-    }
-
-    private static void ResetTask(PlayerControl victim, int consoleId, uint taskId)
-    {
-        // Global task bar. The vanilla completion RPC may arrive after this one, so wait (bounded) until
-        // the task is flagged complete on this client, then clear it and recount.
-        Coroutines.Start(CoClearTaskInfo(victim.PlayerId, taskId));
-
-        if (!victim.AmOwner)
-        {
-            return;
-        }
-
-        // Local task state: only the owner has the PlayerTask objects.
-        var task = victim.myTasks.ToArray().FirstOrDefault(x => x.Id == taskId);
-        if (task == null)
-        {
-            return;
-        }
-
-        if (task.TryCast<NormalPlayerTask>() is { } normalTask)
-        {
-            // Multi-step tasks go back to the first step handled by the corrupted console.
-            var step = 0;
-            var console = FindConsole(consoleId);
-            var set = console?.ValidTasks?.FirstOrDefault(x => x.taskType == normalTask.TaskType);
-            if (set != null && set.taskStep != null)
-            {
-                step = set.taskStep.min;
-            }
-
-            normalTask.taskStep = step;
-            normalTask.UpdateArrowAndLocation();
         }
     }
 }

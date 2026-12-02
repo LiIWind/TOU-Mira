@@ -10,6 +10,7 @@ using MiraAPI.Utilities;
 using Reactor.Utilities.Extensions;
 using TownOfUs.GameOver;
 using TownOfUs.Modifiers.Game;
+using TownOfUs.Modules;
 using TownOfUs.Modules.Components;
 using TownOfUs.Options;
 using TownOfUs.Roles.Crewmate;
@@ -26,12 +27,19 @@ public static class LogicGameFlowPatches
 
         if (GameData.Instance.TotalTasks > 0 && GameData.Instance.TotalTasks <= GameData.Instance.CompletedTasks)
         {
+            // A Corruptor may be about to take the last task away again.
+            if (CorruptorTaskReset.HoldTaskWin())
+            {
+                return false;
+            }
+
             Error($"Game ended from Tasks Completed!");
             instance.Manager.RpcEndGame(GameOverReason.CrewmatesByTask, false);
 
             return true;
         }
 
+        CorruptorTaskReset.ReleaseTaskWin();
         return false;
     }
 
@@ -325,7 +333,7 @@ public static class LogicGameFlowPatches
             }
             __instance.Manager.RpcEndGame(endReason2, !DataManager.Player.Ads.HasPurchasedAdRemoval);
         }
-        else
+        else if (!CorruptorTaskReset.IsTaskWinHeld)
         {
             __instance.Manager.CheckEndGameViaTasks();
         }
