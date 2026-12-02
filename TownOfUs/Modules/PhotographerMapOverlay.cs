@@ -59,8 +59,11 @@ public static class PhotographerMapOverlay
 
         var voteArea = __instance.playerStates.FirstOrDefault(x => x.PlayerId == PlayerControl.LocalPlayer.PlayerId)
                        ?? __instance.playerStates.FirstOrDefault();
-        var template = voteArea?.Buttons.transform.GetChild(0).gameObject;
-        if (template == null)
+        var buttons = voteArea?.Buttons;
+        var template = buttons != null && buttons.transform.childCount > 0
+            ? buttons.transform.GetChild(0).gameObject
+            : null;
+        if (template == null || template.GetComponent<PassiveButton>() == null)
         {
             return;
         }
@@ -133,6 +136,17 @@ public static class PhotographerMapOverlay
         UpdateLabel(role.Photos.Count);
     }
 
+    private static Color GetColor(PhotoSubject subject)
+    {
+        var colors = Palette.PlayerColors;
+        if (subject.DisplayedColorId >= 0 && subject.DisplayedColorId < colors.Length)
+        {
+            return colors[subject.DisplayedColorId];
+        }
+
+        return subject.ExactColor ?? Color.grey;
+    }
+
     private static void Show(PhotographerPhoto photo)
     {
         DestroyDots();
@@ -152,14 +166,15 @@ public static class PhotographerMapOverlay
             if (subject.IsBody)
             {
                 renderer.sprite = TouAssets.MapBodySprite;
-                var colors = Palette.PlayerColors;
-                renderer.color = subject.DisplayedColorId >= 0 && subject.DisplayedColorId < colors.Length
-                    ? colors[subject.DisplayedColorId]
-                    : Color.white;
+                renderer.color = GetColor(subject);
+            }
+            else if (subject.DisplayedColorId >= 0)
+            {
+                PlayerMaterial.SetColors(subject.DisplayedColorId, renderer);
             }
             else
             {
-                PlayerMaterial.SetColors(subject.DisplayedColorId, renderer);
+                PlayerMaterial.SetColors(subject.ExactColor ?? Color.grey, renderer);
             }
 
             var location = (Vector3)(subject.Position / ShipStatus.Instance.MapScale);

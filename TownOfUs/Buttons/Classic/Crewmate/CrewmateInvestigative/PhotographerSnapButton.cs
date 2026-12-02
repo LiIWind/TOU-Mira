@@ -51,8 +51,15 @@ public sealed class PhotographerSnapButton : TownOfUsRoleButton<PhotographerRole
                 continue;
             }
 
-            subjects.Add(new PhotoSubject(player.PlayerId, player.cosmetics.ColorId,
-                player.cosmetics.nameText.text, pos, false));
+            // The appearance is what the nameplate/colour is built from. Under camouflage its ColorId is still the
+            // real colour (only the material colour is grey), so camouflaged players are recorded as grey/unknown.
+            var appearance = player.GetAppearance();
+            var camouflaged = appearance.AppearanceType == TownOfUsAppearances.Camouflage;
+            var name = camouflaged || string.IsNullOrWhiteSpace(appearance.PlayerName)
+                ? MiraLocaleManager.Get("TownOfUsMira.Role.PhotographerUnknownName")
+                : appearance.PlayerName;
+            subjects.Add(new PhotoSubject(player.PlayerId, camouflaged ? -1 : appearance.ColorId, name, pos, false,
+                camouflaged ? Color.grey : null));
         }
 
         if (options.IncludeDeadBodies)
@@ -66,22 +73,34 @@ public sealed class PhotographerSnapButton : TownOfUsRoleButton<PhotographerRole
                     continue;
                 }
 
-                var info = GameData.Instance.GetPlayerById(body.ParentId);
-                if (info == null)
-                {
-                    continue;
-                }
-
-                var owner = info.Object;
-                var colorId = owner != null && owner.cosmetics != null ? owner.cosmetics.ColorId : info.DefaultOutfit.ColorId;
-                var name = owner != null && owner.cosmetics != null && owner.cosmetics.nameText != null
-                    ? owner.cosmetics.nameText.text
-                    : info.PlayerName;
-                subjects.Add(new PhotoSubject(body.ParentId, colorId, name, pos, true));
+                // The body's look is set on its own renderer (Rotting etc. recolour it), so read it from there and
+                // never from the owner's live cosmetics.
+                var tint = body.bodyRenderers != null && body.bodyRenderers.Length > 0 && body.bodyRenderers[0] != null
+                    ? body.bodyRenderers[0].material.GetColor(PlayerMaterial.BodyColor)
+                    : Color.grey;
+                var colorId = FindColorId(tint);
+                var name = colorId >= 0
+                    ? TranslationController.Instance.GetString(Palette.ColorNames[colorId])
+                    : MiraLocaleManager.Get("TownOfUsMira.Role.PhotographerUnknownName");
+                subjects.Add(new PhotoSubject(body.ParentId, colorId, name, pos, true, colorId >= 0 ? null : tint));
             }
         }
 
         return new PhotographerPhoto(GetRoom(local.transform.position), Time.time, subjects);
+    }
+
+    private static int FindColorId(Color tint)
+    {
+        var colors = Palette.PlayerColors;
+        for (var i = 0; i < colors.Length; i++)
+        {
+            if (Mathf.Abs(colors[i].r - tint.r) + Mathf.Abs(colors[i].g - tint.g) + Mathf.Abs(colors[i].b - tint.b) < 0.03f)
+            {
+                return i;
+            }
+        }
+
+        return -1;
     }
 
     private static bool IsInView(Vector2 from, Vector2 to, float viewDistance)

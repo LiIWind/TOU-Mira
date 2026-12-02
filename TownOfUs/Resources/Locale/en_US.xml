@@ -4095,4 +4095,5 @@ No one can interact with you.</string>
   <string name="TouOptionPhotographerShowRoomName">Show Room Name</string>
   <string name="TouOptionPhotographerShowTimeBeforeMeeting">Show Time Before Meeting</string>
   <string name="TouOptionPhotographerShowMiniMap">Show Mini-Map</string>
+  <string name="TownOfUsMira.Role.PhotographerUnknownName">Unknown</string>
 </resources>

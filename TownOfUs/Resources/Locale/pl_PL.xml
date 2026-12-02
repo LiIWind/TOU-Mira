@@ -1379,4 +1379,5 @@ Nie można z tobą wchodzić w interakcję.</string>
   <string name="TouOptionPhotographerShowRoomName">Pokaż Nazwę Pomieszczenia</string>
   <string name="TouOptionPhotographerShowTimeBeforeMeeting">Pokaż Czas Przed Spotkaniem</string>
   <string name="TouOptionPhotographerShowMiniMap">Pokaż Mini-Mapę</string>
+  <string name="TownOfUsMira.Role.PhotographerUnknownName">Nieznany</string>
 </resources>
