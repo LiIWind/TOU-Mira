@@ -2,11 +2,13 @@ using MiraAPI.Events;
 using MiraAPI.Events.Vanilla.Meeting;
 using MiraAPI.Events.Vanilla.Meeting.Voting;
 using MiraAPI.Events.Vanilla.Player;
+using MiraAPI.GameOptions;
 using MiraAPI.Roles;
 using MiraAPI.Voting;
 using TownOfUs.Events.Misc;
 using TownOfUs.Events.Modifiers;
 using TownOfUs.Modules;
+using TownOfUs.Options.Roles.Neutral;
 using TownOfUs.Roles.Crewmate;
 using TownOfUs.Roles.Neutral;
 
@@ -181,8 +183,14 @@ public static class DealerEvents
             return;
         }
 
-        // Only the result changes, the vote list does not: the outcome of the bet is not public.
         votes.AddRange(bonusVotes);
+
+        // The event's list is what every client displays, so a bonus vote only goes there if the outcome is public.
+        // The Swapper has already moved these votes, and moves them back for display like any other vote.
+        if (OptionGroupSingleton<DealerOptions>.Instance.AnnounceBetResults)
+        {
+            @event.Votes.AddRange(bonusVotes);
+        }
 
         var swapper = CustomRoleUtils.GetActiveRolesOfType<SwapperRole>()
             .FirstOrDefault(x => !x.Player.HasDied() && x.Swap1 && x.Swap2);
@@ -198,6 +206,13 @@ public static class DealerEvents
         {
             votes.Add(TiebreakerEvents.TiebreakingVote.Value);
             exiled = VotingUtils.GetExiled(votes, out _);
+        }
+
+        // Once the list has changed, MiraAPI recounts it without the hidden votes, unless the exiled player was modified.
+        // Setting the same value again does not count as a modification, so another one is set first.
+        if (!@event.ExiledPlayerModified && @event.ExiledPlayer == exiled)
+        {
+            @event.ExiledPlayer = exiled == null ? PlayerControl.LocalPlayer.Data : null;
         }
 
         @event.ExiledPlayer = exiled;
