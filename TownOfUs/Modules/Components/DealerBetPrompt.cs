@@ -19,7 +19,13 @@ public sealed class DealerBetPrompt(IntPtr cppPtr) : MonoBehaviour(cppPtr)
     private const int UiLayer = 5;
 
     private static DealerBetPrompt _active;
-    private static Sprite _whiteSprite;
+    private const float PixelsPerUnit = 100f;
+
+    private static readonly Vector2 TabletSize = new(7f, 3.9f);
+    private static readonly Vector2 ChoiceSize = new(2.9f, 1.5f);
+
+    private static Sprite _tabletSprite;
+    private static Sprite _choiceSprite;
 
     private TextMeshPro _timerText;
     private float _timeLeft;
@@ -77,7 +83,7 @@ public sealed class DealerBetPrompt(IntPtr cppPtr) : MonoBehaviour(cppPtr)
         _timeLeft = options.ChoiceTimeout;
 
         // The panel is a button without an action, so clicks do not reach the vote areas behind it.
-        CreateButton(meeting, "Panel", Vector3.zero, new Vector2(6.4f, 3.2f), new Color(0.04f, 0.1f, 0.08f, 0.97f));
+        CreateButton(meeting, "Panel", Vector3.zero, TabletSize, GetTabletSprite(), Color.white);
 
         CreateText("Title", new Vector3(0f, 1.2f, -2f), new Vector2(6f, 0.5f), 3f,
             $"<b>{TownOfUsColors.Dealer.ToTextColor()}{MiraLocaleManager.Get("TownOfUsMira.Role.DealerPromptTitle")}</color></b>");
@@ -96,7 +102,7 @@ public sealed class DealerBetPrompt(IntPtr cppPtr) : MonoBehaviour(cppPtr)
     [HideFromIl2Cpp]
     private void CreateChoice(MeetingHud meeting, DealerBetKind kind, float x, Color color)
     {
-        var button = CreateButton(meeting, kind.ToString(), new Vector3(x, -0.3f, -1f), new Vector2(2.9f, 1.5f), color);
+        var button = CreateButton(meeting, kind.ToString(), new Vector3(x, -0.3f, -1f), ChoiceSize, GetChoiceSprite(), color);
         var spriteRenderer = button.GetComponent<SpriteRenderer>();
         button.OverrideOnClickListeners(() => Choose(kind));
         button.OverrideOnMouseOverListeners(() => spriteRenderer.color = Color.Lerp(color, Color.white, 0.25f));
@@ -109,7 +115,7 @@ public sealed class DealerBetPrompt(IntPtr cppPtr) : MonoBehaviour(cppPtr)
     }
 
     [HideFromIl2Cpp]
-    private PassiveButton CreateButton(MeetingHud meeting, string objectName, Vector3 position, Vector2 size, Color color)
+    private PassiveButton CreateButton(MeetingHud meeting, string objectName, Vector3 position, Vector2 size, Sprite sprite, Color color)
     {
         // Same source object as MeetingMenu, so it comes with a configured PassiveButton and collider.
         var template = meeting.playerStates[0].Buttons.transform.Find("CancelButton").gameObject;
@@ -122,16 +128,16 @@ public sealed class DealerBetPrompt(IntPtr cppPtr) : MonoBehaviour(cppPtr)
         }
 
         buttonObject.transform.localPosition = position;
-        buttonObject.transform.localScale = new Vector3(size.x, size.y, 1f);
+        buttonObject.transform.localScale = Vector3.one;
 
         var spriteRenderer = buttonObject.GetComponent<SpriteRenderer>();
         spriteRenderer.drawMode = SpriteDrawMode.Simple;
         spriteRenderer.maskInteraction = SpriteMaskInteraction.None;
-        spriteRenderer.sprite = GetWhiteSprite();
+        spriteRenderer.sprite = sprite;
         spriteRenderer.color = color;
 
         var boxCollider = buttonObject.GetComponent<BoxCollider2D>();
-        boxCollider.size = Vector2.one;
+        boxCollider.size = size;
         boxCollider.offset = Vector2.zero;
 
         var button = buttonObject.GetComponent<PassiveButton>();
@@ -182,19 +188,92 @@ public sealed class DealerBetPrompt(IntPtr cppPtr) : MonoBehaviour(cppPtr)
         CloseActive();
     }
 
+    /// <summary>
+    /// A tablet with a solid casing and a see-through screen, so the meeting stays visible behind it.
+    /// </summary>
     [HideFromIl2Cpp]
-    private static Sprite GetWhiteSprite()
+    private static Sprite GetTabletSprite()
     {
-        if (_whiteSprite)
+        if (!_tabletSprite)
         {
-            return _whiteSprite;
+            var outline = new Color(0.05f, 0.06f, 0.08f, 1f);
+            var casing = new Color(0.36f, 0.42f, 0.48f, 1f);
+            var screen = new Color(0.03f, 0.13f, 0.12f, 0.62f);
+            var glare = new Color(0.3f, 0.5f, 0.48f, 0.62f);
+
+            _tabletSprite = CreateRoundedSprite(TabletSize, 0.4f, (position, depth) =>
+            {
+                if (depth < 0.06f || depth is > 0.24f and < 0.29f)
+                {
+                    return outline;
+                }
+
+                if (depth <= 0.24f)
+                {
+                    return casing;
+                }
+
+                // Two slanted reflections across the glass.
+                var slant = position.x + position.y * 0.6f;
+                return slant is > 1.5f and < 2.1f or > 2.3f and < 2.5f ? glare : screen;
+            });
         }
 
-        var texture = new Texture2D(4, 4, TextureFormat.RGBA32, false) { hideFlags = HideFlags.HideAndDontSave };
-        texture.SetPixels(Enumerable.Repeat(Color.white, 16).ToArray());
+        return _tabletSprite;
+    }
+
+    /// <summary>
+    /// White with a dark outline, so the renderer colour only tints the inside.
+    /// </summary>
+    [HideFromIl2Cpp]
+    private static Sprite GetChoiceSprite()
+    {
+        if (!_choiceSprite)
+        {
+            _choiceSprite = CreateRoundedSprite(ChoiceSize, 0.2f,
+                (_, depth) => depth < 0.05f ? Color.black : Color.white);
+        }
+
+        return _choiceSprite;
+    }
+
+    /// <summary>
+    /// Draws a rounded rectangle. <paramref name="shade"/> gets the position from the centre and the distance to the
+    /// nearest edge, both in world units.
+    /// </summary>
+    [HideFromIl2Cpp]
+    private static Sprite CreateRoundedSprite(Vector2 size, float cornerRadius, Func<Vector2, float, Color> shade)
+    {
+        var width = Mathf.RoundToInt(size.x * PixelsPerUnit);
+        var height = Mathf.RoundToInt(size.y * PixelsPerUnit);
+        var pixels = new Color[width * height];
+
+        for (var y = 0; y < height; y++)
+        {
+            for (var x = 0; x < width; x++)
+            {
+                var position = new Vector2((x + 0.5f - width / 2f) / PixelsPerUnit, (y + 0.5f - height / 2f) / PixelsPerUnit);
+                var cornerX = Mathf.Abs(position.x) - size.x / 2f + cornerRadius;
+                var cornerY = Mathf.Abs(position.y) - size.y / 2f + cornerRadius;
+                var outside = new Vector2(Mathf.Max(cornerX, 0f), Mathf.Max(cornerY, 0f)).magnitude;
+                var depth = cornerRadius - outside - Mathf.Min(Mathf.Max(cornerX, cornerY), 0f);
+
+                var color = shade(position, depth);
+                color.a *= Mathf.Clamp01(depth * PixelsPerUnit + 0.5f);
+                pixels[y * width + x] = color;
+            }
+        }
+
+        var texture = new Texture2D(width, height, TextureFormat.RGBA32, false)
+        {
+            hideFlags = HideFlags.HideAndDontSave,
+            wrapMode = TextureWrapMode.Clamp
+        };
+        texture.SetPixels(pixels);
         texture.Apply();
-        _whiteSprite = Sprite.Create(texture, new Rect(0, 0, 4, 4), new Vector2(0.5f, 0.5f), 4f);
-        _whiteSprite.hideFlags = HideFlags.HideAndDontSave;
-        return _whiteSprite;
+
+        var sprite = Sprite.Create(texture, new Rect(0, 0, width, height), new Vector2(0.5f, 0.5f), PixelsPerUnit);
+        sprite.hideFlags = HideFlags.HideAndDontSave;
+        return sprite;
     }
 }
