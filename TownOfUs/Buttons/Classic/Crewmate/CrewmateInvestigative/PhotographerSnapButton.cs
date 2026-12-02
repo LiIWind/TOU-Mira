@@ -51,14 +51,20 @@ public sealed class PhotographerSnapButton : TownOfUsRoleButton<PhotographerRole
                 continue;
             }
 
-            // The appearance is what the nameplate/colour is built from. Under camouflage its ColorId is still the
-            // real colour (only the material colour is grey), so camouflaged players are recorded as grey/unknown.
+            // Comms camouflage and mushroom mixup are applied straight to the outfit (no appearance modifier), so
+            // GetAppearance() cannot see them: check the current outfit type too. Under camouflage the cosmetics
+            // colour id is still the real colour (only the material is grey), so record grey/unknown instead.
             var appearance = player.GetAppearance();
-            var camouflaged = appearance.AppearanceType == TownOfUsAppearances.Camouflage;
-            var name = camouflaged || string.IsNullOrWhiteSpace(appearance.PlayerName)
+            var camouflaged = appearance.AppearanceType == TownOfUsAppearances.Camouflage ||
+                              player.GetAppearanceType() == TownOfUsAppearances.Camouflage;
+            var nameHidden = camouflaged || player.CurrentOutfitType == PlayerOutfitType.MushroomMixup ||
+                             !player.cosmetics.nameText.gameObject.activeInHierarchy ||
+                             string.IsNullOrWhiteSpace(appearance.PlayerName);
+            var name = nameHidden
                 ? MiraLocaleManager.Get("TownOfUsMira.Role.PhotographerUnknownName")
                 : appearance.PlayerName;
-            subjects.Add(new PhotoSubject(player.PlayerId, camouflaged ? -1 : appearance.ColorId, name, pos, false,
+            // cosmetics.ColorId is the colour actually applied to the body (morph, mimic, herbalist/hypnotist, mixup).
+            subjects.Add(new PhotoSubject(player.PlayerId, camouflaged ? -1 : player.cosmetics.ColorId, name, pos, false,
                 camouflaged ? Color.grey : null));
         }
 
