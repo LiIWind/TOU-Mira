@@ -69,6 +69,7 @@ public sealed class PhotographerSnapButton : TownOfUsRoleButton<PhotographerRole
 
         if (options.IncludeDeadBodies)
         {
+            // Includes the Decoy's fake bodies on purpose: a photo shows them exactly like real ones.
             foreach (var body in UnityEngine.Object.FindObjectsOfType<DeadBody>())
             {
                 Vector2 pos = body.TruePosition;

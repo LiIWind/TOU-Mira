@@ -219,7 +219,7 @@ public sealed class FreeplaySetModifiersButton : TownOfUsButton, IAurialBypassBu
             return;
         }
 
-        var body = UnityEngine.Object.FindObjectsOfType<DeadBody>().FirstOrDefault(b => b.ParentId == plr.PlayerId);
+        var body = DeadBodyUtils.RealBodies().FirstOrDefault(b => b.ParentId == plr.PlayerId);
         var position = new Vector2(PlayerControl.LocalPlayer.transform.localPosition.x,
             PlayerControl.LocalPlayer.transform.localPosition.y);
 

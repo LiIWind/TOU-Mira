@@ -141,7 +141,7 @@ public sealed class AltruistRole(IntPtr cppPtr) : CrewmateRole(cppPtr), ITownOfU
             Player.NetTransform.Halt();
         }
 
-        var body = FindObjectsOfType<DeadBody>()
+        var body = DeadBodyUtils.RealBodies()
             .FirstOrDefault(b => b.ParentId == dead.PlayerId);
         var position = new Vector2(Player.transform.localPosition.x, Player.transform.localPosition.y);
 
@@ -157,7 +157,7 @@ public sealed class AltruistRole(IntPtr cppPtr) : CrewmateRole(cppPtr), ITownOfU
         if (killOnStart && OptionGroupSingleton<AltruistOptions>.Instance.HideAtBeginningOfRevive)
         {
             yield return new WaitForSeconds(0.02f);
-            var altruistBody = FindObjectsOfType<DeadBody>()
+            var altruistBody = DeadBodyUtils.RealBodies()
                 .FirstOrDefault(b => b.ParentId == Player.PlayerId);
             if (altruistBody != null)
             {
@@ -183,7 +183,7 @@ public sealed class AltruistRole(IntPtr cppPtr) : CrewmateRole(cppPtr), ITownOfU
                 reviverOwnerNotificationText: successText,
                 notificationIcon: TouRoleIcons.Altruist);
 
-            body = FindObjectsOfType<DeadBody>().FirstOrDefault(b => b.ParentId == dead.PlayerId);
+            body = DeadBodyUtils.RealBodies().FirstOrDefault(b => b.ParentId == dead.PlayerId);
             if (!OptionGroupSingleton<AltruistOptions>.Instance.HideAtBeginningOfRevive && body != null)
             {
                 Destroy(body.gameObject);
@@ -191,7 +191,7 @@ public sealed class AltruistRole(IntPtr cppPtr) : CrewmateRole(cppPtr), ITownOfU
 
             if (killOnStart)
             {
-                var altruistBody = FindObjectsOfType<DeadBody>()
+                var altruistBody = DeadBodyUtils.RealBodies()
                     .FirstOrDefault(b => b.ParentId == Player.PlayerId);
                 if (altruistBody != null)
                 {

@@ -228,7 +228,7 @@ public sealed class ChefRole(IntPtr cppPtr) : NeutralRole(cppPtr), ITownOfUsRole
                 return;
             }
 
-            var deadBodies = FindObjectsOfType<DeadBody>().ToArray();
+            var deadBodies = DeadBodyUtils.RealBodies().ToArray();
             foreach (var deadPlayer in PlayerControl.AllPlayerControls.Where(x => x.HasDied()))
             {
                 if (deadBodies.Select(x => x.ParentId).Contains(deadPlayer.PlayerId))
@@ -301,7 +301,7 @@ public sealed class ChefRole(IntPtr cppPtr) : NeutralRole(cppPtr), ITownOfUsRole
 
         if (body == null)
         {
-            body = FindObjectsOfType<DeadBody>().FirstOrDefault(x => x.ParentId == bodyId)!;
+            body = DeadBodyUtils.RealBodies().FirstOrDefault(x => x.ParentId == bodyId)!;
         }
         if (body != null)
         {

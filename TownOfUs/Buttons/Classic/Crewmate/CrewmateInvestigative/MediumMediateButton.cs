@@ -6,7 +6,6 @@ using TownOfUs.Modifiers.Crewmate;
 using TownOfUs.Options.Roles.Crewmate;
 using TownOfUs.Roles.Crewmate;
 using UnityEngine;
-using Object = UnityEngine.Object;
 
 namespace TownOfUs.Buttons.Crewmate;
 
@@ -59,7 +58,7 @@ public sealed class MediumMediateButton : TownOfUsRoleButton<MediumRole>, ILegac
         }
 
         var deadPlayers = PlayerControl.AllPlayerControls.Where(plr => plr.Data.IsDead && !plr.Data.Disconnected &&
-                          Object.FindObjectsOfType<DeadBody>().Any(x => x.ParentId == plr.PlayerId)
+                          DeadBodyUtils.RealBodies().Any(x => x.ParentId == plr.PlayerId)
                           && !plr.HasModifier<MediatedModifier>()).ToList();
 
         if (deadPlayers.Count == 0)

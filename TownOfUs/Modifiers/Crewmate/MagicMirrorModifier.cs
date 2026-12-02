@@ -31,7 +31,7 @@ public sealed class MagicMirrorModifier(PlayerControl mirrorcaster) : BaseShield
 
         var genOpt = OptionGroupSingleton<GeneralOptions>.Instance;
 
-        var body = UnityEngine.Object.FindObjectsOfType<DeadBody>().FirstOrDefault(x =>
+        var body = DeadBodyUtils.RealBodies().FirstOrDefault(x =>
             x.ParentId == PlayerControl.LocalPlayer.PlayerId && !TutorialManager.InstanceExists);
         var fakePlayer = !TutorialManager.InstanceExists ? MiscUtils.GetFakePlayer(PlayerControl.LocalPlayer.PlayerId) : null;
 
