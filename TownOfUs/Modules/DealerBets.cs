@@ -1,6 +1,8 @@
 using System.Collections;
 using MiraAPI.GameOptions;
 using MiraAPI.Modifiers;
+using MiraAPI.Utilities;
+using MiraAPI.Voting;
 using Reactor.Utilities;
 using TownOfUs.Modifiers.Crewmate;
 using TownOfUs.Modules.Components;
@@ -32,6 +34,11 @@ public enum DealerBetState : byte
 /// </summary>
 public static class DealerBets
 {
+    /// <summary>
+    /// The vote <see cref="TownOfUs.Modifiers.Impostor.BlackmailedModifier"/> casts for its owner. It is cast only once.
+    /// </summary>
+    public const byte ForcedVoteId = 252;
+
     // How long the host waits past the target's own timeout before choosing for them (unresponsive client, dummy).
     private const float HostGracePeriod = 3f;
 
@@ -48,6 +55,11 @@ public static class DealerBets
     /// Gets the id of the Dealer who made the bet, by target id.
     /// </summary>
     public static Dictionary<byte, byte> DealerByTarget { get; } = [];
+
+    /// <summary>
+    /// Gets the targets whose forced vote arrived while their bet was pending. Kept on every client in case the host changes.
+    /// </summary>
+    public static HashSet<byte> HeldForcedVotes { get; } = [];
 
     public static bool IsVotingPhase => MeetingHud.Instance &&
                                         MeetingHud.Instance.state is MeetingHud.MeetingStates.NotVoted
@@ -70,6 +82,7 @@ public static class DealerBets
         _resolvingAll = false;
         ByTarget.Clear();
         DealerByTarget.Clear();
+        HeldForcedVotes.Clear();
         DealerBetPrompt.CloseActive();
     }
 
@@ -127,6 +140,7 @@ public static class DealerBets
         if (!IsStillBettable(target))
         {
             Cancel(target.PlayerId);
+            HostCastHeldVote(target);
             return;
         }
 
@@ -152,11 +166,34 @@ public static class DealerBets
                 CustomTouMurderRpcs.GetRandomMeetingAnim(DeathAnimType.Nameplate), causeOfDeath: "DealerBet");
         }
 
+        HostCastHeldVote(target);
+
         // The bet may have been the last thing the meeting was waiting for.
         if (IsVotingPhase)
         {
             MeetingHud.Instance.CheckForEndVoting();
         }
+    }
+
+    /// <summary>
+    /// Casts the forced vote that was held back during the bet. The player cannot vote by hand, so the meeting
+    /// would otherwise wait for them forever. Host only.
+    /// </summary>
+    private static void HostCastHeldVote(PlayerControl? target)
+    {
+        if (!AmongUsClient.Instance.AmHost || !IsVotingPhase || target == null || !target ||
+            !HeldForcedVotes.Remove(target.PlayerId))
+        {
+            return;
+        }
+
+        if (target.Data == null || target.Data.Disconnected || target.HasDied() || IsVoteBlocked(target.PlayerId) ||
+            target.GetVoteData().VotesRemaining <= 0)
+        {
+            return;
+        }
+
+        VotingUtils.RpcCastVote(PlayerControl.LocalPlayer, target.PlayerId, ForcedVoteId);
     }
 
     /// <summary>
@@ -217,6 +254,7 @@ public static class DealerBets
             if (!IsStillBettable(target))
             {
                 Cancel(targetId);
+                HostCastHeldVote(target);
                 yield break;
             }
 

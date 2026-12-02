@@ -78,6 +78,16 @@ public static class DealerEvents
         }
     }
 
+    // Dummies try again later when their vote is cancelled here. A vote blocked any later would be lost for good.
+    [RegisterEvent]
+    public static void DummyVoteEventHandler(DummyVoteEvent @event)
+    {
+        if (DealerBets.IsPending(@event.Dummy.myPlayer.PlayerId))
+        {
+            @event.Cancel();
+        }
+    }
+
     // Cancelling does not stop the other handlers (Mayor, Knighted), which add votes by themselves.
     // The state from before them is stored here and put back once they are done.
     [RegisterEvent(-1000)]
@@ -108,6 +118,12 @@ public static class DealerEvents
             }
 
             return;
+        }
+
+        // A Blackmailed player's only vote: the host casts it again once the bet is over.
+        if (@event.TargetId == DealerBets.ForcedVoteId && DealerBets.IsPending(voter.PlayerId))
+        {
+            DealerBets.HeldForcedVotes.Add(voter.PlayerId);
         }
 
         @event.VoteData.Votes.Clear();
