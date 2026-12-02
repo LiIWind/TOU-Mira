@@ -1713,22 +1713,6 @@ at the cost of your ability.</string>
   <string name="TouOptionTransporterGetUsesFromTasks">Get More Uses From Completing Tasks</string>
   <!-- Transporter Feedback -->
     <string name="TownOfUsMira.Role.TransporterYouWereTransported">You were transported!</string>
-  <!-- Cartographer - Crewmate Investigative -->
-  <string name="TownOfUsMira.Role.Cartographer">Cartographer</string>
-  <string name="TownOfUsMira.Role.Cartographer.IntroBlurb">Chart the paths through the ship</string>
-  <string name="TownOfUsMira.Role.Cartographer.MedDescription">Place markers and review who passed them.</string>
-  <string name="TownOfUsMira.Role.Cartographer.TabDescription">Place markers to record the players who cross them.</string>
-  <string name="TownOfUsMira.Role.Cartographer.WikiDescription">The Cartographer is a Crewmate Investigative role that places markers around the map. At the next meeting, they privately receive the most recent players to cross each marker.</string>
-  <string name="TownOfUsMira.Role.CartographerPlaceMarker">Mark</string>
-  <string name="TownOfUsMira.Role.CartographerPlaceMarker.WikiDescription">Place a marker where you are standing. It records the most recent players to cross it until the next meeting.</string>
-  <string name="TownOfUsMira.Role.CartographerReportTitle">Cartographer Report</string>
-  <string name="TownOfUsMira.Role.CartographerMarkerLabel">Marker</string>
-  <string name="TownOfUsMira.Role.CartographerNoEntries">No players recorded</string>
-  <string name="TownOfUsMira.Role.CartographerNoMarkers">You did not place any markers this round.</string>
-  <string name="TouOptionCartographerMarkerCooldown">Marker Cooldown</string>
-  <string name="TouOptionCartographerMarkersPerRound">Markers Per Round</string>
-  <string name="TouOptionCartographerMarkerRadius">Marker Radius</string>
-  <string name="TouOptionCartographerEntriesPerMarker">Players Recorded Per Marker</string>
 
   <!-- Trapper - Crewmate Investigative -->
     <!-- Trapper Wiki / Abilities -->
@@ -3897,7 +3881,6 @@ This change is permanent.</string>
   <string name="TouDraftKickReason">You were kicked because you tried to join mid-draft. Please try again when lobby is open</string>
   <string name="TownOfUsMira.Role.JailorAllowVoice">Allow Voice</string>
 
-  
 <!-- Random uncategorized strings (I gave up with the comments)-->
   <string name="TouGameTimerTime">Time</string>
   <string name="TouAutoRejoinCountdown">Rejoining in [seconds]</string>
@@ -4058,22 +4041,6 @@ No one can interact with you.</string>
   <string name="TouRoleGroupCrewmate">Crewmate Roles</string>
   <string name="TouRoleGroupNeutral">Neutral Roles</string>
   <string name="TouRoleGroupImpostor">Impostor Roles</string>
-  
-  <!-- Corruptor - Impostor Support -->
-  <string name="TownOfUsMira.Role.Corruptor">Corruptor</string>
-  <string name="TownOfUsMira.Role.Corruptor.IntroBlurb">Turn tasks into traps</string>
-  <string name="TownOfUsMira.Role.Corruptor.MedDescription">Corrupt task consoles to punish the Crewmates who use them.</string>
-  <string name="TownOfUsMira.Role.Corruptor.TabDescription">Corrupt a task console. The next Crewmate to finish a task there loses their progress and is marked for the Impostors.</string>
-  <string name="TownOfUsMira.Role.Corruptor.WikiDescription">The Corruptor is an Impostor Support role that can corrupt task consoles. Corrupted consoles are only visible to Impostors. The next Crewmate with real tasks to complete a task on a corrupted console has that task reset, is marked for the Impostors, and the corruption is used up.</string>
-  <string name="TownOfUsMira.Role.CorruptorCorrupt">Corrupt</string>
-  <string name="TownOfUsMira.Role.CorruptorCorrupt.WikiDescription">Corrupt the task console you are standing at. You can only have a limited number of corruptions active at once.</string>
-  <string name="TownOfUsMira.Role.CorruptorVictimNotification">A corrupted console undid your task!</string>
-  <string name="TouOptionCorruptorCorruptCooldown">Corrupt Cooldown</string>
-  <string name="TouOptionCorruptorMaxActiveCorruptions">Max Active Corruptions</string>
-  <string name="TouOptionCorruptorResetTaskProgress">Reset Task Progress</string>
-  <string name="TouOptionCorruptorMarkDuration">Mark Duration (0 = Until Meeting)</string>
-  <string name="TouOptionCorruptorVictimIsNotified">Victim Is Notified</string>
-  <string name="TouOptionCorruptorCorruptionsPersistThroughMeetings">Corruptions Persist Through Meetings</string>
 
   <!-- Russian Roulette - Neutral Evil -->
   <string name="TownOfUsMira.Role.RussianRoulette">Russian Roulette</string>
@@ -4095,25 +4062,6 @@ No one can interact with you.</string>
   <string name="TouOptionRussianRouletteGunshotAudibleNearby">Gunshot Audible Nearby</string>
   <string name="TouOptionRussianRouletteCanVent">Can Vent</string>
   <string name="TouOptionRussianRouletteShowCylinderAnimation">Show Cylinder Animation</string>
-
-  <!-- Anarchist - Neutral Evil -->
-  <string name="TownOfUsMira.Role.Anarchist">Anarchist</string>
-  <string name="TownOfUsMira.Role.Anarchist.IntroBlurb">Let the ship burn</string>
-  <string name="TownOfUsMira.Role.Anarchist.MedDescription">Win when the ship has spent enough time in sabotage.</string>
-  <string name="TownOfUsMira.Role.Anarchist.TabDescription">Keep the ship in sabotage for a total of [seconds] seconds while you are alive. You can trigger minor sabotages yourself.</string>
-  <string name="TownOfUsMira.Role.Anarchist.WikiDescription">The Anarchist is a Neutral Evil role that wins when the ship has spent a total of [seconds] seconds in sabotage while the Anarchist is alive. Time only counts during a round, never during a meeting, and the game ends immediately once the goal is reached. The Anarchist can use Disrupt to start a minor sabotage, but never a critical one.</string>
-  <string name="TownOfUsMira.Role.AnarchistDisrupt">Disrupt</string>
-  <string name="TownOfUsMira.Role.AnarchistDisrupt.WikiDescription">Start a lights or communications sabotage. Cannot be used while another sabotage is active.</string>
-  <string name="TouOptionAnarchistSabotageSecondsToWin">Sabotage Seconds To Win</string>
-  <string name="TouOptionAnarchistDisruptCooldown">Disrupt Cooldown</string>
-  <string name="TouOptionAnarchistDisruptUsesPerGame">Disrupt Uses Per Game (0 = No Ability)</string>
-  <string name="TouOptionAnarchistDisruptSabotageType">Disrupt Sabotage Type</string>
-  <string name="TouOptionAnarchistDisruptSabotageTypeEnumLights">Lights</string>
-  <string name="TouOptionAnarchistDisruptSabotageTypeEnumComms">Comms</string>
-  <string name="TouOptionAnarchistDisruptSabotageTypeEnumBoth">Both</string>
-  <string name="TouOptionAnarchistDoorsCountTowardProgress">Doors Count Toward Progress</string>
-  <string name="TouOptionAnarchistCanVent">Can Vent</string>
-  <string name="TouOptionAnarchistProgressVisibleToDead">Progress Visible To Dead Players</string>
 
   <!-- Photographer - Crewmate Investigative -->
   <string name="TownOfUsMira.Role.Photographer">Photographer</string>
@@ -4172,21 +4120,4 @@ No one can interact with you.</string>
   <string name="TouOptionDealerAnnounceBetResults">Announce Bet Results</string>
   <string name="TouOptionDealerCanBetOnSamePlayerTwiceInARow">Can Bet On Same Player Twice In A Row</string>
 
-  <!-- Decoy - Impostor Support -->
-  <string name="TownOfUsMira.Role.Decoy">Decoy</string>
-  <string name="TownOfUsMira.Role.Decoy.IntroBlurb">Plant bodies that never died</string>
-  <string name="TownOfUsMira.Role.Decoy.MedDescription">Plant a fake body of a living player to sow chaos.</string>
-  <string name="TownOfUsMira.Role.Decoy.TabDescription">Sample a player, then plant a fake body that looks like them. Whoever reports it calls a meeting the "victim" will attend.</string>
-  <string name="TownOfUsMira.Role.Decoy.WikiDescription">The Decoy is an Impostor Support role that can sample a living player and plant a fake dead body with their look. The body can be reported like a real one, but no other ability works on it. Only one fake body can be active at a time. It disappears when a meeting starts, when its lifetime runs out, or as soon as the player it imitates really dies or leaves the game.</string>
-  <string name="TownOfUsMira.Role.DecoySample">Sample</string>
-  <string name="TownOfUsMira.Role.DecoySample.WikiDescription">Memorize the look of a nearby player. A new sample replaces the previous one, and the sample is lost after a meeting.</string>
-  <string name="TownOfUsMira.Role.DecoyPlant">Plant</string>
-  <string name="TownOfUsMira.Role.DecoyPlant.WikiDescription">Place a fake body with the sampled look where you stand. You can only have one fake body active at a time.</string>
-  <string name="TownOfUsMira.Role.DecoySampleNotif">You have sampled [player]. The sample will be lost after the next meeting.</string>
-  <string name="TouOptionDecoySampleCooldown">Sample Cooldown</string>
-  <string name="TouOptionDecoyPlantCooldown">Plant Cooldown</string>
-  <string name="TouOptionDecoyDecoysPerGame">Decoys Per Game</string>
-  <string name="TouOptionDecoyDecoyLifetime">Decoy Lifetime (0 = Until Meeting)</string>
-  <string name="TouOptionDecoyImpostorsSeeDecoyAsFake">Impostors See Decoy As Fake</string>
-  <string name="TouOptionDecoyDecoyCanBeReportedByImpostors">Decoy Can Be Reported By Impostors</string>
 </resources>

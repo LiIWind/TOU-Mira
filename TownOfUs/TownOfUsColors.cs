@@ -35,7 +35,6 @@ public static class TownOfUsColors
     public static Color Sonar => UseBasic ? Palette.CrewmateBlue : new Color32(78, 207, 136, 255);
     public static Color Spy => UseBasic ? Palette.CrewmateBlue : new Color32(204, 163, 204, 255);
     public static Color Tracker => UseBasic ? Palette.CrewmateBlue : new Color32(0, 153, 0, 255);
-    public static Color Cartographer => UseBasic ? Palette.CrewmateBlue : new Color32(52, 152, 219, 255);
     public static Color Photographer => UseBasic ? Palette.CrewmateBlue : new Color32(240, 200, 120, 255);
     public static Color Trapper => UseBasic ? Palette.CrewmateBlue : new Color32(166, 209, 179, 255);
 
@@ -76,9 +75,6 @@ public static class TownOfUsColors
 
     public static Color Haunter => UseBasic ? Palette.CrewmateBlue : new Color32(212, 212, 212, 255);
     public static Color GuardianAngel => UseBasic ? Palette.CrewmateBlue : new Color32(102, 170, 243, 255);
-    // Impostor Colors
-    public static Color Corruptor => UseBasic ? Palette.ImpostorRed : new Color32(128, 0, 64, 255);
-    public static Color Decoy => UseBasic ? Palette.ImpostorRed : new Color32(150, 90, 60, 255);
 
     // Neutral Colors
     public static Color Admirer => new Color32(232, 65, 138, 255);
@@ -90,7 +86,6 @@ public static class TownOfUsColors
     public static Color Survivor => new Color32(255, 230, 77, 255);
     public static Color Shifter => new Color32(153, 153, 153, 255);
 
-    public static Color Anarchist => UseBasic ? Neutral : new Color32(255, 85, 0, 255);
     public static Color Doomsayer => new Color32(0, 255, 128, 255);
     public static Color Executioner => new Color32(99, 59, 31, 255);
     public static Color Jester => new Color32(255, 191, 204, 255);

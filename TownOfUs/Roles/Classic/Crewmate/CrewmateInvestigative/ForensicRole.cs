@@ -1,5 +1,4 @@
-﻿using AmongUs.GameOptions;
-using Il2CppInterop.Runtime.Attributes;
+﻿using Il2CppInterop.Runtime.Attributes;
 using MiraAPI.GameOptions;
 using MiraAPI.Modifiers;
 using MiraAPI.Patches.Stubs;
@@ -176,40 +175,5 @@ public sealed class ForensicRole(IntPtr cppPtr) : CrewmateRole(cppPtr), ITownOfU
         text = text.Replace("<time>", Math.Round(br.KillAge / 1000).ToString(TownOfUsPlugin.Culture));
 
         return text;
-    }
-
-    /// <summary>
-    /// Blames an Impostor, with a random role that is enabled in the lobby. Never looks at anyone's actual role.
-    /// </summary>
-    [HideFromIl2Cpp]
-    public string ParseFakeReport(BodyReport br)
-    {
-        var options = OptionGroupSingleton<ForensicOptions>.Instance;
-        string text;
-        if (br.KillAge > options.ForensicFactionDuration * 1000 && options.ForensicFactionDuration > 0)
-        {
-            text = MiraLocaleManager.Get("TownOfUsMira.Role.ForensicBodyOld");
-        }
-        else if (br.KillAge < options.ForensicRoleDuration * 1000 && GetRandomEnabledImpostorRole() is { } role)
-        {
-            text = MiraLocaleManager.Get("TownOfUsMira.Role.ForensicBodyKillerRole").Replace("<role>",
-                MiscUtils.GetReliableHyperlinkText(role));
-        }
-        else
-        {
-            text = MiraLocaleManager.Get("TownOfUsMira.Role.ForensicBodyKillerImpostor");
-        }
-
-        return text.Replace("<time>", Math.Round(br.KillAge / 1000).ToString(TownOfUsPlugin.Culture));
-    }
-
-    [HideFromIl2Cpp]
-    private static RoleBehaviour? GetRandomEnabledImpostorRole()
-    {
-        // The basic Impostor is always part of the list, whatever the lobby settings are.
-        var roles = MiscUtils.GetPotentialRoles()
-            .Where(x => x && x.IsImpostor() && !x.IsDead && x.Role is not RoleTypes.Impostor)
-            .ToList();
-        return roles.Count == 0 ? null : roles[UnityEngine.Random.RandomRangeInt(0, roles.Count)];
     }
 }

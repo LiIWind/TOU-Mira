@@ -60,7 +60,7 @@ public sealed class WardenFortifiedModifier(PlayerControl warden) : BaseShieldMo
         var showShieldedWarden = PlayerControl.LocalPlayer.PlayerId == Warden.PlayerId &&
                                  show is FortifyOptions.Warden or FortifyOptions.SelfAndWarden;
 
-        var body = DeadBodyUtils.RealBodies().FirstOrDefault(x =>
+        var body = UnityEngine.Object.FindObjectsOfType<DeadBody>().FirstOrDefault(x =>
             x.ParentId == PlayerControl.LocalPlayer.PlayerId && !TutorialManager.InstanceExists);
         var fakePlayer = !TutorialManager.InstanceExists ? MiscUtils.GetFakePlayer(PlayerControl.LocalPlayer.PlayerId) : null;
 

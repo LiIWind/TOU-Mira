@@ -13,7 +13,7 @@ namespace TownOfUs.Patches.WinConditions;
 /// <summary>
 ///     Win condition for neutral roles.
 ///     Checks all neutral roles and triggers game over for the first one that meets its win condition.
-///     Handles special case where Jester/Executioner/Doomsayer/Anarchist/Russian Roulette with Lover modifier should trigger Lovers win instead.
+///     Handles special case where Jester/Executioner/Doomsayer/Russian Roulette with Lover modifier should trigger Lovers win instead.
 /// </summary>
 public sealed class NeutralRoleWinCondition : IWinCondition
 {
@@ -47,9 +47,9 @@ public sealed class NeutralRoleWinCondition : IWinCondition
         }
 
         // Lovers + Neutral Evil combo fix
-        // If the winner is Jester, Executioner, Doomsayer, Anarchist or Russian Roulette and has Lover modifier,
+        // If the winner is Jester, Executioner, Doomsayer or Russian Roulette and has Lover modifier,
         // check if we should trigger Lovers win instead
-        if (winner is JesterRole or ExecutionerRole or DoomsayerRole or AnarchistRole or RussianRouletteRole &&
+        if (winner is JesterRole or ExecutionerRole or DoomsayerRole or RussianRouletteRole &&
             winner.Player != null && winner.Player.HasModifier<LoverModifier>())
         {
             var loverWinners = ModifierUtils.GetActiveModifiers<LoverModifier>()

@@ -25,7 +25,7 @@ public static class ReviveUtilities
         while (waited < timeoutSeconds)
         {
             var body = TimeLordBodyManager.FindDeadBodyIncludingInactive(revivedId) ??
-                       DeadBodyUtils.RealBodies().FirstOrDefault(b => b.ParentId == revivedId);
+                       UnityEngine.Object.FindObjectsOfType<DeadBody>().FirstOrDefault(b => b.ParentId == revivedId);
             if (body != null && body.gameObject != null)
             {
                 try { UnityEngine.Object.Destroy(body.gameObject); } catch { /* ignored */ }
@@ -185,7 +185,7 @@ public static class ReviveUtilities
 
         try
         {
-            var body = DeadBodyUtils.RealBodies()
+            var body = UnityEngine.Object.FindObjectsOfType<DeadBody>()
                 .FirstOrDefault(b => b.ParentId == revived.PlayerId);
             if (body != null)
             {

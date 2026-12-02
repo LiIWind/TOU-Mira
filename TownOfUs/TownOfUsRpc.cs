@@ -163,26 +163,15 @@ public enum TownOfUsRpc : uint
     DraftBroadcastRecap,
     DraftShuffleLimitedNotification,
 
-    // Corruptor
-    CorruptConsole,
-    TriggerCorruption,
-
     // Russian Roulette
     RouletteRecordPull,
     RouletteBlankNotify,
-
-    // Anarchist
-    AnarchistSyncProgress,
 
     // Dealer
     DealerOfferBet,
     DealerConfirmBet,
     DealerChooseBet,
     DealerResolveBet,
-
-    // Decoy
-    PlantDecoy,
-    RemoveDecoy,
 }
 
 internal enum TownOfUsInternalRpc : uint

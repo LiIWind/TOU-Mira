@@ -15,6 +15,7 @@ using TownOfUs.Roles;
 using TownOfUs.Roles.Crewmate;
 using TownOfUs.Roles.Impostor;
 using UnityEngine;
+using Object = UnityEngine.Object;
 using System.Runtime.CompilerServices;
 using TownOfUs.Interfaces;
 using TownOfUs.Modifiers.Crewmate;
@@ -479,14 +480,6 @@ public static class TimeLordRewindSystem
         }
     }
 
-    /// <summary>
-    /// Whether the task uses up objects on the map, so that it cannot be done again once it was completed.
-    /// </summary>
-    public static bool ConsumesObjects(TaskTypes taskType)
-    {
-        return taskType is TaskTypes.PickUpTowels or TaskTypes.SortRecords or TaskTypes.PutAwayPistols or TaskTypes.PutAwayRifles;
-    }
-
     public static void ConfigureHostTaskUndosFromHistory(float durationSeconds, float historySeconds)
     {
         if (!AmongUsClient.Instance || !AmongUsClient.Instance.AmHost)
@@ -516,7 +509,7 @@ public static class TimeLordRewindSystem
                 var n = normal.Cast<NormalPlayerTask>();
                 var taskType = n.TaskType;
                 // Don't schedule undo for tasks that consume objects
-                if (ConsumesObjects(taskType))
+                if (taskType is TaskTypes.PickUpTowels or TaskTypes.SortRecords or TaskTypes.PutAwayPistols or TaskTypes.PutAwayRifles)
                 {
                     return false;
                 }
@@ -1244,7 +1237,7 @@ public static class TimeLordRewindSystem
         var cap = Math.Clamp(samplesNeeded, 64, MaxSnapshotSamples);
 
         var seen = new HashSet<byte>();
-        foreach (var body in DeadBodyUtils.RealBodies())
+        foreach (var body in Object.FindObjectsOfType<DeadBody>())
         {
             if (body == null)
             {
@@ -2614,7 +2607,7 @@ return true;*/
             StonedPlayer.FakePlayers.Remove(stonedPlayer);
         }
 
-        var body = DeadBodyUtils.RealBodies().FirstOrDefault(b => b.ParentId == revived.PlayerId);
+        var body = Object.FindObjectsOfType<DeadBody>().FirstOrDefault(b => b.ParentId == revived.PlayerId);
         var pos = revived.GetTruePosition();
         if (body != null)
         {

@@ -7,6 +7,7 @@ using TownOfUs.Modifiers.Neutral;
 using TownOfUs.Options.Roles.Neutral;
 using TownOfUs.Roles.Neutral;
 using UnityEngine;
+using Object = UnityEngine.Object;
 
 namespace TownOfUs.Buttons.Neutral;
 
@@ -56,7 +57,7 @@ public sealed class GlitchMimicButton : TownOfUsRoleButton<GlitchRole>, IAfterma
         if (!EffectActive)
         {
             var player = PlayerControl.AllPlayerControls.Where(plr => (!plr.HasDied() ||
-                DeadBodyUtils.RealBodies().FirstOrDefault(x => x.ParentId == plr.PlayerId) ||
+                Object.FindObjectsOfType<DeadBody>().FirstOrDefault(x => x.ParentId == plr.PlayerId) ||
                 MiscUtils.GetFakePlayer(plr)
                     ?.body && !plr.AmOwner)).Random();
             if (player != null)
@@ -93,7 +94,7 @@ public sealed class GlitchMimicButton : TownOfUsRoleButton<GlitchRole>, IAfterma
                 PlayerControl.LocalPlayer.cosmetics.currentBodySprite.BodySprite.material;
             playerMenu.Begin(
                 plr => (!plr.HasDied() ||
-                        DeadBodyUtils.RealBodies().FirstOrDefault(x => x.ParentId == plr.PlayerId) ||
+                        Object.FindObjectsOfType<DeadBody>().FirstOrDefault(x => x.ParentId == plr.PlayerId) ||
                         MiscUtils.GetFakePlayer(plr)
                             ?.body) && !plr.AmOwner,
                 plr =>

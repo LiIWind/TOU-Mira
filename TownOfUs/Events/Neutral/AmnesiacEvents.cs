@@ -11,6 +11,7 @@ using TownOfUs.Options.Roles.Neutral;
 using TownOfUs.Roles.Neutral;
 using UnityEngine;
 using Color = UnityEngine.Color;
+using Object = UnityEngine.Object;
 
 namespace TownOfUs.Events.Neutral;
 
@@ -60,7 +61,7 @@ public static class AmnesiacEvents
     {
         yield return new WaitForSeconds(OptionGroupSingleton<AmnesiacOptions>.Instance.RememberArrowDelay.Value);
 
-        var deadBody = DeadBodyUtils.RealBodies().FirstOrDefault(x => x.ParentId == target.PlayerId);
+        var deadBody = Object.FindObjectsOfType<DeadBody>().FirstOrDefault(x => x.ParentId == target.PlayerId);
 
         if (deadBody == null)
         {
