@@ -85,10 +85,10 @@ public sealed class DealerBetPrompt(IntPtr cppPtr) : MonoBehaviour(cppPtr)
     private void Build(MeetingHud meeting)
     {
         var options = OptionGroupSingleton<DealerOptions>.Instance;
-        _timeLeft = DealerBets.GetChoiceTime();
+        _timeLeft = options.ChoiceTimeout;
 
         // The panel is a button without an action, so clicks do not reach the vote areas behind it.
-        CreateButton(meeting, "Panel", Vector3.zero, DealerUi.PromptSize, DealerAssets.Tablet.LoadAsset(), Color.white);
+        DealerUi.CreateButton(meeting, transform, "Panel", Vector3.zero, DealerUi.PromptSize, DealerAssets.Tablet.LoadAsset(), Color.white);
 
         DealerUi.CreateText(transform, "Title", new Vector3(0f, 1.2f, -2f), new Vector2(6f, 0.5f), 3f,
             $"<b>{Color.Lerp(TownOfUsColors.Dealer, Color.white, 0.5f).ToTextColor()}{MiraLocaleManager.Get("TownOfUsMira.Role.DealerPromptTitle")}</color></b>");
@@ -111,7 +111,7 @@ public sealed class DealerBetPrompt(IntPtr cppPtr) : MonoBehaviour(cppPtr)
     private void CreateChoice(MeetingHud meeting, DealerColor choice, float x)
     {
         var color = DealerUi.GetColor(choice);
-        var button = CreateButton(meeting, choice.ToString(), new Vector3(x, -0.3f, -1f), DealerUi.ChoiceSize, DealerUi.GetChoice(), color);
+        var button = DealerUi.CreateButton(meeting, transform, choice.ToString(), new Vector3(x, -0.3f, -1f), DealerUi.ChoiceSize, DealerUi.GetChoice(), color);
         var spriteRenderer = button.GetComponent<SpriteRenderer>();
         button.OverrideOnClickListeners(() => Choose(choice));
         button.OverrideOnMouseOverListeners(() =>
@@ -130,40 +130,6 @@ public sealed class DealerBetPrompt(IntPtr cppPtr) : MonoBehaviour(cppPtr)
             $"<b>{MiraLocaleManager.Get($"TownOfUsMira.Role.DealerColor{choice}")}</b>");
         DealerUi.CreateText(transform, $"{choice}Info", new Vector3(x, -0.5f, -2f), new Vector2(1.75f, 0.85f), 1.5f,
             MiraLocaleManager.Get($"TownOfUsMira.Role.{info}"));
-    }
-
-    [HideFromIl2Cpp]
-    private PassiveButton CreateButton(MeetingHud meeting, string objectName, Vector3 position, Vector2 size, Sprite sprite, Color color)
-    {
-        // Same source object as MeetingMenu, so it comes with a configured PassiveButton and collider.
-        var template = meeting.playerStates[0].Buttons.transform.Find("CancelButton").gameObject;
-        var buttonObject = Instantiate(template, transform);
-        buttonObject.name = objectName;
-        buttonObject.layer = DealerUi.UiLayer;
-        for (var i = buttonObject.transform.childCount - 1; i >= 0; i--)
-        {
-            buttonObject.transform.GetChild(i).gameObject.DestroyImmediate();
-        }
-
-        buttonObject.transform.localPosition = position;
-        buttonObject.transform.localScale = Vector3.one;
-
-        var spriteRenderer = buttonObject.GetComponent<SpriteRenderer>();
-        spriteRenderer.drawMode = SpriteDrawMode.Simple;
-        spriteRenderer.maskInteraction = SpriteMaskInteraction.None;
-        spriteRenderer.sprite = sprite;
-        spriteRenderer.color = color;
-
-        var boxCollider = buttonObject.GetComponent<BoxCollider2D>();
-        boxCollider.size = size;
-        boxCollider.offset = Vector2.zero;
-
-        var button = buttonObject.GetComponent<PassiveButton>();
-        button.OverrideOnClickListeners(() => { });
-        button.OverrideOnMouseOverListeners(() => { });
-        button.OverrideOnMouseOutListeners(() => { });
-        buttonObject.SetActive(true);
-        return button;
     }
 
     [HideFromIl2Cpp]

@@ -218,13 +218,13 @@ public sealed class DealerRole(IntPtr cppPtr)
         }
 
         var target = voteArea.GetPlayer();
-        if (target == null || IsExempt(voteArea) || !CanVoteNow(target))
+        if (target == null || IsExempt(voteArea))
         {
             HideBetButton(voteArea.PlayerId);
             return;
         }
 
-        // Only one wheel at a time, and not so late that there is no time left to choose. The button stays for later.
+        // Only one wheel at a time. The button stays for later.
         if (!DealerBets.CanStartBet())
         {
             ShowNotification(MiraLocaleManager.Get("TownOfUsMira.Role.DealerCannotBetNow"));
@@ -239,20 +239,12 @@ public sealed class DealerRole(IntPtr cppPtr)
     {
         var target = voteArea.GetPlayer();
         return voteArea.PlayerId == Player.PlayerId || Player.HasDied() || Player.HasModifier<JailedModifier>() ||
-               voteArea.AmDead || voteArea.DidVote ||
+               voteArea.AmDead ||
                target == null || target.HasDied() || target.HasModifier<JailedModifier>() ||
                DealerBets.ByTarget.ContainsKey(voteArea.PlayerId) ||
                !HasBetsLeft ||
                (LastTargetId == voteArea.PlayerId &&
                 !OptionGroupSingleton<DealerOptions>.Instance.CanBetOnSamePlayerTwiceInARow);
-    }
-
-    // Not part of IsExempt: vote data can still be from the previous meeting when the buttons are created.
-    [HideFromIl2Cpp]
-    private static bool CanVoteNow(PlayerControl target)
-    {
-        var voteData = target.GetVoteData();
-        return voteData.Votes.Count == 0 && voteData.VotesRemaining > 0;
     }
 
     /// <summary>
@@ -292,19 +284,20 @@ public sealed class DealerRole(IntPtr cppPtr)
         }
 
         var voteArea = MeetingHud.Instance.playerStates.FirstOrDefault(x => x.PlayerId == target.PlayerId);
-        if (voteArea == null || role.IsExempt(voteArea) || !CanVoteNow(target))
+        if (voteArea == null || role.IsExempt(voteArea))
         {
             return;
         }
 
-        RpcConfirmBet(PlayerControl.LocalPlayer, dealer.PlayerId, target.PlayerId);
+        var hadVoted = target.GetVoteData().Votes.Count > 0 || voteArea.DidVote;
+        RpcConfirmBet(PlayerControl.LocalPlayer, dealer.PlayerId, target.PlayerId, hadVoted);
     }
 
     /// <summary>
     /// The host accepted the bet: every client opens it.
     /// </summary>
     [MethodRpc((uint)TownOfUsRpc.DealerConfirmBet)]
-    public static void RpcConfirmBet(PlayerControl host, byte dealerId, byte targetId)
+    public static void RpcConfirmBet(PlayerControl host, byte dealerId, byte targetId, bool hadVoted)
     {
         if (LobbyBehaviour.Instance)
         {
@@ -319,7 +312,10 @@ public sealed class DealerRole(IntPtr cppPtr)
         }
 
         DealerBets.Begin(dealerId, targetId);
-        RevokeVote(target);
+        if (!hadVoted)
+        {
+            RevokeVote(target);
+        }
 
         var dealer = MiscUtils.PlayerById(dealerId);
         if (dealer && dealer.Data.Role is DealerRole role)
@@ -415,6 +411,13 @@ public sealed class DealerRole(IntPtr cppPtr)
             DealerBetPrompt.CloseActive();
         }
 
+        // Nobody votes while the wheel spins. The overlay takes all clicks.
+        foreach (var voteArea in MeetingHud.Instance.playerStates)
+        {
+            voteArea.ClearButtons();
+        }
+
+        MeetingHud.Instance.SkipVoteButton.ClearButtons();
         DealerWheelOverlay.Open(MeetingHud.Instance, target.Data.PlayerName, bet);
     }
 
@@ -453,7 +456,8 @@ public sealed class DealerRole(IntPtr cppPtr)
         ShowResult(target, bet);
     }
 
-    // The host accepted the bet, so it had not received a vote: one that was cast in the meantime does not count.
+    // The host had no vote from the target when it accepted the bet, so one that was cast in the meantime does not count.
+    // Votes the host already had are kept.
     [HideFromIl2Cpp]
     private static void RevokeVote(PlayerControl target)
     {

@@ -70,7 +70,8 @@ public static class ProsecutorEvents
     [RegisterEvent]
     public static void VoteEvent(CheckForEndVotingEvent @event)
     {
-        if (!@event.IsVotingComplete)
+        // Cancelled while a Dealer's bet is open. The check runs again once the bet is over.
+        if (!@event.IsVotingComplete || @event.IsCancelled)
         {
             return;
         }

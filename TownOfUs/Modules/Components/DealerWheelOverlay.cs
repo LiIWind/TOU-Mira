@@ -58,7 +58,7 @@ public sealed class DealerWheelOverlay(IntPtr cppPtr) : MonoBehaviour(cppPtr)
         root.transform.localPosition = new Vector3(0f, 0f, -65f);
 
         _active = root.AddComponent<DealerWheelOverlay>();
-        _active.Build(playerName, bet);
+        _active.Build(meeting, playerName, bet);
         TouAudio.PlaySound(TouAudio.QuestionSound);
     }
 
@@ -100,7 +100,7 @@ public sealed class DealerWheelOverlay(IntPtr cppPtr) : MonoBehaviour(cppPtr)
     }
 
     [HideFromIl2Cpp]
-    private void Build(string playerName, DealerBet bet)
+    private void Build(MeetingHud meeting, string playerName, DealerBet bet)
     {
         var pocketColor = DealerWheel.GetColor(bet.Pocket);
         _outcome = bet.Outcome;
@@ -109,8 +109,10 @@ public sealed class DealerWheelOverlay(IntPtr cppPtr) : MonoBehaviour(cppPtr)
         // Three full turns, then as far as it takes for the pocket to stop at 12 o'clock.
         _wheelTurn = 360f * 3f + bet.Pocket * 360f / DealerWheel.PocketCount;
 
-        _dim = DealerUi.CreateRenderer(transform, "Dim", new Vector3(0f, 0f, 1f), DealerUi.GetWhite(), Color.clear);
-        _dim.transform.localScale = new Vector3(30f, 20f, 1f);
+        // Covers the whole screen and takes every click, so nobody votes while the wheel spins.
+        var dim = DealerUi.CreateButton(meeting, transform, "Dim", new Vector3(0f, 0f, 1f), Vector2.one, DealerUi.GetWhite(), Color.clear);
+        dim.transform.localScale = new Vector3(30f, 20f, 1f);
+        _dim = dim.GetComponent<SpriteRenderer>();
 
         var board = new GameObject("Board") { layer = DealerUi.UiLayer };
         board.transform.SetParent(transform, false);

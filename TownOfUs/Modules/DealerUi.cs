@@ -1,5 +1,7 @@
 using TMPro;
+using Reactor.Utilities.Extensions;
 using UnityEngine;
+using Object = UnityEngine.Object;
 
 namespace TownOfUs.Modules;
 
@@ -79,6 +81,39 @@ public static class DealerUi
     public static Sprite GetWheel()
     {
         return GetOrCreate("Wheel", () => CreateSprite(WheelPixels, WheelPixels, WheelPixels, ShadeWheel));
+    }
+
+    public static PassiveButton CreateButton(MeetingHud meeting, Transform parent, string objectName, Vector3 position, Vector2 size, Sprite sprite, Color color)
+    {
+        // Same source object as MeetingMenu, so it comes with a configured PassiveButton and collider.
+        var template = meeting.playerStates[0].Buttons.transform.Find("CancelButton").gameObject;
+        var buttonObject = Object.Instantiate(template, parent);
+        buttonObject.name = objectName;
+        buttonObject.layer = UiLayer;
+        for (var i = buttonObject.transform.childCount - 1; i >= 0; i--)
+        {
+            buttonObject.transform.GetChild(i).gameObject.DestroyImmediate();
+        }
+
+        buttonObject.transform.localPosition = position;
+        buttonObject.transform.localScale = Vector3.one;
+
+        var spriteRenderer = buttonObject.GetComponent<SpriteRenderer>();
+        spriteRenderer.drawMode = SpriteDrawMode.Simple;
+        spriteRenderer.maskInteraction = SpriteMaskInteraction.None;
+        spriteRenderer.sprite = sprite;
+        spriteRenderer.color = color;
+
+        var boxCollider = buttonObject.GetComponent<BoxCollider2D>();
+        boxCollider.size = size;
+        boxCollider.offset = Vector2.zero;
+
+        var button = buttonObject.GetComponent<PassiveButton>();
+        button.OverrideOnClickListeners(() => { });
+        button.OverrideOnMouseOverListeners(() => { });
+        button.OverrideOnMouseOutListeners(() => { });
+        buttonObject.SetActive(true);
+        return button;
     }
 
     public static SpriteRenderer CreateRenderer(Transform parent, string name, Vector3 position, Sprite sprite, Color color)

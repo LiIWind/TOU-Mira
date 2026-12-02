@@ -70,7 +70,7 @@ public static class DealerEvents
     [RegisterEvent]
     public static void MeetingSelectEventHandler(MeetingSelectEvent @event)
     {
-        if (DealerBets.IsOpen(@event.VoteData.Owner.PlayerId))
+        if (DealerBets.IsVoteBlocked(@event.VoteData.Owner.PlayerId))
         {
             @event.AllowSelect = false;
         }
@@ -79,7 +79,7 @@ public static class DealerEvents
     [RegisterEvent]
     public static void BeforeVoteEventHandler(BeforeVoteEvent @event)
     {
-        if (DealerBets.IsOpen(@event.Player.PlayerId))
+        if (DealerBets.IsVoteBlocked(@event.Player.PlayerId))
         {
             @event.Cancel();
         }
@@ -89,12 +89,14 @@ public static class DealerEvents
     [RegisterEvent]
     public static void DummyVoteEventHandler(DummyVoteEvent @event)
     {
-        if (DealerBets.IsOpen(@event.Dummy.myPlayer.PlayerId))
+        if (DealerBets.IsVoteBlocked(@event.Dummy.myPlayer.PlayerId))
         {
             @event.Cancel();
         }
     }
 
+    // Only for the target. Votes of others that were already on their way when the wheel started still count, or the
+    // host and the voter would disagree about them.
     // Cancelling does not stop the other handlers (Mayor, Knighted), which add votes by themselves.
     // The state from before them is stored here and put back once they are done.
     [RegisterEvent(-1000)]
@@ -118,12 +120,6 @@ public static class DealerEvents
         var voter = @event.VoteData.Owner;
         if (!DealerBets.IsOpen(voter.PlayerId))
         {
-            // Players who voted can no longer be offered a bet.
-            if (PlayerControl.LocalPlayer.Data.Role is DealerRole dealer)
-            {
-                dealer.HideBetButton(voter.PlayerId);
-            }
-
             return;
         }
 
@@ -151,8 +147,7 @@ public static class DealerEvents
             return;
         }
 
-        // The meeting waits for the wheel. Whoever has not chosen yet gets a random colour; this check runs again afterwards.
+        // The meeting waits for the bet, even if everyone has voted. This check runs again once the bet is over.
         @event.Cancel();
-        DealerBets.HostSpinAllNextFrame();
     }
 }

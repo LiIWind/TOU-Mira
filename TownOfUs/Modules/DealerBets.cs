@@ -67,15 +67,11 @@ public static class DealerBets
     // How long the host waits past the target's own timeout before choosing for them (unresponsive client, dummy).
     private const float HostGracePeriod = 3f;
 
-    // A new bet needs this much time to choose a colour before the wheel has to spin.
-    private const float MinChoiceTime = 5f;
-
-    // The wheel starts this long before voting time runs out, so a survivor still has a moment to vote.
-    private const float VotingEndMargin = DealerWheelOverlay.TotalSeconds + 4f;
+    // The voting clock stands still during a bet, but it must not run out while the bet is being set up.
+    private const float MinVotingTimeLeft = 1f;
 
     // Coroutines started for an earlier meeting stop once this changes.
     private static int _meetingToken;
-    private static bool _spinningAll;
 
     public static Dictionary<byte, DealerBet> ByTarget { get; } = [];
 
@@ -103,24 +99,22 @@ public static class DealerBets
         return ByTarget.TryGetValue(playerId, out var bet) && bet.State is not DealerBetState.Finished;
     }
 
-    public static bool CanStartBet()
+    /// <summary>
+    /// The target cannot vote during the whole bet, and nobody can while the wheel spins.
+    /// </summary>
+    public static bool IsVoteBlocked(byte playerId)
     {
-        return IsVotingPhase && !AnyOpen && GetVotingTimeLeft() > VotingEndMargin + MinChoiceTime;
+        return IsOpen(playerId) || ByTarget.Values.Any(x => x.State is DealerBetState.Spinning);
     }
 
-    /// <summary>
-    /// Gets the time the target has to choose, before the host chooses for them.
-    /// </summary>
-    public static float GetChoiceTime()
+    public static bool CanStartBet()
     {
-        var timeout = OptionGroupSingleton<DealerOptions>.Instance.ChoiceTimeout;
-        return Mathf.Max(1f, Mathf.Min(timeout, GetVotingTimeLeft() - VotingEndMargin));
+        return IsVotingPhase && !AnyOpen && GetVotingTimeLeft() > MinVotingTimeLeft;
     }
 
     public static void Clear()
     {
         _meetingToken++;
-        _spinningAll = false;
         ByTarget.Clear();
         HeldForcedVotes.Clear();
         DealerBetPrompt.CloseActive();
@@ -248,51 +242,6 @@ public static class DealerBets
         VotingUtils.RpcCastVote(PlayerControl.LocalPlayer, target.PlayerId, ForcedVoteId);
     }
 
-    /// <summary>
-    /// Spins for whoever has not chosen yet on the next frame. The meeting ends once the wheel has stopped. Host only.
-    /// </summary>
-    public static void HostSpinAllNextFrame()
-    {
-        if (_spinningAll || ByTarget.Values.All(x => x.State is not DealerBetState.Pending))
-        {
-            return;
-        }
-
-        _spinningAll = true;
-        Coroutines.Start(CoSpinAll(_meetingToken));
-    }
-
-    private static IEnumerator CoSpinAll(int token)
-    {
-        yield return null;
-
-        if (token != _meetingToken)
-        {
-            yield break;
-        }
-
-        _spinningAll = false;
-        foreach (var bet in ByTarget.Values.Where(x => x.State is DealerBetState.Pending).ToList())
-        {
-            var target = MiscUtils.PlayerById(bet.TargetId);
-            if (target)
-            {
-                HostSpin(target, DealerWheel.GetRandomChoice());
-            }
-
-            // Anything that could not be spun must not keep the meeting open.
-            if (bet.State is DealerBetState.Pending)
-            {
-                Cancel(bet.TargetId);
-            }
-        }
-
-        if (IsVotingPhase && !AnyOpen)
-        {
-            MeetingHud.Instance.CheckForEndVoting();
-        }
-    }
-
     private static IEnumerator CoWatchBet(DealerBet bet, int token)
     {
         while (true)
@@ -319,6 +268,13 @@ public static class DealerBets
 
             // Checked every frame so that a new host takes over after a migration.
             bet.Elapsed += Time.deltaTime;
+
+            // Takes back what the meeting has just added, so nobody loses voting time to a bet.
+            if (IsVotingPhase)
+            {
+                MeetingHud.Instance.discussionTimer -= Time.deltaTime;
+            }
+
             if (!AmongUsClient.Instance.AmHost || !IsVotingPhase)
             {
                 continue;
@@ -331,8 +287,7 @@ public static class DealerBets
                     HostFinish(bet, target!);
                 }
             }
-            else if (bet.Elapsed >= OptionGroupSingleton<DealerOptions>.Instance.ChoiceTimeout + HostGracePeriod ||
-                     GetVotingTimeLeft() <= VotingEndMargin)
+            else if (bet.Elapsed >= OptionGroupSingleton<DealerOptions>.Instance.ChoiceTimeout + HostGracePeriod)
             {
                 HostSpin(target!, DealerWheel.GetRandomChoice());
             }

@@ -197,13 +197,13 @@ Kolejność budowy *(decyzja autora projektu, od najmniej do najbardziej ryzykow
 
 **Wersja 2 (decyzja właściciela, zastępuje zakłady o głos i ochronę).**
 
-- Na spotkaniu Krupier wybiera żywego gracza, który jeszcze nie zagłosował. Gracz **nie może odmówić** i nie głosuje, dopóki koło się nie zatrzyma.
+- Na spotkaniu Krupier wybiera żywego gracza, także takiego, który już zagłosował (jego głos zostaje). Gracz **nie może odmówić** i nie głosuje, dopóki koło się nie zatrzyma.
 - Koło europejskie: 37 pól, 18 czerwonych, 18 czarnych, 1 zielone.
 - Zły kolor: ginie gracz. Trafione czerwone lub czarne: ginie Krupier. Trafione zielone: gracz od razu wygrywa grę.
 - Śmierć następuje na spotkaniu, po zatrzymaniu koła, i liczy się jak samobójstwo.
 - Krupier wygrywa (koniec gry), gdy zginie wymagana liczba graczy (domyślnie 3), a on żyje.
 - Druga droga (decyzja właściciela): jeśli ma co najmniej 1 ofiarę i dożyje końca gry, wygrywa razem ze zwycięzcami. Nie dotyczy wygranej z zielonego.
-- Koło widzą wszyscy; pole losuje host. *Decyzje autora:* naraz jedno koło; brak wyboru = losowo czerwone lub czarne; zakład nie rusza, gdy do końca głosowania jest za mało czasu; śmierć Krupiera przed zakręceniem anuluje zakład, w trakcie kręcenia już nie.
+- Koło wyskakuje wszystkim, a gdy się kręci, nikt nie może głosować. Zegar głosowania stoi przez cały zakład. Pole losuje host. *Decyzje autora:* naraz jedno koło; brak wyboru = losowo czerwone lub czarne; śmierć Krupiera przed zakręceniem anuluje zakład, w trakcie kręcenia już nie.
 
 **Opcje:** Victims To Win (1–5, 3), Wins By Surviving With 1 Victim (on), Bets Per Meeting (1–3, 1), Total Bets Per Game (0–10, 0 = bez limitu), Choice Timeout (5–30 s, 15), Players Can Bet On Green (on), Can Bet On Same Player Twice In A Row (off).
 
