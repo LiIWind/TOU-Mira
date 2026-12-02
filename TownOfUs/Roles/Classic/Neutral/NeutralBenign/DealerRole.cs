@@ -149,17 +149,10 @@ public sealed class DealerRole(IntPtr cppPtr)
         return !Player.HasDied();
     }
 
+    // The Dealer never ends the game, they only share the win of whoever does.
     public bool WinConditionMet()
     {
-        var hasLivingHalters = MiscUtils.NKillersAliveCount > 0 ||
-                               MiscUtils.ImpAliveCount > 0 || MiscUtils.CrewKillersAliveCount > 0 ||
-                               (MiscUtils.GameHaltersAliveCount > 0 && Helpers.GetAlivePlayers().Count > 1)
-                               || Helpers.GetAlivePlayers().All(x =>
-                                   (x.IsCrewmate() || x.Is(RoleAlignment.NeutralBenign)) && !x.IsImpostorAligned());
-        var dealerCount = CustomRoleUtils.GetActiveRolesOfType<DealerRole>().Count(x => !x.Player.HasDied());
-
-        return dealerCount != 0 && MiscUtils.NonGameEndingNeutralCount != 0 &&
-               Helpers.GetAlivePlayers().Count <= 3 && !hasLivingHalters;
+        return false;
     }
 
     [HideFromIl2Cpp]

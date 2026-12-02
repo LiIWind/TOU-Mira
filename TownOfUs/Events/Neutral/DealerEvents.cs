@@ -55,8 +55,8 @@ public static class DealerEvents
     [RegisterEvent]
     public static void PlayerLeaveEventHandler(PlayerLeaveEvent @event)
     {
-        var player = @event.ClientData.Character;
-        if (player)
+        var player = @event.ClientData?.Character;
+        if (player != null)
         {
             DealerBets.Cancel(player.PlayerId);
         }
@@ -170,11 +170,12 @@ public static class DealerEvents
                 continue;
             }
 
-            // Exactly one extra vote, no matter how many the target already has.
-            var vote = votes.FirstOrDefault(x => x.Voter == targetId);
-            if (vote != default)
+            // Exactly one extra vote, no matter how many the target already has. A Blackmailed player's forced vote is
+            // not a vote for anyone, so it is never doubled.
+            var index = votes.FindIndex(x => x.Voter == targetId && x.Suspect != DealerBets.ForcedVoteId);
+            if (index >= 0)
             {
-                bonusVotes.Add(new CustomVote(vote.Voter, vote.Suspect));
+                bonusVotes.Add(votes[index]);
             }
         }
 

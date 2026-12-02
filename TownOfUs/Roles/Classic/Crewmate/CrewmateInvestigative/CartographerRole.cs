@@ -33,6 +33,15 @@ public sealed class CartographerRole(IntPtr cppPtr) : CrewmateRole(cppPtr), ITow
         IntroSound = TouAudio.SpyIntroSound
     };
 
+    [HideFromIl2Cpp]
+    public List<AdvancedWikiAbilityDescription> WikiAbilities { get; } =
+    [
+        new(MiraLocaleManager.Get("TownOfUsMira.Role.CartographerPlaceMarker", "Mark"),
+            MiraLocaleManager.Get("MiraApi.AbilityType.Basic"),
+            MiraLocaleManager.Get("TownOfUsMira.Role.CartographerPlaceMarker.WikiDescription"),
+            TouCrewAssets.TrapSprite)
+    ];
+
     public void LobbyStart()
     {
         ClearMarkers();

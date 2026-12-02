@@ -1398,6 +1398,23 @@ Nie można z tobą wchodzić w interakcję.</string>
   <string name="TouOptionAnarchistCanVent">Może Używać Wentylacji</string>
   <string name="TouOptionAnarchistProgressVisibleToDead">Postęp Widoczny Dla Martwych Graczy</string>
 
+  <!-- Cartographer - Crewmate Investigative -->
+  <string name="TownOfUsMira.Role.Cartographer">Kartograf</string>
+  <string name="TownOfUsMira.Role.Cartographer.IntroBlurb">Nanieś na mapę ścieżki statku</string>
+  <string name="TownOfUsMira.Role.Cartographer.MedDescription">Stawiaj znaczniki i sprawdzaj, kto przez nie przechodził.</string>
+  <string name="TownOfUsMira.Role.Cartographer.TabDescription">Stawiaj znaczniki, aby zapisywać graczy, którzy przez nie przechodzą.</string>
+  <string name="TownOfUsMira.Role.Cartographer.WikiDescription">Kartograf to rola Crewmate Investigative, która rozstawia znaczniki na mapie. Na następnym spotkaniu prywatnie dowiaduje się, którzy gracze ostatnio przeszli przez każdy z nich.</string>
+  <string name="TownOfUsMira.Role.CartographerPlaceMarker">Oznacz</string>
+  <string name="TownOfUsMira.Role.CartographerPlaceMarker.WikiDescription">Postaw znacznik w miejscu, w którym stoisz. Do następnego spotkania zapisuje on ostatnich graczy, którzy przez niego przeszli.</string>
+  <string name="TownOfUsMira.Role.CartographerReportTitle">Raport Kartografa</string>
+  <string name="TownOfUsMira.Role.CartographerMarkerLabel">Znacznik</string>
+  <string name="TownOfUsMira.Role.CartographerNoEntries">Nie zapisano żadnych graczy</string>
+  <string name="TownOfUsMira.Role.CartographerNoMarkers">Nie postawiłeś żadnych znaczników w tej rundzie.</string>
+  <string name="TouOptionCartographerMarkerCooldown">Czas Odnowienia Znacznika</string>
+  <string name="TouOptionCartographerMarkersPerRound">Znaczników Na Rundę</string>
+  <string name="TouOptionCartographerMarkerRadius">Promień Znacznika</string>
+  <string name="TouOptionCartographerEntriesPerMarker">Graczy Zapisywanych Na Znacznik</string>
+
   <!-- Photographer - Crewmate Investigative -->
   <string name="TownOfUsMira.Role.Photographer">Fotograf</string>
   <string name="TownOfUsMira.Role.Photographer.IntroBlurb">Uwiecznij to, co widzisz</string>

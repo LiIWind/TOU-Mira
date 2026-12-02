@@ -20,6 +20,14 @@ public sealed class RussianRoulettePullButton : TownOfUsRoleButton<RussianRoulet
 
     private bool _animating;
 
+    /// <summary>
+    /// Unlocks the button, in case an animation of an earlier round never reported back.
+    /// </summary>
+    public void ResetAnimation()
+    {
+        _animating = false;
+    }
+
     public override bool CanUse()
     {
         return !_animating && base.CanUse();

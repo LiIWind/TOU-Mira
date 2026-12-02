@@ -53,9 +53,23 @@ public sealed class RouletteCylinderOverlay(nint cppPtr) : MonoBehaviour(cppPtr)
         go.transform.localPosition = new Vector3(0f, 0f, -50f);
         go.layer = LayerMask.NameToLayer("UI");
 
-        var overlay = go.AddComponent<RouletteCylinderOverlay>();
-        _current = overlay;
-        var resultIndex = overlay.Build(killBullets, outcome);
+        RouletteCylinderOverlay overlay;
+        int resultIndex;
+        try
+        {
+            overlay = go.AddComponent<RouletteCylinderOverlay>();
+            _current = overlay;
+            resultIndex = overlay.Build(killBullets, outcome);
+        }
+        catch (Exception e)
+        {
+            // The caller keeps its button locked until it hears back.
+            Error($"RouletteCylinderOverlay - Could not build the cylinder: {e}");
+            _current = null;
+            Destroy(go);
+            onDiscarded?.Invoke();
+            return;
+        }
 
         Coroutines.Start(overlay.CoSpin(resultIndex, onFinished, onDiscarded));
     }

@@ -1720,6 +1720,7 @@ at the cost of your ability.</string>
   <string name="TownOfUsMira.Role.Cartographer.TabDescription">Place markers to record the players who cross them.</string>
   <string name="TownOfUsMira.Role.Cartographer.WikiDescription">The Cartographer is a Crewmate Investigative role that places markers around the map. At the next meeting, they privately receive the most recent players to cross each marker.</string>
   <string name="TownOfUsMira.Role.CartographerPlaceMarker">Mark</string>
+  <string name="TownOfUsMira.Role.CartographerPlaceMarker.WikiDescription">Place a marker where you are standing. It records the most recent players to cross it until the next meeting.</string>
   <string name="TownOfUsMira.Role.CartographerReportTitle">Cartographer Report</string>
   <string name="TownOfUsMira.Role.CartographerMarkerLabel">Marker</string>
   <string name="TownOfUsMira.Role.CartographerNoEntries">No players recorded</string>

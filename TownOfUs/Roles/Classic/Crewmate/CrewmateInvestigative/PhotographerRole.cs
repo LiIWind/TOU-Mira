@@ -38,6 +38,7 @@ public sealed class PhotographerRole(IntPtr cppPtr) : CrewmateRole(cppPtr), ITow
     public void LobbyStart()
     {
         ClearPhotos();
+        PhotographerMapOverlay.Clear();
     }
 
     public override void Deinitialize(PlayerControl targetPlayer)
@@ -49,7 +50,12 @@ public sealed class PhotographerRole(IntPtr cppPtr) : CrewmateRole(cppPtr), ITow
     public void ClearPhotos()
     {
         Photos.Clear();
-        PhotographerMapOverlay.Clear();
+
+        // The overlay belongs to the local player: another Photographer's teardown must not touch it.
+        if (Player && Player.AmOwner)
+        {
+            PhotographerMapOverlay.Clear();
+        }
     }
 
     [HideFromIl2Cpp]

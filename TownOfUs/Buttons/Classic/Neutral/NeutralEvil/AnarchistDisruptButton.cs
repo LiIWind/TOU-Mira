@@ -1,5 +1,6 @@
 using MiraAPI.GameOptions;
 using TownOfUs.Options.Roles.Neutral;
+using TownOfUs.Patches;
 using TownOfUs.Roles.Neutral;
 using UnityEngine;
 
@@ -21,7 +22,16 @@ public sealed class AnarchistDisruptButton : TownOfUsRoleButton<AnarchistRole>
 
     public override bool CanUse()
     {
-        return base.CanUse() && !SabotageUtils.IsAnySabotageActive(false);
+        return base.CanUse() && !SabotageUtils.IsAnySabotageActive(false) && CanStartSabotage();
+    }
+
+    // The host ignores a sabotage while the shared cooldown runs, which would waste the use. The timer is synced and
+    // counts down on every client; the vanilla sabotage map reads it the same way.
+    private static bool CanStartSabotage()
+    {
+        return SabotagePatches.CanLocalPlayerSabotage() && ShipStatus.Instance &&
+               ShipStatus.Instance.Systems.TryGetValue(SystemTypes.Sabotage, out var system) &&
+               system.TryCast<SabotageSystemType>() is { AnyActive: false, Timer: <= 0f };
     }
 
     protected override void OnClick()

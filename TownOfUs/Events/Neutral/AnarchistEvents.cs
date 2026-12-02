@@ -19,7 +19,7 @@ public static class AnarchistHudPatch
     public static void Postfix()
     {
         if (!AmongUsClient.Instance || !AmongUsClient.Instance.AmHost ||
-            AmongUsClient.Instance.GameState != InnerNetClient.GameStates.Started ||
+            (AmongUsClient.Instance.GameState != InnerNetClient.GameStates.Started && !TutorialManager.InstanceExists) ||
             !ShipStatus.Instance || MeetingHud.Instance || ExileController.Instance)
         {
             return;
