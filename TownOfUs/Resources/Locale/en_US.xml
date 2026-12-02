@@ -4113,4 +4113,27 @@ No one can interact with you.</string>
   <string name="TouOptionAnarchistDoorsCountTowardProgress">Doors Count Toward Progress</string>
   <string name="TouOptionAnarchistCanVent">Can Vent</string>
   <string name="TouOptionAnarchistProgressVisibleToDead">Progress Visible To Dead Players</string>
+
+  <!-- Photographer - Crewmate Investigative -->
+  <string name="TownOfUsMira.Role.Photographer">Photographer</string>
+  <string name="TownOfUsMira.Role.Photographer.IntroBlurb">Capture what you see</string>
+  <string name="TownOfUsMira.Role.Photographer.MedDescription">Take photos of nearby players and review them at the next meeting.</string>
+  <string name="TownOfUsMira.Role.Photographer.TabDescription">Snap photos of everyone in view. At the next meeting, review who was in each photo.</string>
+  <string name="TownOfUsMira.Role.Photographer.WikiDescription">The Photographer is a Crewmate Investigative role that can snap photos. A photo records every visible player in line of sight, along with their displayed appearance, so disguises such as morphs and camouflage show up exactly as they looked. At the next meeting the Photographer privately receives a chat report and can open a mini-map showing where everyone stood. Photos are deleted after the meeting.</string>
+  <string name="TownOfUsMira.Role.PhotographerSnap">Snap</string>
+  <string name="TownOfUsMira.Role.PhotographerSnap.WikiDescription">Take a photo of every visible player (and optionally dead bodies) within your line of sight.</string>
+  <string name="TownOfUsMira.Role.PhotographerReportTitle">Photographer Report</string>
+  <string name="TownOfUsMira.Role.PhotographerPhotoLabel">Photo</string>
+  <string name="TownOfUsMira.Role.PhotographerBodyLabel">(body)</string>
+  <string name="TownOfUsMira.Role.PhotographerSecondsBefore">{0}s before meeting</string>
+  <string name="TownOfUsMira.Role.PhotographerNoSubjects">nobody in view</string>
+  <string name="TownOfUsMira.Role.PhotographerNoPhotos">You did not take any photos this round.</string>
+  <string name="TownOfUsMira.Role.PhotographerMapButton">Photos</string>
+  <string name="TouOptionPhotographerSnapCooldown">Snap Cooldown</string>
+  <string name="TouOptionPhotographerPhotosPerRound">Photos Per Round</string>
+  <string name="TouOptionPhotographerIncludeDeadBodies">Include Dead Bodies</string>
+  <string name="TouOptionPhotographerShowRoomName">Show Room Name</string>
+  <string name="TouOptionPhotographerShowTimeBeforeMeeting">Show Time Before Meeting</string>
+  <string name="TouOptionPhotographerShowMiniMap">Show Mini-Map</string>
+  <string name="TownOfUsMira.Role.PhotographerUnknownName">Unknown</string>
 </resources>
