@@ -170,6 +170,9 @@ public enum TownOfUsRpc : uint
     // Russian Roulette
     RouletteRecordPull,
     RouletteBlankNotify,
+
+    // Anarchist
+    AnarchistSyncProgress,
 }
 
 internal enum TownOfUsInternalRpc : uint

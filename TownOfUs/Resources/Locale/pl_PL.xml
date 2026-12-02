@@ -1378,4 +1378,23 @@ Nie można z tobą wchodzić w interakcję.</string>
   <string name="TouOptionRussianRouletteGunshotAudibleNearby">Strzał Słyszalny W Pobliżu</string>
   <string name="TouOptionRussianRouletteCanVent">Może Używać Szybów</string>
   <string name="TouOptionRussianRouletteShowCylinderAnimation">Pokaż Animację Bębenka</string>
+
+  <!-- Anarchist - Neutral Evil -->
+  <string name="TownOfUsMira.Role.Anarchist">Anarchista</string>
+  <string name="TownOfUsMira.Role.Anarchist.IntroBlurb">Niech statek płonie</string>
+  <string name="TownOfUsMira.Role.Anarchist.MedDescription">Wygraj, gdy statek spędzi wystarczająco dużo czasu w sabotażu.</string>
+  <string name="TownOfUsMira.Role.Anarchist.TabDescription">Utrzymuj statek w sabotażu łącznie przez [seconds] s, dopóki żyjesz. Możesz sam wywoływać słabe sabotaże.</string>
+  <string name="TownOfUsMira.Role.Anarchist.WikiDescription">Anarchista to zła rola neutralna, która wygrywa, gdy statek spędzi łącznie [seconds] s w sabotażu, podczas gdy Anarchista żyje. Czas liczy się tylko w trakcie rundy, nigdy podczas spotkania, a gra kończy się natychmiast po osiągnięciu celu. Anarchista może użyć Zakłócenia, aby wywołać słaby sabotaż, ale nigdy krytyczny.</string>
+  <string name="TownOfUsMira.Role.AnarchistDisrupt">Zakłócenie</string>
+  <string name="TownOfUsMira.Role.AnarchistDisrupt.WikiDescription">Wywołaj sabotaż świateł lub komunikacji. Nie można użyć, gdy trwa inny sabotaż.</string>
+  <string name="TouOptionAnarchistSabotageSecondsToWin">Sekundy Sabotażu Do Wygranej</string>
+  <string name="TouOptionAnarchistDisruptCooldown">Cooldown Zakłócenia</string>
+  <string name="TouOptionAnarchistDisruptUsesPerGame">Użycia Zakłócenia Na Grę (0 = Brak Zdolności)</string>
+  <string name="TouOptionAnarchistDisruptSabotageType">Rodzaj Sabotażu Zakłócenia</string>
+  <string name="TouOptionAnarchistDisruptSabotageTypeEnumLights">Światła</string>
+  <string name="TouOptionAnarchistDisruptSabotageTypeEnumComms">Komunikacja</string>
+  <string name="TouOptionAnarchistDisruptSabotageTypeEnumBoth">Oba</string>
+  <string name="TouOptionAnarchistDoorsCountTowardProgress">Drzwi Liczą Się Do Postępu</string>
+  <string name="TouOptionAnarchistCanVent">Może Używać Wentylacji</string>
+  <string name="TouOptionAnarchistProgressVisibleToDead">Postęp Widoczny Dla Martwych Graczy</string>
 </resources>
