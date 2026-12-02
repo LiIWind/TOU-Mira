@@ -1,4 +1,5 @@
 using MiraAPI.Events;
+using MiraAPI.Events.Vanilla.Gameplay;
 using MiraAPI.Events.Vanilla.Meeting;
 using MiraAPI.Events.Vanilla.Meeting.Voting;
 using MiraAPI.Events.Vanilla.Player;
@@ -13,6 +14,15 @@ public static class DealerEvents
 {
     private static readonly List<CustomVote> VotesBeforeBlock = [];
     private static int _votesRemainingBeforeBlock;
+
+    [RegisterEvent]
+    public static void RoundStartEventHandler(RoundStartEvent @event)
+    {
+        if (@event.TriggeredByIntro)
+        {
+            DealerBets.ResetGame();
+        }
+    }
 
     [RegisterEvent]
     public static void StartMeetingEventHandler(StartMeetingEvent _)

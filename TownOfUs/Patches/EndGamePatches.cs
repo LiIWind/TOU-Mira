@@ -10,6 +10,7 @@ using TMPro;
 using TownOfUs.Achievements;
 using TownOfUs.Events;
 using TownOfUs.Events.TouEvents;
+using TownOfUs.GameOver;
 using TownOfUs.Interfaces;
 using TownOfUs.Modifiers.Game;
 using TownOfUs.Modules;
@@ -657,10 +658,14 @@ public static class EndGamePatches
         text.transform.position = pos;
     }
 
+    // Last, because MiraAPI fills the list of winners in its own postfix.
     [HarmonyPatch(typeof(AmongUsClient), nameof(AmongUsClient.OnGameEnd))]
     [HarmonyPostfix]
+    [HarmonyPriority(Priority.Last)]
     public static void AmongUsClientGameEndPatch()
     {
+        DealerJackpotGameOver.ApplyWinner();
+
         if (TownOfUsEventHandlers.LogBuffer.Count != 0)
         {
             foreach (var log in TownOfUsEventHandlers.LogBuffer)

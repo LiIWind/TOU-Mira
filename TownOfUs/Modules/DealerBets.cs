@@ -68,10 +68,10 @@ public static class DealerBets
     private const float HostGracePeriod = 3f;
 
     // A new bet needs this much time to choose a colour before the wheel has to spin.
-    private const float MinChoiceTime = 4f;
+    private const float MinChoiceTime = 5f;
 
-    // The wheel starts this long before voting time runs out, so the bet does not outlive the vote.
-    private const float VotingEndMargin = DealerWheelOverlay.TotalSeconds + 1.5f;
+    // The wheel starts this long before voting time runs out, so a survivor still has a moment to vote.
+    private const float VotingEndMargin = DealerWheelOverlay.TotalSeconds + 4f;
 
     // Coroutines started for an earlier meeting stop once this changes.
     private static int _meetingToken;
@@ -108,6 +108,15 @@ public static class DealerBets
         return IsVotingPhase && !AnyOpen && GetVotingTimeLeft() > VotingEndMargin + MinChoiceTime;
     }
 
+    /// <summary>
+    /// Gets the time the target has to choose, before the host chooses for them.
+    /// </summary>
+    public static float GetChoiceTime()
+    {
+        var timeout = OptionGroupSingleton<DealerOptions>.Instance.ChoiceTimeout;
+        return Mathf.Max(1f, Mathf.Min(timeout, GetVotingTimeLeft() - VotingEndMargin));
+    }
+
     public static void Clear()
     {
         _meetingToken++;
@@ -116,6 +125,15 @@ public static class DealerBets
         HeldForcedVotes.Clear();
         DealerBetPrompt.CloseActive();
         DealerWheelOverlay.CloseActive();
+    }
+
+    /// <summary>
+    /// Forgets everything, including a green win. Not left to the role: a Dealer who died no longer has it in the next lobby.
+    /// </summary>
+    public static void ResetGame()
+    {
+        Clear();
+        JackpotWinnerId = null;
     }
 
     public static void Begin(byte dealerId, byte targetId)
@@ -177,7 +195,7 @@ public static class DealerBets
             choice = DealerWheel.GetRandomChoice();
         }
 
-        DealerRole.RpcSpinWheel(PlayerControl.LocalPlayer, target.PlayerId, (byte)choice, DealerWheel.Spin());
+        DealerRole.RpcSpinWheel(PlayerControl.LocalPlayer, bet.DealerId, target.PlayerId, (byte)choice, DealerWheel.Spin());
     }
 
     /// <summary>

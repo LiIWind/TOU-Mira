@@ -85,7 +85,7 @@ public sealed class DealerBetPrompt(IntPtr cppPtr) : MonoBehaviour(cppPtr)
     private void Build(MeetingHud meeting)
     {
         var options = OptionGroupSingleton<DealerOptions>.Instance;
-        _timeLeft = options.ChoiceTimeout;
+        _timeLeft = DealerBets.GetChoiceTime();
 
         // The panel is a button without an action, so clicks do not reach the vote areas behind it.
         CreateButton(meeting, "Panel", Vector3.zero, DealerUi.PromptSize, DealerAssets.Tablet.LoadAsset(), Color.white);

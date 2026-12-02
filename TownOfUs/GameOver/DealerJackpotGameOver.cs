@@ -16,13 +16,36 @@ public sealed class DealerJackpotGameOver : CustomGameOver
 
     public override bool VerifyCondition(PlayerControl playerControl, NetworkedPlayerInfo[] winners)
     {
-        if (winners is not [{ } winner] || winner.PlayerId != DealerBets.JackpotWinnerId)
+        if (!playerControl.IsHost() || winners is not [{ } winner])
         {
             return false;
         }
 
+        // Only the host decides this, so it also holds for a client that missed the bet.
+        DealerBets.JackpotWinnerId = winner.PlayerId;
         _winnerName = winner.PlayerName;
         return true;
+    }
+
+    /// <summary>
+    /// MiraAPI builds the list of winners from roles and modifiers. A green win has exactly one, whatever their role is.
+    /// </summary>
+    public static void ApplyWinner()
+    {
+        if (EndGameResult.CachedGameOverReason != GameOverReason<DealerJackpotGameOver>() ||
+            DealerBets.JackpotWinnerId is not { } winnerId || !GameData.Instance)
+        {
+            return;
+        }
+
+        var winner = GameData.Instance.GetPlayerById(winnerId);
+        if (winner == null || !winner)
+        {
+            return;
+        }
+
+        EndGameResult.CachedWinners.Clear();
+        EndGameResult.CachedWinners.Add(new CachedPlayerData(winner));
     }
 
     public override void AfterEndGameSetup(EndGameManager endGameManager)

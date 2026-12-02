@@ -141,7 +141,6 @@ public sealed class DealerRole(IntPtr cppPtr)
     {
         RoleBehaviourStubs.Deinitialize(this, targetPlayer);
         TouRoleUtils.ClearTaskHeader(Player);
-        ResetState();
 
         if (Player.AmOwner)
         {
@@ -153,8 +152,6 @@ public sealed class DealerRole(IntPtr cppPtr)
     public void LobbyStart()
     {
         ResetState();
-        DealerBets.Clear();
-        DealerBets.JackpotWinnerId = null;
     }
 
     public override bool DidWin(GameOverReason gameOverReason)
@@ -164,10 +161,17 @@ public sealed class DealerRole(IntPtr cppPtr)
             return false;
         }
 
-        // A green win belongs to that player alone. Any other win is shared by a living Dealer with a victim.
-        return MetWinCon ||
-               (Victims > 0 && OptionGroupSingleton<DealerOptions>.Instance.SharesWinAfterVictim &&
-                gameOverReason != CustomGameOver.GameOverReason<DealerJackpotGameOver>());
+        if (MetWinCon)
+        {
+            return true;
+        }
+
+        // A living Dealer with a victim shares the win of others. There is none to share in a draw or an aborted game,
+        // and a green win belongs to that player alone.
+        return Victims > 0 && OptionGroupSingleton<DealerOptions>.Instance.SharesWinAfterVictim &&
+               gameOverReason != CustomGameOver.GameOverReason<DealerJackpotGameOver>() &&
+               gameOverReason != CustomGameOver.GameOverReason<DrawGameOver>() &&
+               gameOverReason != CustomGameOver.GameOverReason<HostGameOver>();
     }
 
     // Only enough victims end the game.
@@ -375,7 +379,7 @@ public sealed class DealerRole(IntPtr cppPtr)
     /// The host has spun the wheel: everyone watches it. Nothing happens until it stops.
     /// </summary>
     [MethodRpc((uint)TownOfUsRpc.DealerSpinWheel)]
-    public static void RpcSpinWheel(PlayerControl host, byte targetId, byte color, byte pocket)
+    public static void RpcSpinWheel(PlayerControl host, byte dealerId, byte targetId, byte color, byte pocket)
     {
         if (LobbyBehaviour.Instance)
         {
@@ -384,8 +388,19 @@ public sealed class DealerRole(IntPtr cppPtr)
         }
 
         var target = MiscUtils.PlayerById(targetId);
-        if (!host.IsHost() || !MeetingHud.Instance || !target || pocket >= DealerWheel.PocketCount ||
-            !DealerBets.ByTarget.TryGetValue(targetId, out var bet) || bet.State is not DealerBetState.Pending)
+        if (!host.IsHost() || !MeetingHud.Instance || !target || pocket >= DealerWheel.PocketCount)
+        {
+            return;
+        }
+
+        // This client may have dropped the bet already, if it saw the Dealer leave or die before the host did.
+        if (!DealerBets.ByTarget.ContainsKey(targetId))
+        {
+            DealerBets.Begin(dealerId, targetId);
+        }
+
+        var bet = DealerBets.ByTarget[targetId];
+        if (bet.State is not DealerBetState.Pending)
         {
             return;
         }

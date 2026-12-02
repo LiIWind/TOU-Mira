@@ -114,7 +114,6 @@ public sealed class DealerWheelOverlay(IntPtr cppPtr) : MonoBehaviour(cppPtr)
 
         var board = new GameObject("Board") { layer = DealerUi.UiLayer };
         board.transform.SetParent(transform, false);
-        board.transform.localScale = Vector3.zero;
         _board = board.transform;
 
         DealerUi.CreateRenderer(_board, "Tablet", Vector3.zero, DealerAssets.Board.LoadAsset(), Color.white);
@@ -156,6 +155,9 @@ public sealed class DealerWheelOverlay(IntPtr cppPtr) : MonoBehaviour(cppPtr)
 
         _flash = DealerUi.CreateRenderer(transform, "Flash", new Vector3(0f, 0f, -4f), DealerUi.GetWhite(), Color.clear);
         _flash.transform.localScale = new Vector3(30f, 20f, 1f);
+
+        // Only now: the numbers above cannot change their parent correctly inside a board without a size.
+        _board.localScale = Vector3.zero;
     }
 
     [HideFromIl2Cpp]
