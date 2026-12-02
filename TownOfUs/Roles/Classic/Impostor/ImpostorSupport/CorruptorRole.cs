@@ -101,22 +101,19 @@ public sealed class CorruptorRole(IntPtr cppPtr) : ImpostorRole(cppPtr), ITownOf
     /// </summary>
     public static bool ConsoleHasAttachedTask(Console console)
     {
-        if (!ShipStatus.Instance || !GameData.Instance)
+        // Read the task objects, which every client creates for every player. TaskInfo.TypeId is not part of the synced
+        // player data, so on clients other than the host it is 0 for everyone once that data has been received.
+        foreach (var player in PlayerControl.AllPlayerControls)
         {
-            return false;
-        }
-
-        foreach (var info in GameData.Instance.AllPlayers)
-        {
-            if (info == null || info.Disconnected || info.Tasks == null || !HasRealTasks(info.Object))
+            if (player == null || !HasRealTasks(player) || player.Data.Disconnected || player.myTasks == null)
             {
                 continue;
             }
 
-            foreach (var taskInfo in info.Tasks)
+            foreach (var playerTask in player.myTasks)
             {
-                var task = ShipStatus.Instance.GetTaskById(taskInfo.TypeId);
-                if (task != null && ConsoleServesTask(console, task.TaskType))
+                if (playerTask != null && playerTask.TryCast<NormalPlayerTask>() != null &&
+                    ConsoleServesTask(console, playerTask.TaskType))
                 {
                     return true;
                 }
