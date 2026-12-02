@@ -1,5 +1,6 @@
 using AmongUs.GameOptions;
 using Il2CppInterop.Runtime.Attributes;
+using MiraAPI.GameEnd;
 using MiraAPI.GameOptions;
 using MiraAPI.Modifiers;
 using MiraAPI.Patches.Stubs;
@@ -8,6 +9,7 @@ using MiraAPI.Utilities;
 using Reactor.Networking.Attributes;
 using Reactor.Utilities;
 using Reactor.Utilities.Extensions;
+using TownOfUs.GameOver;
 using TownOfUs.Interfaces;
 using TownOfUs.Modifiers.Crewmate;
 using TownOfUs.Modules;
@@ -157,8 +159,18 @@ public sealed class DealerRole(IntPtr cppPtr)
 
     public override bool DidWin(GameOverReason gameOverReason)
     {
-        return WinConditionMet();
+        if (Player.HasDied())
+        {
+            return false;
+        }
+
+        // A green win belongs to that player alone. Any other win is shared by a living Dealer with a victim.
+        return MetWinCon ||
+               (Victims > 0 && OptionGroupSingleton<DealerOptions>.Instance.SharesWinAfterVictim &&
+                gameOverReason != CustomGameOver.GameOverReason<DealerJackpotGameOver>());
     }
+
+    // Only enough victims end the game.
 
     public bool WinConditionMet()
     {

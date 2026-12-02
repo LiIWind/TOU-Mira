@@ -12,6 +12,9 @@ public sealed class DealerOptions : AbstractRoleOptionGroup<DealerRole>
     [ModdedNumberOption("TouOptionDealerVictimsToWin", 1f, 5f, 1f, MiraNumberSuffixes.None, "0")]
     public float VictimsToWin { get; set; } = 3f;
 
+    [ModdedToggleOption("TouOptionDealerSharesWinAfterVictim")]
+    public bool SharesWinAfterVictim { get; set; } = true;
+
     [ModdedNumberOption("TouOptionDealerBetsPerMeeting", 1f, 3f, 1f, MiraNumberSuffixes.None, "0")]
     public float BetsPerMeeting { get; set; } = 1f;
 

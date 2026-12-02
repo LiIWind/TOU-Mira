@@ -4090,8 +4090,8 @@ No one can interact with you.</string>
   <string name="TownOfUsMira.Role.Dealer">Dealer</string>
   <string name="TownOfUsMira.Role.Dealer.IntroBlurb">Place your bets, please</string>
   <string name="TownOfUsMira.Role.Dealer.MedDescription">Force players to bet their life at your roulette wheel during meetings.</string>
-  <string name="TownOfUsMira.Role.Dealer.TabDescription">Force players to your roulette wheel during meetings. You win once enough of them have lost their life, but if they guess the color, you die.</string>
-  <string name="TownOfUsMira.Role.Dealer.WikiDescription">The Dealer is a Neutral Evil role that wins once enough players have died at their roulette wheel. During meetings, they force a player to bet on a color. The wheel has 18 red pockets, 18 black pockets and 1 green pocket. A wrong color kills the player, the right one kills the Dealer. Whoever bets on green and hits it wins the game on the spot.</string>
+  <string name="TownOfUsMira.Role.Dealer.TabDescription">Force players to your roulette wheel during meetings. You win once enough of them have lost their life, or by surviving with at least one victim. If they guess the color, you die.</string>
+  <string name="TownOfUsMira.Role.Dealer.WikiDescription">The Dealer is a Neutral Evil role that wins once enough players have died at their roulette wheel. With at least one victim, they can also win with others by surviving until the end. During meetings, they force a player to bet on a color. The wheel has 18 red pockets, 18 black pockets and 1 green pocket. A wrong color kills the player, the right one kills the Dealer. Whoever bets on green and hits it wins the game on the spot.</string>
   <string name="TownOfUsMira.Role.DealerBet">Bet</string>
   <string name="TownOfUsMira.Role.DealerBet.WikiDescription">Choose a player who has not voted yet. They cannot decline, and cannot vote until the wheel has stopped. If they take too long, red or black is picked for them. Only one wheel can spin at a time.</string>
   <string name="TownOfUsMira.Role.DealerPromptTitle">The Dealer invites you to the wheel!</string>
@@ -4115,6 +4115,7 @@ No one can interact with you.</string>
   <string name="TownOfUsMira.Role.DealerJackpotWin">[player] Wins By Jackpot</string>
   <string name="DiedToDealerBet">Lost a Bet</string>
   <string name="TouOptionDealerVictimsToWin">Victims To Win</string>
+  <string name="TouOptionDealerSharesWinAfterVictim">Wins By Surviving With 1 Victim</string>
   <string name="TouOptionDealerBetsPerMeeting">Bets Per Meeting</string>
   <string name="TouOptionDealerTotalBetsPerGame">Total Bets Per Game (0 = Unlimited)</string>
   <string name="TouOptionDealerChoiceTimeout">Choice Timeout</string>
