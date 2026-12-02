@@ -97,37 +97,51 @@ public static class CorruptorHudPatch
     private static readonly int Outline = Shader.PropertyToID("_Outline");
     private static readonly int OutlineColor = Shader.PropertyToID("_OutlineColor");
 
+    private static readonly HashSet<int> OutlinedConsoles = [];
+
     [HarmonyPostfix]
     public static void Postfix()
     {
-        if (!PlayerControl.LocalPlayer || !ShipStatus.Instance || MeetingHud.Instance ||
-            !PlayerControl.LocalPlayer.IsImpostorAligned())
+        var corrupted = new HashSet<int>();
+        if (PlayerControl.LocalPlayer && ShipStatus.Instance && !MeetingHud.Instance &&
+            PlayerControl.LocalPlayer.IsImpostorAligned())
+        {
+            foreach (var role in CustomRoleUtils.GetActiveRolesOfType<CorruptorRole>())
+            {
+                corrupted.UnionWith(role.CorruptedConsoles);
+            }
+        }
+
+        if (corrupted.Count == 0 && OutlinedConsoles.Count == 0)
         {
             return;
         }
 
-        var roles = CustomRoleUtils.GetActiveRolesOfType<CorruptorRole>().ToList();
-        if (roles.Count == 0)
+        if (!ShipStatus.Instance)
         {
-            return;
-        }
-
-        var corrupted = roles.SelectMany(x => x.CorruptedConsoles).ToHashSet();
-        if (corrupted.Count == 0)
-        {
+            OutlinedConsoles.Clear();
             return;
         }
 
         foreach (var console in ShipStatus.Instance.AllConsoles)
         {
-            if (console == null || !console || !console.Image || !corrupted.Contains(console.ConsoleId))
+            if (console == null || !console || !console.Image)
             {
                 continue;
             }
 
-            var material = console.Image.material;
-            material.SetFloat(Outline, 1f);
-            material.SetColor(OutlineColor, TownOfUsColors.Corruptor);
+            var id = console.ConsoleId;
+            if (corrupted.Contains(id))
+            {
+                var material = console.Image.material;
+                material.SetFloat(Outline, 1f);
+                material.SetColor(OutlineColor, TownOfUsColors.Corruptor);
+                OutlinedConsoles.Add(id);
+            }
+            else if (OutlinedConsoles.Remove(id))
+            {
+                console.Image.material.SetFloat(Outline, 0f);
+            }
         }
     }
 }

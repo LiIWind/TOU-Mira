@@ -1,3 +1,4 @@
+using System.Collections;
 using Il2CppInterop.Runtime.Attributes;
 using MiraAPI.GameOptions;
 using MiraAPI.Modifiers;
@@ -5,6 +6,7 @@ using MiraAPI.Patches.Stubs;
 using MiraAPI.Roles;
 using MiraAPI.Utilities;
 using Reactor.Networking.Attributes;
+using Reactor.Utilities;
 using TownOfUs.Modifiers.Game;
 using TownOfUs.Modifiers.Impostor;
 using TownOfUs.Options.Roles.Impostor;
@@ -190,19 +192,40 @@ public sealed class CorruptorRole(IntPtr cppPtr) : ImpostorRole(cppPtr), ITownOf
         }
     }
 
+    private static IEnumerator CoClearTaskInfo(byte playerId, uint taskId)
+    {
+        var elapsed = 0f;
+        while (elapsed < 5f)
+        {
+            var data = GameData.Instance ? GameData.Instance.GetPlayerById(playerId) : null;
+            var info = data?.Tasks?.ToArray().FirstOrDefault(x => x.Id == taskId);
+            if (info == null)
+            {
+                yield break;
+            }
+
+            if (info.Complete)
+            {
+                info.Complete = false;
+                GameData.Instance.RecomputeTaskCounts();
+                if (AmongUsClient.Instance.AmHost)
+                {
+                    data!.MarkDirty();
+                }
+
+                yield break;
+            }
+
+            elapsed += Time.deltaTime;
+            yield return null;
+        }
+    }
+
     private static void ResetTask(PlayerControl victim, int consoleId, uint taskId)
     {
-        // Global task bar: mark the task as incomplete in the player's data and recount on every client.
-        var info = victim.Data.Tasks?.ToArray().FirstOrDefault(x => x.Id == taskId);
-        if (info != null && info.Complete)
-        {
-            info.Complete = false;
-            GameData.Instance.RecomputeTaskCounts();
-            if (AmongUsClient.Instance.AmHost)
-            {
-                victim.Data.MarkDirty();
-            }
-        }
+        // Global task bar. The vanilla completion RPC may arrive after this one, so wait (bounded) until
+        // the task is flagged complete on this client, then clear it and recount.
+        Coroutines.Start(CoClearTaskInfo(victim.PlayerId, taskId));
 
         if (!victim.AmOwner)
         {
