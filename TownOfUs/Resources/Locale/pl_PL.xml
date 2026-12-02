@@ -1357,4 +1357,26 @@ Nie można z tobą wchodzić w interakcję.</string>
   <string name="TouOptionCorruptorMarkDuration">Czas Oznaczenia (0 = Do Spotkania)</string>
   <string name="TouOptionCorruptorVictimIsNotified">Ofiara Dostaje Powiadomienie</string>
   <string name="TouOptionCorruptorCorruptionsPersistThroughMeetings">Skażenia Trwają Po Spotkaniach</string>
+
+  <!-- Photographer - Crewmate Investigative -->
+  <string name="TownOfUsMira.Role.Photographer">Fotograf</string>
+  <string name="TownOfUsMira.Role.Photographer.IntroBlurb">Uwiecznij to, co widzisz</string>
+  <string name="TownOfUsMira.Role.Photographer.MedDescription">Rób zdjęcia pobliskim graczom i przeglądaj je na następnym spotkaniu.</string>
+  <string name="TownOfUsMira.Role.Photographer.TabDescription">Rób zdjęcia wszystkim w zasięgu wzroku. Na następnym spotkaniu sprawdzisz, kto był na każdym z nich.</string>
+  <string name="TownOfUsMira.Role.Photographer.WikiDescription">Fotograf to rola Crewmate Investigative, która potrafi robić zdjęcia. Zdjęcie zapisuje każdego widocznego gracza w linii wzroku razem z jego wyświetlanym wyglądem, więc przebrania, takie jak morph czy kamuflaż, widać dokładnie tak, jak wyglądały. Na następnym spotkaniu Fotograf prywatnie dostaje raport w czacie i może otworzyć mini-mapę z pozycjami wszystkich. Zdjęcia są kasowane po spotkaniu.</string>
+  <string name="TownOfUsMira.Role.PhotographerSnap">Zdjęcie</string>
+  <string name="TownOfUsMira.Role.PhotographerSnap.WikiDescription">Zrób zdjęcie wszystkim widocznym graczom (i opcjonalnie ciałom) w twojej linii wzroku.</string>
+  <string name="TownOfUsMira.Role.PhotographerReportTitle">Raport Fotografa</string>
+  <string name="TownOfUsMira.Role.PhotographerPhotoLabel">Zdjęcie</string>
+  <string name="TownOfUsMira.Role.PhotographerBodyLabel">(ciało)</string>
+  <string name="TownOfUsMira.Role.PhotographerSecondsBefore">{0} s przed spotkaniem</string>
+  <string name="TownOfUsMira.Role.PhotographerNoSubjects">nikogo w zasięgu wzroku</string>
+  <string name="TownOfUsMira.Role.PhotographerNoPhotos">Nie zrobiłeś żadnych zdjęć w tej rundzie.</string>
+  <string name="TownOfUsMira.Role.PhotographerMapButton">Zdjęcia</string>
+  <string name="TouOptionPhotographerSnapCooldown">Czas Odnowienia Zdjęcia</string>
+  <string name="TouOptionPhotographerPhotosPerRound">Zdjęć Na Rundę</string>
+  <string name="TouOptionPhotographerIncludeDeadBodies">Uwzględnij Ciała</string>
+  <string name="TouOptionPhotographerShowRoomName">Pokaż Nazwę Pomieszczenia</string>
+  <string name="TouOptionPhotographerShowTimeBeforeMeeting">Pokaż Czas Przed Spotkaniem</string>
+  <string name="TouOptionPhotographerShowMiniMap">Pokaż Mini-Mapę</string>
 </resources>
