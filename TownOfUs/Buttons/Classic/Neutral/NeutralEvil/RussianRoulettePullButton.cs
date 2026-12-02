@@ -3,6 +3,7 @@ using MiraAPI.Networking;
 using MiraAPI.Utilities;
 using Reactor.Utilities;
 using TownOfUs.Modules;
+using TownOfUs.Modules.Components;
 using TownOfUs.Options.Roles.Neutral;
 using TownOfUs.Roles.Neutral;
 using UnityEngine;
@@ -16,6 +17,13 @@ public sealed class RussianRoulettePullButton : TownOfUsRoleButton<RussianRoulet
     public override Color TextOutlineColor => TownOfUsColors.RussianRoulette;
     public override float Cooldown => Math.Clamp(OptionGroupSingleton<RussianRouletteOptions>.Instance.PullCooldown + MapCooldown, 5f, 120f);
     public override LoadableAsset<Sprite> Sprite => LegacyAssets.IsLegacy ? LegacyVanillaAssets.KillSprite : TouCrewAssets.SheriffShootSprite;
+
+    private bool _animating;
+
+    public override bool CanUse()
+    {
+        return !_animating && base.CanUse();
+    }
 
     public override PlayerControl? GetTarget()
     {
@@ -34,9 +42,22 @@ public sealed class RussianRoulettePullButton : TownOfUsRoleButton<RussianRoulet
         var outcome = RouletteOdds.Roll(Role.PullsSurvived + 1);
         var target = Target;
 
-        // Task 5: cylinder animation hook. When ShowCylinderAnimation is on, hand (target, outcome) to the
-        // animator here instead; it calls ApplyOutcome once the cylinder stops. Until then, apply immediately.
-        ApplyOutcome(target, outcome);
+        if (!OptionGroupSingleton<RussianRouletteOptions>.Instance.ShowCylinderAnimation)
+        {
+            ApplyOutcome(target, outcome);
+            return;
+        }
+
+        // Only the owner sees the cylinder. The button stays locked until it stops (or a meeting discards it).
+        _animating = true;
+        RouletteCylinderOverlay.Play(RouletteOdds.KillBullets(Role.PullsSurvived + 1), outcome,
+            () =>
+            {
+                _animating = false;
+                ApplyOutcome(target, outcome);
+                ResetCooldownAndOrEffect();
+            },
+            () => _animating = false);
     }
 
     /// <summary>
