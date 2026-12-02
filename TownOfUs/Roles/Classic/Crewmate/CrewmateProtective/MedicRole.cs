@@ -7,6 +7,7 @@ using MiraAPI.Hud;
 using MiraAPI.Modifiers;
 using MiraAPI.Patches.Stubs;
 using MiraAPI.Roles;
+using MiraAPI.Utilities;
 using Reactor.Networking.Attributes;
 using Reactor.Utilities;
 using Reactor.Utilities.Extensions;
@@ -266,6 +267,26 @@ public sealed class MedicRole(IntPtr cppPtr) : CrewmateRole(cppPtr), ITownOfUsRo
         text = text.Replace("<time>", Math.Round(br.KillAge / 1000).ToString(TownOfUsPlugin.Culture));
 
         return text;
+    }
+
+    /// <summary>
+    /// Frames a random living player who is not impostor-aligned. Only the reporter's client decides who.
+    /// </summary>
+    [HideFromIl2Cpp]
+    public string ParseFakeReport(BodyReport br)
+    {
+        var candidates = Helpers.GetAlivePlayers()
+            .Where(x => x.Data != null && !x.Data.Disconnected && !x.IsImpostorAligned() &&
+                        x.PlayerId != br.Reporter?.PlayerId && x.PlayerId != br.Body?.PlayerId)
+            .ToList();
+
+        if (candidates.Count == 0)
+        {
+            return MiraLocaleManager.Get("TownOfUsMira.Role.MedicBodyOld").Replace("<time>",
+                Math.Round(br.KillAge / 1000).ToString(TownOfUsPlugin.Culture));
+        }
+
+        return ParseReport(br with { Killer = candidates[UnityEngine.Random.RandomRangeInt(0, candidates.Count)] });
     }
 
     public static string GetColorTypeForPlayer(int colorId)

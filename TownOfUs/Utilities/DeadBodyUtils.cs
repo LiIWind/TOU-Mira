@@ -30,6 +30,17 @@ public static class DeadBodyUtils
     }
 
     /// <summary>
+    /// When the fake body with this player's look was planted, or null if there is none. With several, the oldest counts.
+    /// </summary>
+    public static DateTime? GetFakePlantTime(byte playerId)
+    {
+        return Object.FindObjectsOfType<DeadBody>()
+            .Where(x => x.ParentId == playerId && IsFake(x))
+            .Select(x => (DateTime?)x.GetComponent<FakeBodyMarker>().PlantedAt)
+            .Min();
+    }
+
+    /// <summary>
     /// Whether the report has no real body behind it. Also true when the fake is already gone on this client but its
     /// "victim" is alive.
     /// </summary>

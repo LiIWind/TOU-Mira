@@ -368,9 +368,21 @@ public static class TownOfUsEventHandlers
             return;
         }
 
-        // A Decoy body has no killer. An old kill record (revived player) must not produce a report about it.
+        // A Decoy body has no killer, so the report is made up. An old kill record (revived player) must not be used for it.
         if (DeadBodyUtils.IsFakeReport(@event))
         {
+            if (!@event.IsCancelled && report is IBodyReportChat fakeChat &&
+                DeadBodyUtils.GetFakePlantTime(deadPlayerId) is { } plantedAt)
+            {
+                var fakeReport = new BodyReport
+                {
+                    Reporter = report.Player,
+                    Body = MiscUtils.PlayerById(deadPlayerId),
+                    KillAge = (float)(DateTime.UtcNow - plantedAt).TotalMilliseconds
+                };
+                SendBodyReport(fakeChat, fakeReport, fakeChat.ParseFakeReport(fakeReport));
+            }
+
             return;
         }
 
@@ -395,16 +407,19 @@ public static class TownOfUsEventHandlers
         }
         else if (report is IBodyReportChat chat)
         {
-            var reportMsg = chat.ParseReport(br);
-
-            if (string.IsNullOrWhiteSpace(reportMsg))
-            {
-                return;
-            }
-
-            var reported = br.Body ?? report.Player;
-            MiscUtils.AddFakeChat(reported.Data, chat.BodyReportTitle, reportMsg, false, true);
+            SendBodyReport(chat, br, chat.ParseReport(br));
         }
+    }
+
+    private static void SendBodyReport(IBodyReportChat chat, BodyReport br, string reportMsg)
+    {
+        if (string.IsNullOrWhiteSpace(reportMsg))
+        {
+            return;
+        }
+
+        var reported = br.Body ?? chat.Player;
+        MiscUtils.AddFakeChat(reported.Data, chat.BodyReportTitle, reportMsg, false, true);
     }
 
     [RegisterEvent]
