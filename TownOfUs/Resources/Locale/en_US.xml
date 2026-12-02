@@ -4136,4 +4136,38 @@ No one can interact with you.</string>
   <string name="TouOptionPhotographerShowTimeBeforeMeeting">Show Time Before Meeting</string>
   <string name="TouOptionPhotographerShowMiniMap">Show Mini-Map</string>
   <string name="TownOfUsMira.Role.PhotographerUnknownName">Unknown</string>
+
+  <!-- Dealer - Neutral Benign -->
+  <string name="TownOfUsMira.Role.Dealer">Dealer</string>
+  <string name="TownOfUsMira.Role.Dealer.IntroBlurb">Make them bet on their fate</string>
+  <string name="TownOfUsMira.Role.Dealer.MedDescription">Force players to gamble during meetings and survive until the end.</string>
+  <string name="TownOfUsMira.Role.Dealer.TabDescription">Force players into a bet during meetings. Stay alive to win with any faction remaining.</string>
+  <string name="TownOfUsMira.Role.Dealer.WikiDescription">The Dealer is a Neutral Benign role that wins with the winning faction by surviving until the end of the game. During meetings, they can force players who have not voted yet into a bet decided by a coin flip.</string>
+  <string name="TownOfUsMira.Role.DealerBet">Bet</string>
+  <string name="TownOfUsMira.Role.DealerBet.WikiDescription">Choose a player who has not voted yet. They cannot decline, and cannot vote until they pick a bet. Normal bet: their vote counts twice or is lost. All-in: they cannot be ejected this meeting or they die on the spot. If they take too long, the bet is picked at random.</string>
+  <string name="TownOfUsMira.Role.DealerPromptTitle">The Dealer offers you a bet!</string>
+  <string name="TownOfUsMira.Role.DealerPromptInfo">You cannot decline. Choose your bet, then the coin is flipped.</string>
+  <string name="TownOfUsMira.Role.DealerPromptTimer">Random choice in [seconds]s</string>
+  <string name="TownOfUsMira.Role.DealerBetNormal">Normal Bet</string>
+  <string name="TownOfUsMira.Role.DealerBetNormalInfo">Win: your vote counts twice. Lose: you lose your vote.</string>
+  <string name="TownOfUsMira.Role.DealerBetAllIn">All-In</string>
+  <string name="TownOfUsMira.Role.DealerBetAllInInfo">Win: you cannot be ejected this meeting. Lose: you die.</string>
+  <string name="TownOfUsMira.Role.DealerOfferSent">[player] has to choose a bet.</string>
+  <string name="TownOfUsMira.Role.DealerMessageTitle">Dealer Bet</string>
+  <string name="TownOfUsMira.Role.DealerResultWonDouble">[player] won a normal bet. Their vote counts twice this meeting.</string>
+  <string name="TownOfUsMira.Role.DealerResultLostVote">[player] lost a normal bet. They cannot vote this meeting.</string>
+  <string name="TownOfUsMira.Role.DealerResultWonImmunity">[player] went all-in and won. They cannot be ejected this meeting.</string>
+  <string name="TownOfUsMira.Role.DealerResultLostLife">[player] went all-in and lost their life.</string>
+  <string name="TownOfUsMira.Role.DealerResultSelfWonDouble">You won the bet! Your vote counts twice this meeting.</string>
+  <string name="TownOfUsMira.Role.DealerResultSelfLostVote">You lost the bet. You cannot vote this meeting.</string>
+  <string name="TownOfUsMira.Role.DealerResultSelfWonImmunity">You won the bet! You cannot be ejected this meeting.</string>
+  <string name="TownOfUsMira.Role.DealerResultSelfLostLife">You lost everything, including your life.</string>
+  <string name="DiedToDealerBet">Lost a Bet</string>
+  <string name="TouOptionDealerBetsPerMeeting">Bets Per Meeting</string>
+  <string name="TouOptionDealerTotalBetsPerGame">Total Bets Per Game (0 = Unlimited)</string>
+  <string name="TouOptionDealerCoinWinChance">Coin Win Chance</string>
+  <string name="TouOptionDealerAllInOptionEnabled">All-In Option Enabled</string>
+  <string name="TouOptionDealerChoiceTimeout">Choice Timeout</string>
+  <string name="TouOptionDealerAnnounceBetResults">Announce Bet Results</string>
+  <string name="TouOptionDealerCanBetOnSamePlayerTwiceInARow">Can Bet On Same Player Twice In A Row</string>
 </resources>

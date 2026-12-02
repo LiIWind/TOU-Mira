@@ -173,6 +173,12 @@ public enum TownOfUsRpc : uint
 
     // Anarchist
     AnarchistSyncProgress,
+
+    // Dealer
+    DealerOfferBet,
+    DealerConfirmBet,
+    DealerChooseBet,
+    DealerResolveBet,
 }
 
 internal enum TownOfUsInternalRpc : uint

@@ -1420,4 +1420,38 @@ Nie można z tobą wchodzić w interakcję.</string>
   <string name="TouOptionPhotographerShowTimeBeforeMeeting">Pokaż Czas Przed Spotkaniem</string>
   <string name="TouOptionPhotographerShowMiniMap">Pokaż Mini-Mapę</string>
   <string name="TownOfUsMira.Role.PhotographerUnknownName">Nieznany</string>
+
+  <!-- Dealer - Neutral Benign -->
+  <string name="TownOfUsMira.Role.Dealer">Krupier</string>
+  <string name="TownOfUsMira.Role.Dealer.IntroBlurb">Każ im postawić swój los na szali</string>
+  <string name="TownOfUsMira.Role.Dealer.MedDescription">Zmuszaj graczy do hazardu na spotkaniach i dożyj końca gry.</string>
+  <string name="TownOfUsMira.Role.Dealer.TabDescription">Zmuszaj graczy do zakładu podczas spotkań. Przeżyj, aby wygrać razem ze zwycięską frakcją.</string>
+  <string name="TownOfUsMira.Role.Dealer.WikiDescription">Krupier to Neutralna Nieszkodliwa rola, która wygrywa razem ze zwycięską frakcją, jeśli dożyje końca gry. Podczas spotkań może zmusić graczy, którzy jeszcze nie zagłosowali, do zakładu rozstrzyganego rzutem monetą.</string>
+  <string name="TownOfUsMira.Role.DealerBet">Zakład</string>
+  <string name="TownOfUsMira.Role.DealerBet.WikiDescription">Wybierz gracza, który jeszcze nie zagłosował. Nie może odmówić ani głosować, dopóki nie wybierze zakładu. Zwykły zakład: jego głos liczy się podwójnie albo przepada. Wszystko albo nic: nie może zostać wyrzucony na tym spotkaniu albo ginie na miejscu. Jeśli zwleka zbyt długo, zakład zostanie wybrany losowo.</string>
+  <string name="TownOfUsMira.Role.DealerPromptTitle">Krupier proponuje ci zakład!</string>
+  <string name="TownOfUsMira.Role.DealerPromptInfo">Nie możesz odmówić. Wybierz zakład, a potem zdecyduje moneta.</string>
+  <string name="TownOfUsMira.Role.DealerPromptTimer">Losowy wybór za [seconds] s</string>
+  <string name="TownOfUsMira.Role.DealerBetNormal">Zwykły zakład</string>
+  <string name="TownOfUsMira.Role.DealerBetNormalInfo">Wygrana: twój głos liczy się podwójnie. Przegrana: tracisz głos.</string>
+  <string name="TownOfUsMira.Role.DealerBetAllIn">Wszystko albo nic</string>
+  <string name="TownOfUsMira.Role.DealerBetAllInInfo">Wygrana: nie możesz zostać wyrzucony na tym spotkaniu. Przegrana: giniesz.</string>
+  <string name="TownOfUsMira.Role.DealerOfferSent">[player] musi wybrać zakład.</string>
+  <string name="TownOfUsMira.Role.DealerMessageTitle">Zakład Krupiera</string>
+  <string name="TownOfUsMira.Role.DealerResultWonDouble">[player] wygrywa zwykły zakład. Głos tego gracza liczy się podwójnie na tym spotkaniu.</string>
+  <string name="TownOfUsMira.Role.DealerResultLostVote">[player] przegrywa zwykły zakład. Ten gracz traci głos na tym spotkaniu.</string>
+  <string name="TownOfUsMira.Role.DealerResultWonImmunity">[player] gra o wszystko i wygrywa. Ten gracz nie może zostać wyrzucony na tym spotkaniu.</string>
+  <string name="TownOfUsMira.Role.DealerResultLostLife">[player] gra o wszystko i traci życie.</string>
+  <string name="TownOfUsMira.Role.DealerResultSelfWonDouble">Wygrywasz zakład! Twój głos liczy się podwójnie na tym spotkaniu.</string>
+  <string name="TownOfUsMira.Role.DealerResultSelfLostVote">Przegrywasz zakład. Tracisz głos na tym spotkaniu.</string>
+  <string name="TownOfUsMira.Role.DealerResultSelfWonImmunity">Wygrywasz zakład! Nie możesz zostać wyrzucony na tym spotkaniu.</string>
+  <string name="TownOfUsMira.Role.DealerResultSelfLostLife">Tracisz wszystko, łącznie z życiem.</string>
+  <string name="DiedToDealerBet">Przegrany Zakład</string>
+  <string name="TouOptionDealerBetsPerMeeting">Zakłady na Spotkanie</string>
+  <string name="TouOptionDealerTotalBetsPerGame">Zakłady na Całą Grę (0 = Bez Limitu)</string>
+  <string name="TouOptionDealerCoinWinChance">Szansa na Wygraną</string>
+  <string name="TouOptionDealerAllInOptionEnabled">Zakład Wszystko Albo Nic</string>
+  <string name="TouOptionDealerChoiceTimeout">Czas na Wybór</string>
+  <string name="TouOptionDealerAnnounceBetResults">Ogłaszaj Wyniki Zakładów</string>
+  <string name="TouOptionDealerCanBetOnSamePlayerTwiceInARow">Ten Sam Gracz Dwa Razy z Rzędu</string>
 </resources>

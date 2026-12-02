@@ -82,6 +82,7 @@ public static class TownOfUsColors
     // Neutral Colors
     public static Color Admirer => new Color32(232, 65, 138, 255);
     public static Color Amnesiac => new Color32(128, 179, 255, 255);
+    public static Color Dealer => UseBasic ? Neutral : new Color32(0, 128, 96, 255);
     public static Color Fairy => new Color32(179, 255, 255, 255);
     public static Color Lawyer => new Color32(237, 179, 140, 255);
     public static Color Mercenary => new Color32(140, 102, 153, 255);
