@@ -23,10 +23,12 @@ public sealed class DealerWheelOverlay(IntPtr cppPtr) : MonoBehaviour(cppPtr)
     private const float SpinSeconds = 4.6f;
     private const float ResultSeconds = 2f;
 
-    private const float WheelSize = 3.7f;
-    private const float RimRadius = WheelSize * 0.475f;
-    private const float PocketRadius = WheelSize * 0.34f;
-    private const float NumberRadius = WheelSize * 0.42f;
+    // The pockets fill the opening of the rim, with a small overlap. The same goes for the centre inside the pockets.
+    private const float WheelSize = 3.1f;
+    private const float CenterSize = WheelSize * 0.6f;
+    private const float RimRadius = DealerAssets.RimSize * 0.445f;
+    private const float PocketRadius = WheelSize * 0.343f;
+    private const float NumberRadius = WheelSize * 0.43f;
 
     private static DealerWheelOverlay _active;
 
@@ -44,7 +46,7 @@ public sealed class DealerWheelOverlay(IntPtr cppPtr) : MonoBehaviour(cppPtr)
     private Color _resultColor;
     private DealerBetOutcome _outcome;
 
-    private readonly List<(Transform Transform, Vector2 Velocity, float Spin)> _confetti = [];
+    private readonly List<(Transform Transform, Vector2 Velocity, float Spin)> _chips = [];
 
     [HideFromIl2Cpp]
     public static void Open(MeetingHud meeting, string playerName, DealerBet bet)
@@ -115,34 +117,40 @@ public sealed class DealerWheelOverlay(IntPtr cppPtr) : MonoBehaviour(cppPtr)
         board.transform.localScale = Vector3.zero;
         _board = board.transform;
 
-        DealerUi.CreateRenderer(_board, "Tablet", Vector3.zero, DealerUi.GetTablet(DealerUi.BoardSize), Color.white);
+        DealerUi.CreateRenderer(_board, "Tablet", Vector3.zero, DealerAssets.Board.LoadAsset(), Color.white);
 
-        var center = new Vector3(0f, -0.05f, 0f);
+        var center = Vector3.zero;
         _glow = DealerUi.CreateRenderer(_board, "Glow", center + Vector3.back * 0.5f, DealerUi.GetGlow(), Color.clear);
 
         var wheel = DealerUi.CreateRenderer(_board, "Wheel", center + Vector3.back, DealerUi.GetWheel(), Color.white);
         _wheel = wheel.transform;
         _wheel.localScale = new Vector3(WheelSize, WheelSize, 1f);
 
+        var middle = DealerUi.CreateRenderer(_wheel, "Center", Vector3.back * 0.2f, DealerAssets.Center.LoadAsset(), Color.white);
+        middle.transform.localScale = new Vector3(CenterSize / WheelSize, CenterSize / WheelSize, 1f);
+
+        // The rim stands still: the ball runs along it.
+        DealerUi.CreateRenderer(_board, "Rim", center + Vector3.back * 1.3f, DealerAssets.Rim.LoadAsset(), Color.white);
+
         // Parented to the board first, so that the numbers are not scaled with the wheel's sprite.
         for (var i = 0; i < DealerWheel.PocketCount; i++)
         {
             var angle = i * 360f / DealerWheel.PocketCount;
             var number = DealerUi.CreateText(_board, $"Number{i}", center + GetPoint(angle, NumberRadius) + Vector3.back * 1.1f,
-                new Vector2(0.3f, 0.2f), 1.3f, DealerWheel.GetNumber(i).ToString(TownOfUsPlugin.Culture));
+                new Vector2(0.23f, 0.17f), 1.2f, DealerWheel.GetNumber(i).ToString(TownOfUsPlugin.Culture));
             number.transform.localRotation = Quaternion.Euler(0f, 0f, -angle);
             number.transform.SetParent(_wheel, true);
         }
 
-        var ball = DealerUi.CreateRenderer(_board, "Ball", center, DealerUi.GetBall(), Color.white);
+        var ball = DealerUi.CreateRenderer(_board, "Ball", center, DealerAssets.Ball.LoadAsset(), Color.white);
         _ball = ball.transform;
 
         var betText = MiraLocaleManager.Get("TownOfUsMira.Role.DealerWheelBet")
             .Replace("<player>", playerName)
             .Replace("<choice>", $"{DealerUi.GetTextColor(bet.Choice).ToTextColor()}{MiraLocaleManager.Get($"TownOfUsMira.Role.DealerColor{bet.Choice}")}</color>");
-        DealerUi.CreateText(_board, "Bet", new Vector3(0f, 2.15f, -2f), new Vector2(4.4f, 0.4f), 2.4f, $"<b>{betText}</b>");
+        DealerUi.CreateText(_board, "Bet", new Vector3(0f, 2.15f, -2f), new Vector2(4.2f, 0.36f), 2.4f, $"<b>{betText}</b>");
 
-        _result = DealerUi.CreateText(_board, "Result", new Vector3(0f, -2.2f, -2f), new Vector2(4.4f, 0.5f), 2.8f,
+        _result = DealerUi.CreateText(_board, "Result", new Vector3(0f, -2.15f, -2f), new Vector2(4.2f, 0.4f), 2.8f,
             $"<b>{_resultColor.ToTextColor()}{DealerWheel.GetNumber(bet.Pocket)}</color>  {MiraLocaleManager.Get($"TownOfUsMira.Role.DealerWheel{bet.Outcome}")}</b>");
         _result.gameObject.SetActive(false);
 
@@ -170,10 +178,10 @@ public sealed class DealerWheelOverlay(IntPtr cppPtr) : MonoBehaviour(cppPtr)
         var drop = Mathf.Clamp01((t - 0.62f) / 0.38f);
         var bounce = Mathf.Abs(Mathf.Cos(drop * Mathf.PI * 3.5f)) * (1f - drop) * (1f - drop);
         var radius = Mathf.Lerp(PocketRadius, RimRadius, drop <= 0f ? 1f : bounce);
-        _ball.localPosition = GetPoint(ballAngle, radius) + new Vector3(0f, -0.05f, -1.5f);
+        _ball.localPosition = GetPoint(ballAngle, radius) + new Vector3(0f, 0f, -1.5f);
 
         // Slightly bigger while it is in the air.
-        var size = 0.2f + 0.05f * (drop > 0f ? Mathf.Sin(drop * Mathf.PI) : 0f);
+        var size = 0.21f + 0.06f * (drop > 0f ? Mathf.Sin(drop * Mathf.PI) : 0f);
         _ball.localScale = new Vector3(size, size, 1f);
     }
 
@@ -192,17 +200,17 @@ public sealed class DealerWheelOverlay(IntPtr cppPtr) : MonoBehaviour(cppPtr)
             TouAudio.PlaySound(TouAudio.ToppatIntroSound);
         }
 
-        Color[] colors = [DealerUi.Gold, Color.white, DealerUi.GetTextColor(DealerColor.Red), DealerUi.GetTextColor(DealerColor.Green)];
-        var count = _outcome is DealerBetOutcome.Jackpot ? 90 : 35;
+        // A rain of chips.
+        var count = _outcome is DealerBetOutcome.Jackpot ? 70 : 25;
         for (var i = 0; i < count; i++)
         {
-            var piece = DealerUi.CreateRenderer(transform, "Confetti", new Vector3(0f, 0f, -3f), DealerUi.GetWhite(),
-                colors[i % colors.Length]);
-            piece.transform.localScale = new Vector3(0.09f, 0.14f, 1f);
+            var piece = DealerUi.CreateRenderer(transform, "Chip", new Vector3(0f, 0f, -3f), DealerAssets.Chip.LoadAsset(), Color.white);
+            var size = Random.Range(0.22f, 0.42f);
+            piece.transform.localScale = new Vector3(size, size, 1f);
 
             var direction = Random.Range(20f, 160f) * Mathf.Deg2Rad;
             var velocity = new Vector2(Mathf.Cos(direction), Mathf.Sin(direction)) * Random.Range(3f, 7.5f);
-            _confetti.Add((piece.transform, velocity, Random.Range(-540f, 540f)));
+            _chips.Add((piece.transform, velocity, Random.Range(-540f, 540f)));
         }
     }
 
@@ -215,7 +223,7 @@ public sealed class DealerWheelOverlay(IntPtr cppPtr) : MonoBehaviour(cppPtr)
 
         var glow = 0.55f + 0.35f * Mathf.Sin(time * 9f);
         _glow.color = new Color(_resultColor.r, _resultColor.g, _resultColor.b, glow);
-        _glow.transform.localScale = new Vector3(WheelSize + 0.35f, WheelSize + 0.35f, 1f);
+        _glow.transform.localScale = new Vector3(DealerAssets.RimSize + 0.2f, DealerAssets.RimSize + 0.2f, 1f);
 
         var flashColor = _outcome switch
         {
@@ -229,13 +237,13 @@ public sealed class DealerWheelOverlay(IntPtr cppPtr) : MonoBehaviour(cppPtr)
         var shake = _outcome is DealerBetOutcome.TargetDies ? 0.12f * Mathf.Clamp01(1f - time / 0.6f) : 0f;
         _board.localPosition = new Vector3(Mathf.Sin(time * 70f) * shake, Mathf.Cos(time * 57f) * shake, 0f);
 
-        for (var i = 0; i < _confetti.Count; i++)
+        for (var i = 0; i < _chips.Count; i++)
         {
-            var (piece, velocity, spin) = _confetti[i];
+            var (piece, velocity, spin) = _chips[i];
             velocity.y -= 9f * Time.deltaTime;
             piece.localPosition += new Vector3(velocity.x, velocity.y, 0f) * Time.deltaTime;
             piece.Rotate(0f, 0f, spin * Time.deltaTime);
-            _confetti[i] = (piece, velocity, spin);
+            _chips[i] = (piece, velocity, spin);
         }
     }
 

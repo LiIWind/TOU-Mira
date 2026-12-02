@@ -10,16 +10,18 @@ public static class DealerUi
 {
     public const int UiLayer = 5;
 
-    public static readonly Vector2 PromptSize = new(7f, 3.9f);
-    public static readonly Vector2 BoardSize = new(5.2f, 5.5f);
+    /// <summary>
+    /// The size of the tablet art.
+    /// </summary>
+    public static readonly Vector2 PromptSize = new(7.6f, 4.6f);
     public static readonly Vector2 ChoiceSize = new(2f, 1.5f);
 
     public static readonly Color Gold = new(0.94f, 0.76f, 0.31f, 1f);
 
     private const float PixelsPerUnit = 100f;
     private const int WheelPixels = 600;
+    private const float InnerPocketEdge = 0.77f;
 
-    private static readonly Color OutlineColor = new(0.05f, 0.06f, 0.08f, 1f);
     private static readonly Dictionary<string, Sprite> Sprites = [];
 
     public static Color GetColor(DealerColor color) => color switch
@@ -49,33 +51,6 @@ public static class DealerUi
     }
 
     /// <summary>
-    /// A tablet with a solid casing and a see-through screen, so the meeting stays visible behind it.
-    /// </summary>
-    public static Sprite GetTablet(Vector2 size)
-    {
-        var casing = new Color(0.36f, 0.42f, 0.48f, 1f);
-        var screen = new Color(0.02f, 0.09f, 0.08f, 0.8f);
-        var glare = new Color(0.1f, 0.22f, 0.2f, 0.8f);
-
-        return GetOrCreate($"Tablet{size.x}x{size.y}", () => CreateRoundedSprite(size, 0.4f, (position, depth) =>
-        {
-            if (depth < 0.06f || depth is > 0.24f and < 0.29f)
-            {
-                return OutlineColor;
-            }
-
-            if (depth <= 0.24f)
-            {
-                return casing;
-            }
-
-            // Two slanted reflections across the glass.
-            var slant = position.x + position.y * 0.6f;
-            return slant is > 1.5f and < 2.1f or > 2.3f and < 2.5f ? glare : screen;
-        }));
-    }
-
-    /// <summary>
     /// White with a dark outline, so the renderer colour only tints the inside.
     /// </summary>
     public static Sprite GetChoice()
@@ -90,26 +65,6 @@ public static class DealerUi
     }
 
     /// <summary>
-    /// One unit wide ball with an outline and a highlight.
-    /// </summary>
-    public static Sprite GetBall()
-    {
-        return GetOrCreate("Ball", () => CreateSprite(96, 96, 96f, (x, y) =>
-        {
-            var distance = new Vector2(x, y).magnitude;
-            var isHighlight = new Vector2(x + 0.12f, y - 0.14f).magnitude < 0.1f;
-            var color = isHighlight ? Color.white : new Color(0.88f, 0.89f, 0.92f, 1f);
-            if (distance > 0.4f)
-            {
-                color = OutlineColor;
-            }
-
-            color.a = Mathf.Clamp01((0.5f - distance) * 96f);
-            return color;
-        }));
-    }
-
-    /// <summary>
     /// One unit wide white disc that fades out towards its edge.
     /// </summary>
     public static Sprite GetGlow()
@@ -119,7 +74,7 @@ public static class DealerUi
     }
 
     /// <summary>
-    /// One unit wide roulette wheel with the zero at 12 o'clock. The numbers are added as text.
+    /// One unit wide ring of pockets with the zero at 12 o'clock. The numbers are added as text, and the art covers the edges.
     /// </summary>
     public static Sprite GetWheel()
     {
@@ -171,35 +126,18 @@ public static class DealerUi
 
     private static Color GetWheelColor(float x, float y, float radius)
     {
-        if (radius is > 0.97f or (> 0.915f and < 0.935f) or (> 0.6f and < 0.615f) or (> 0.15f and < 0.17f))
-        {
-            return OutlineColor;
-        }
-
-        if (radius >= 0.935f || radius <= 0.15f)
+                // Clockwise from 12 o'clock, in pockets.
+        var pockets = (0.25f - Mathf.Atan2(y, x) / (2f * Mathf.PI) + 1f) * DealerWheel.PocketCount;
+        var offset = pockets - Mathf.Round(pockets);
+        if ((0.5f - Mathf.Abs(offset)) * radius * 2f * Mathf.PI / DealerWheel.PocketCount < 0.007f)
         {
             return Gold;
         }
 
-        // Clockwise from 12 o'clock, in pockets.
-        var pockets = (0.25f - Mathf.Atan2(y, x) / (2f * Mathf.PI) + 1f) * DealerWheel.PocketCount;
-        if (radius >= 0.615f)
-        {
-            var offset = pockets - Mathf.Round(pockets);
-            if ((0.5f - Mathf.Abs(offset)) * radius * 2f * Mathf.PI / DealerWheel.PocketCount < 0.006f)
-            {
-                return Gold;
-            }
+        var color = GetColor(DealerWheel.GetColor(Mathf.RoundToInt(pockets) % DealerWheel.PocketCount));
 
-            var color = GetColor(DealerWheel.GetColor(Mathf.RoundToInt(pockets) % DealerWheel.PocketCount));
-
-            // The inner half, where the ball rests, is a shade darker.
-            return radius < 0.76f ? Color.Lerp(color, Color.black, 0.35f) : color;
-        }
-
-        // Eight wooden segments around the hub.
-        var segment = Mathf.FloorToInt(pockets / DealerWheel.PocketCount * 8f);
-        return segment % 2 == 0 ? new Color(0.42f, 0.23f, 0.12f, 1f) : new Color(0.33f, 0.17f, 0.09f, 1f);
+        // The inner half, where the ball rests, is a shade darker.
+        return radius < InnerPocketEdge ? Color.Lerp(color, Color.black, 0.35f) : color;
     }
 
     private static Sprite GetOrCreate(string key, Func<Sprite> create)
