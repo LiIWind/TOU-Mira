@@ -179,6 +179,10 @@ public enum TownOfUsRpc : uint
     DealerConfirmBet,
     DealerChooseBet,
     DealerResolveBet,
+
+    // Decoy
+    PlantDecoy,
+    RemoveDecoy,
 }
 
 internal enum TownOfUsInternalRpc : uint

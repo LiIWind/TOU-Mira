@@ -79,6 +79,12 @@ public static class SpyMapCountOverlayPatch
             {
                 var collider = __instance.buffer[i];
 
+                // Decoy fake bodies never show up on the admin table.
+                if (collider.tag == "DeadBody" && DeadBodyUtils.IsFake(collider.GetComponent<DeadBody>()))
+                {
+                    continue;
+                }
+
                 if (collider.tag == "DeadBody" &&
                     ((isSpy && WhoSeesDead == AdminDeadPlayers.Spy) ||
                      (!isSpy && WhoSeesDead == AdminDeadPlayers.EveryoneButSpy) ||

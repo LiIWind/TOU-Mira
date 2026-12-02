@@ -4170,4 +4170,22 @@ No one can interact with you.</string>
   <string name="TouOptionDealerChoiceTimeout">Choice Timeout</string>
   <string name="TouOptionDealerAnnounceBetResults">Announce Bet Results</string>
   <string name="TouOptionDealerCanBetOnSamePlayerTwiceInARow">Can Bet On Same Player Twice In A Row</string>
+
+  <!-- Decoy - Impostor Support -->
+  <string name="TownOfUsMira.Role.Decoy">Decoy</string>
+  <string name="TownOfUsMira.Role.Decoy.IntroBlurb">Plant bodies that never died</string>
+  <string name="TownOfUsMira.Role.Decoy.MedDescription">Plant a fake body of a living player to sow chaos.</string>
+  <string name="TownOfUsMira.Role.Decoy.TabDescription">Sample a player, then plant a fake body that looks like them. Whoever reports it calls a meeting the "victim" will attend.</string>
+  <string name="TownOfUsMira.Role.Decoy.WikiDescription">The Decoy is an Impostor Support role that can sample a living player and plant a fake dead body with their look. The body can be reported like a real one, but no other ability works on it. Only one fake body can be active at a time. It disappears when a meeting starts, when its lifetime runs out, or as soon as the player it imitates really dies or leaves the game.</string>
+  <string name="TownOfUsMira.Role.DecoySample">Sample</string>
+  <string name="TownOfUsMira.Role.DecoySample.WikiDescription">Memorize the look of a nearby player. A new sample replaces the previous one, and the sample is lost after a meeting.</string>
+  <string name="TownOfUsMira.Role.DecoyPlant">Plant</string>
+  <string name="TownOfUsMira.Role.DecoyPlant.WikiDescription">Place a fake body with the sampled look where you stand. You can only have one fake body active at a time.</string>
+  <string name="TownOfUsMira.Role.DecoySampleNotif">You have sampled [player]. The sample will be lost after the next meeting.</string>
+  <string name="TouOptionDecoySampleCooldown">Sample Cooldown</string>
+  <string name="TouOptionDecoyPlantCooldown">Plant Cooldown</string>
+  <string name="TouOptionDecoyDecoysPerGame">Decoys Per Game</string>
+  <string name="TouOptionDecoyDecoyLifetime">Decoy Lifetime (0 = Until Meeting)</string>
+  <string name="TouOptionDecoyImpostorsSeeDecoyAsFake">Impostors See Decoy As Fake</string>
+  <string name="TouOptionDecoyDecoyCanBeReportedByImpostors">Decoy Can Be Reported By Impostors</string>
 </resources>

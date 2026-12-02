@@ -114,7 +114,7 @@ public static class TimeLordBodyManager
         if (alivePlayer != null && alivePlayer.Data != null && !alivePlayer.Data.IsDead)
         {
             var existing = FindDeadBodyIncludingInactive(bodyId) ??
-                           Object.FindObjectsOfType<DeadBody>().FirstOrDefault(x => x.ParentId == bodyId);
+                           DeadBodyUtils.RealBodies().FirstOrDefault(x => x.ParentId == bodyId);
             if (existing != null && existing.gameObject != null)
             {
                 LogBodyRestore($"RestoreCleanedBody: body={bodyId} player is alive; destroying lingering DeadBody object");
@@ -127,7 +127,7 @@ public static class TimeLordBodyManager
 
         if (body == null || body.gameObject == null)
         {
-            body = Object.FindObjectsOfType<DeadBody>().FirstOrDefault(x => x.ParentId == bodyId);
+            body = DeadBodyUtils.RealBodies().FirstOrDefault(x => x.ParentId == bodyId);
         }
 
         if (body == null || body.gameObject == null)
@@ -222,7 +222,7 @@ public static class TimeLordBodyManager
                     var bodies = root.GetComponentsInChildren<DeadBody>(true);
                     foreach (var body in bodies)
                     {
-                        if (body != null && body.ParentId == bodyId)
+                        if (body != null && body.ParentId == bodyId && !DeadBodyUtils.IsFake(body))
                         {
                             return body;
                         }
@@ -262,7 +262,7 @@ public static class TimeLordBodyManager
                     var bodies = root.GetComponentsInChildren<DeadBody>(true);
                     foreach (var body in bodies)
                     {
-                        if (body != null && body.gameObject != null)
+                        if (body != null && body.gameObject != null && !DeadBodyUtils.IsFake(body))
                         {
                             results.Add(body);
                         }

@@ -78,6 +78,7 @@ public static class TownOfUsColors
     public static Color GuardianAngel => UseBasic ? Palette.CrewmateBlue : new Color32(102, 170, 243, 255);
     // Impostor Colors
     public static Color Corruptor => UseBasic ? Palette.ImpostorRed : new Color32(128, 0, 64, 255);
+    public static Color Decoy => UseBasic ? Palette.ImpostorRed : new Color32(150, 90, 60, 255);
 
     // Neutral Colors
     public static Color Admirer => new Color32(232, 65, 138, 255);

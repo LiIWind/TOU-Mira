@@ -39,7 +39,7 @@ public static class ChefEvents
     {
         yield return new WaitForSeconds(OptionGroupSingleton<ChefOptions>.Instance.ChefArrowDelay.Value);
 
-        var deadBody = UnityEngine.Object.FindObjectsOfType<DeadBody>().FirstOrDefault(x => x.ParentId == target.PlayerId);
+        var deadBody = DeadBodyUtils.RealBodies().FirstOrDefault(x => x.ParentId == target.PlayerId);
 
         if (deadBody == null)
         {

@@ -15,7 +15,7 @@ public class DeadBodyMessageConverter : MessageConverter<DeadBody?>
             return null;
         }
 
-        var body = UnityEngine.Object.FindObjectsOfType<DeadBody>().FirstOrDefault(x => x.ParentId == target_byte);
+        var body = DeadBodyUtils.RealBodies().FirstOrDefault(x => x.ParentId == target_byte);
         return body;
     }
 

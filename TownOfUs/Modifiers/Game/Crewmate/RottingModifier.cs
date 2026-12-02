@@ -56,7 +56,7 @@ public sealed class RottingModifier : TouGameModifier, IWikiDiscoverable
 
     public static IEnumerator StartRotting(PlayerControl player, PlayerControl? killer = null)
     {
-        var rotting = Object.FindObjectsOfType<DeadBody>().FirstOrDefault(x => x.ParentId == player.PlayerId);
+        var rotting = DeadBodyUtils.RealBodies().FirstOrDefault(x => x.ParentId == player.PlayerId);
         if (rotting == null)
         {
             yield break;

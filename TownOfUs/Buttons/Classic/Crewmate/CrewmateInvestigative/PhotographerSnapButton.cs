@@ -4,7 +4,6 @@ using TownOfUs.Options.Roles.Crewmate;
 using TownOfUs.Roles.Crewmate;
 using TownOfUs.Utilities.Appearances;
 using UnityEngine;
-using Object = UnityEngine.Object;
 
 namespace TownOfUs.Buttons.Crewmate;
 
@@ -70,8 +69,8 @@ public sealed class PhotographerSnapButton : TownOfUsRoleButton<PhotographerRole
 
         if (options.IncludeDeadBodies)
         {
-            // Task 7 follow-up: skip Decoy fake bodies via DeadBodyUtils.IsFake once it exists.
-            foreach (var body in Object.FindObjectsOfType<DeadBody>())
+            // Decoy fake bodies never appear in photos.
+            foreach (var body in DeadBodyUtils.RealBodies())
             {
                 Vector2 pos = body.TruePosition;
                 if (!IsInView(localPos, pos, viewDistance))
