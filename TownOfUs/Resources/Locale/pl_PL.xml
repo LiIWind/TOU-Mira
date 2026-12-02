@@ -1357,4 +1357,25 @@ Nie można z tobą wchodzić w interakcję.</string>
   <string name="TouOptionCorruptorMarkDuration">Czas Oznaczenia (0 = Do Spotkania)</string>
   <string name="TouOptionCorruptorVictimIsNotified">Ofiara Dostaje Powiadomienie</string>
   <string name="TouOptionCorruptorCorruptionsPersistThroughMeetings">Skażenia Trwają Po Spotkaniach</string>
+
+  <!-- Russian Roulette - Neutral Evil -->
+  <string name="TownOfUsMira.Role.RussianRoulette">Rosyjska Ruletka</string>
+  <string name="TownOfUsMira.Role.RussianRoulette.IntroBlurb">Pociągnij za spust i przeżyj</string>
+  <string name="TownOfUsMira.Role.RussianRoulette.MedDescription">Pociągaj za spust na innych graczach. Z każdym strzałem rośnie szansa na ich śmierć, ale możesz zginąć też Ty.</string>
+  <string name="TownOfUsMira.Role.RussianRoulette.TabDescription">Pociągaj za spust na pobliskich graczach. Szansa na zabicie celu rośnie z każdym strzałem, ale każdy strzał może zabić także Ciebie. Przeżyj wymaganą liczbę strzałów, aby wygrać.</string>
+  <string name="TownOfUsMira.Role.RussianRoulette.WikiDescription">Rosyjska Ruletka to rola Neutralna Zła, która wygrywa, przeżywając określoną liczbę pociągnięć za spust. Każdy strzał ma stałą szansę na zabicie Ruletki, rosnącą szansę na zabicie celu, a w pozostałych przypadkach jest pusty. Każdy strzał, który nie zabije Ruletki, zalicza się do celu.</string>
+  <string name="TownOfUsMira.Role.RussianRoulettePull">Pociągnij Spust</string>
+  <string name="TownOfUsMira.Role.RussianRoulettePull.WikiDescription">Pociągnij za spust na najbliższym graczu. Strzał może zabić cel, zabić Ciebie albo być pusty.</string>
+  <string name="TownOfUsMira.Role.RussianRouletteBlank">Klik... Komora była pusta.</string>
+  <string name="TownOfUsMira.Role.RussianRouletteTargetClick">Klik... Ktoś pociągnął za spust w Twoją stronę, ale broń była pusta.</string>
+  <string name="DiedToRussianRoulette">Zastrzelony</string>
+  <string name="DiedToSuicideRussianRoulette">Przegrał Hazard</string>
+  <string name="TouOptionRussianRoulettePullCooldown">Odnowienie Strzału</string>
+  <string name="TouOptionRussianRoulettePullsToWin">Strzałów Do Wygranej</string>
+  <string name="TouOptionRussianRouletteSelfDeathChance">Szansa Na Własną Śmierć</string>
+  <string name="TouOptionRussianRouletteTargetKillChanceStep">Krok Szansy Na Zabicie Celu</string>
+  <string name="TouOptionRussianRouletteWinEndsGame">Wygrana Kończy Grę</string>
+  <string name="TouOptionRussianRouletteGunshotAudibleNearby">Strzał Słyszalny W Pobliżu</string>
+  <string name="TouOptionRussianRouletteCanVent">Może Używać Szybów</string>
+  <string name="TouOptionRussianRouletteShowCylinderAnimation">Pokaż Animację Bębenka</string>
 </resources>

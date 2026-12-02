@@ -4073,4 +4073,25 @@ No one can interact with you.</string>
   <string name="TouOptionCorruptorMarkDuration">Mark Duration (0 = Until Meeting)</string>
   <string name="TouOptionCorruptorVictimIsNotified">Victim Is Notified</string>
   <string name="TouOptionCorruptorCorruptionsPersistThroughMeetings">Corruptions Persist Through Meetings</string>
+
+  <!-- Russian Roulette - Neutral Evil -->
+  <string name="TownOfUsMira.Role.RussianRoulette">Russian Roulette</string>
+  <string name="TownOfUsMira.Role.RussianRoulette.IntroBlurb">Pull the trigger and survive</string>
+  <string name="TownOfUsMira.Role.RussianRoulette.MedDescription">Pull the trigger on players. Each pull is more likely to kill them, but may kill you.</string>
+  <string name="TownOfUsMira.Role.RussianRoulette.TabDescription">Pull the trigger on nearby players. The chance to kill the target grows with every pull, but each pull can also kill you. Survive enough pulls to win.</string>
+  <string name="TownOfUsMira.Role.RussianRoulette.WikiDescription">The Russian Roulette is a Neutral Evil role that wins by surviving a set number of trigger pulls. Each pull has a fixed chance to kill the Russian Roulette, a growing chance to kill the target, and otherwise is a blank. Every pull that does not kill the Russian Roulette counts toward the goal.</string>
+  <string name="TownOfUsMira.Role.RussianRoulettePull">Pull Trigger</string>
+  <string name="TownOfUsMira.Role.RussianRoulettePull.WikiDescription">Pull the trigger on the closest player. The pull may kill the target, kill you, or be a blank.</string>
+  <string name="TownOfUsMira.Role.RussianRouletteBlank">Click... The chamber was empty.</string>
+  <string name="TownOfUsMira.Role.RussianRouletteTargetClick">Click... Someone pulled a trigger at you, but it was empty.</string>
+  <string name="DiedToRussianRoulette">Shot</string>
+  <string name="DiedToSuicideRussianRoulette">Lost The Gamble</string>
+  <string name="TouOptionRussianRoulettePullCooldown">Pull Cooldown</string>
+  <string name="TouOptionRussianRoulettePullsToWin">Pulls To Win</string>
+  <string name="TouOptionRussianRouletteSelfDeathChance">Self Death Chance</string>
+  <string name="TouOptionRussianRouletteTargetKillChanceStep">Target Kill Chance Step</string>
+  <string name="TouOptionRussianRouletteWinEndsGame">Win Ends Game</string>
+  <string name="TouOptionRussianRouletteGunshotAudibleNearby">Gunshot Audible Nearby</string>
+  <string name="TouOptionRussianRouletteCanVent">Can Vent</string>
+  <string name="TouOptionRussianRouletteShowCylinderAnimation">Show Cylinder Animation</string>
 </resources>

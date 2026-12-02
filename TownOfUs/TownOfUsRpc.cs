@@ -166,6 +166,10 @@ public enum TownOfUsRpc : uint
     // Corruptor
     CorruptConsole,
     TriggerCorruption,
+
+    // Russian Roulette
+    RouletteRecordPull,
+    RouletteBlankNotify,
 }
 
 internal enum TownOfUsInternalRpc : uint

@@ -90,6 +90,7 @@ public static class TownOfUsColors
     public static Color Doomsayer => new Color32(0, 255, 128, 255);
     public static Color Executioner => new Color32(99, 59, 31, 255);
     public static Color Jester => new Color32(255, 191, 204, 255);
+    public static Color RussianRoulette => UseBasic ? Neutral : new Color32(120, 120, 120, 255);
     public static Color SoulCollector => new Color32(153, 255, 204, 255);
     public static Color Death => new Color32(76, 76, 84, 255);
     public static Color Ghostwalker => new Color32(43, 86, 155, 255);

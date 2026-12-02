@@ -1,0 +1,87 @@
+using MiraAPI.GameOptions;
+using MiraAPI.Networking;
+using MiraAPI.Utilities;
+using Reactor.Utilities;
+using TownOfUs.Modules;
+using TownOfUs.Options.Roles.Neutral;
+using TownOfUs.Roles.Neutral;
+using UnityEngine;
+
+namespace TownOfUs.Buttons.Neutral;
+
+public sealed class RussianRoulettePullButton : TownOfUsRoleButton<RussianRouletteRole, PlayerControl>, ILegacyCapable
+{
+    public override string Name => MiraLocaleManager.Get("TownOfUsMira.Role.RussianRoulettePull", "Pull Trigger");
+    public override BaseKeybind Keybind => Keybinds.PrimaryAction;
+    public override Color TextOutlineColor => TownOfUsColors.RussianRoulette;
+    public override float Cooldown => Math.Clamp(OptionGroupSingleton<RussianRouletteOptions>.Instance.PullCooldown + MapCooldown, 5f, 120f);
+    public override LoadableAsset<Sprite> Sprite => LegacyAssets.IsLegacy ? LegacyVanillaAssets.KillSprite : TouCrewAssets.SheriffShootSprite;
+
+    public override PlayerControl? GetTarget()
+    {
+        return PlayerControl.LocalPlayer.GetClosestLivingPlayer(true, Distance);
+    }
+
+    protected override void OnClick()
+    {
+        if (Target == null || Role == null)
+        {
+            Error("Russian Roulette Pull: Target or Role is null");
+            return;
+        }
+
+        // The owner rolls the outcome now, and the target (range check) is captured at click time.
+        var outcome = RouletteOdds.Roll(Role.PullsSurvived + 1);
+        var target = Target;
+
+        // Task 5: cylinder animation hook. When ShowCylinderAnimation is on, hand (target, outcome) to the
+        // animator here instead; it calls ApplyOutcome once the cylinder stops. Until then, apply immediately.
+        ApplyOutcome(target, outcome);
+    }
+
+    /// <summary>
+    /// Applies a pre-rolled outcome. Discarded, and not counted, when a meeting is running or the role is gone.
+    /// </summary>
+    public void ApplyOutcome(PlayerControl target, RouletteOutcome outcome)
+    {
+        var local = PlayerControl.LocalPlayer;
+        if (MeetingHud.Instance || ExileController.Instance || local == null || !local || local.HasDied() ||
+            Role == null)
+        {
+            return;
+        }
+
+        RussianRouletteRole.RpcRecordPull(local, (byte)outcome);
+
+        switch (outcome)
+        {
+            case RouletteOutcome.KillTarget:
+                if (target != null && target && !target.HasDied())
+                {
+                    // Shields, Fairy, Cleric, Veteran alert etc. are handled by the murder pipeline.
+                    local.RpcCustomMurder(target, MeetingCheck.OutsideMeeting);
+                }
+
+                break;
+
+            case RouletteOutcome.Suicide:
+                // The Russian Roulette is the killer of record, so the target is never framed.
+                local.RpcCustomMurder(local, MeetingCheck.OutsideMeeting);
+                Coroutines.Start(MiscUtils.CoFlash(Color.red));
+                break;
+
+            default:
+                var notif = Helpers.CreateAndShowNotification(
+                    $"<b>{TownOfUsColors.RussianRoulette.ToTextColor()}{MiraLocaleManager.Get("TownOfUsMira.Role.RussianRouletteBlank")}</color></b>",
+                    Color.white, new Vector3(0f, 1f, -20f), spr: TouRoleIcons.Sheriff);
+                notif.AdjustNotification();
+
+                if (target != null && target)
+                {
+                    RussianRouletteRole.RpcRouletteBlankNotify(local, target);
+                }
+
+                break;
+        }
+    }
+}
