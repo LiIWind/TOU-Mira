@@ -86,7 +86,7 @@ public sealed class DealerBetPrompt(IntPtr cppPtr) : MonoBehaviour(cppPtr)
         CreateButton(meeting, "Panel", Vector3.zero, TabletSize, GetTabletSprite(), Color.white);
 
         CreateText("Title", new Vector3(0f, 1.2f, -2f), new Vector2(6f, 0.5f), 3f,
-            $"<b>{TownOfUsColors.Dealer.ToTextColor()}{MiraLocaleManager.Get("TownOfUsMira.Role.DealerPromptTitle")}</color></b>");
+            $"<b>{Color.Lerp(TownOfUsColors.Dealer, Color.white, 0.5f).ToTextColor()}{MiraLocaleManager.Get("TownOfUsMira.Role.DealerPromptTitle")}</color></b>");
         CreateText("Info", new Vector3(0f, 0.75f, -2f), new Vector2(6f, 0.5f), 1.7f,
             MiraLocaleManager.Get("TownOfUsMira.Role.DealerPromptInfo"));
         _timerText = CreateText("Timer", new Vector3(0f, -1.35f, -2f), new Vector2(6f, 0.4f), 1.7f, string.Empty);
@@ -198,8 +198,8 @@ public sealed class DealerBetPrompt(IntPtr cppPtr) : MonoBehaviour(cppPtr)
         {
             var outline = new Color(0.05f, 0.06f, 0.08f, 1f);
             var casing = new Color(0.36f, 0.42f, 0.48f, 1f);
-            var screen = new Color(0.03f, 0.13f, 0.12f, 0.62f);
-            var glare = new Color(0.3f, 0.5f, 0.48f, 0.62f);
+            var screen = new Color(0.02f, 0.09f, 0.08f, 0.8f);
+            var glare = new Color(0.1f, 0.22f, 0.2f, 0.8f);
 
             _tabletSprite = CreateRoundedSprite(TabletSize, 0.4f, (position, depth) =>
             {
