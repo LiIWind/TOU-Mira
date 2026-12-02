@@ -17,9 +17,18 @@ public sealed class RouletteCylinderOverlay(nint cppPtr) : MonoBehaviour(cppPtr)
     private const float SpinSeconds = 1.5f;
     private const float HoldSeconds = 0.4f;
     private const int ChamberCount = 6;
-    private const float ChamberRadius = 0.75f;
 
-    private static Sprite? _discSprite;
+    // Chamber centres measured in the cylinder art, clockwise from 12 o'clock, as a share of the sprite's width.
+    private static readonly Vector2[] ChamberPositions =
+    [
+        new(0f, 0.2821f),
+        new(0.2583f, 0.1383f),
+        new(0.2579f, -0.1513f),
+        new(-0.0008f, -0.28f),
+        new(-0.2596f, -0.1508f),
+        new(-0.26f, 0.1383f)
+    ];
+
     private static RouletteCylinderOverlay? _current;
 
     private enum Chamber
@@ -75,50 +84,17 @@ public sealed class RouletteCylinderOverlay(nint cppPtr) : MonoBehaviour(cppPtr)
     }
 
     [HideFromIl2Cpp]
-    private static Sprite GetDiscSprite()
-    {
-        if (_discSprite != null && _discSprite)
-        {
-            return _discSprite;
-        }
-
-        const int size = 128;
-        var tex = new Texture2D(size, size, TextureFormat.RGBA32, false)
-        {
-            hideFlags = HideFlags.HideAndDontSave
-        };
-        var px = new Color[size * size];
-        var center = new Vector2((size - 1) / 2f, (size - 1) / 2f);
-        var radius = size / 2f - 1f;
-        for (var y = 0; y < size; y++)
-        {
-            for (var x = 0; x < size; x++)
-            {
-                var d = Vector2.Distance(new Vector2(x, y), center);
-                px[y * size + x] = new Color(1f, 1f, 1f, Mathf.Clamp01(radius - d + 0.5f));
-            }
-        }
-
-        tex.SetPixels(px);
-        tex.Apply();
-        _discSprite = Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), size);
-        _discSprite.hideFlags = HideFlags.HideAndDontSave;
-        return _discSprite;
-    }
-
-    [HideFromIl2Cpp]
-    private static void AddDisc(Transform parent, string name, Vector2 pos, float diameter, Color color, int order)
+    private static Transform AddSprite(Transform parent, string name, Vector2 pos, Sprite sprite, int order)
     {
         var go = new GameObject(name);
         go.layer = LayerMask.NameToLayer("UI");
         go.transform.SetParent(parent, false);
         go.transform.localPosition = new Vector3(pos.x, pos.y, 0f);
-        go.transform.localScale = new Vector3(diameter, diameter, 1f);
         var sr = go.AddComponent<SpriteRenderer>();
-        sr.sprite = GetDiscSprite();
-        sr.color = color;
+        sr.sprite = sprite;
         sr.sortingLayerName = "UI";
         sr.sortingOrder = order;
+        return go.transform;
     }
 
     /// <summary>
@@ -179,27 +155,25 @@ public sealed class RouletteCylinderOverlay(nint cppPtr) : MonoBehaviour(cppPtr)
         root.layer = LayerMask.NameToLayer("UI");
         root.transform.SetParent(transform, false);
 
-        AddDisc(root.transform, "Body", Vector2.zero, 2.2f, new Color(0.45f, 0.45f, 0.45f, 1f), 100);
-        AddDisc(root.transform, "Hub", Vector2.zero, 0.3f, new Color(0.25f, 0.25f, 0.25f, 1f), 101);
+        AddSprite(root.transform, "Body", Vector2.zero, RouletteAssets.Cylinder.LoadAsset(), 100);
 
         for (var i = 0; i < ChamberCount; i++)
         {
-            var rad = i * 60f * Mathf.Deg2Rad;
-            var pos = new Vector2(Mathf.Sin(rad), Mathf.Cos(rad)) * ChamberRadius;
-            AddDisc(root.transform, $"Chamber{i}", pos, 0.55f, new Color(0.2f, 0.2f, 0.2f, 1f), 102);
-            switch (chambers[i])
+            if (chambers[i] == Chamber.Empty)
             {
-                case Chamber.Kill:
-                    AddDisc(root.transform, $"Bullet{i}", pos, 0.38f, new Color(0.85f, 0.1f, 0.1f, 1f), 103);
-                    break;
-                case Chamber.Suicide:
-                    AddDisc(root.transform, $"Bullet{i}", pos, 0.38f, Color.black, 103);
-                    break;
+                continue;
             }
+
+            var sprite = chambers[i] == Chamber.Kill ? RouletteAssets.BulletKill : RouletteAssets.BulletSuicide;
+            var bullet = AddSprite(root.transform, $"Bullet{i}", ChamberPositions[i] * RouletteAssets.CylinderSize,
+                sprite.LoadAsset(), 101);
+
+            // Upright once this chamber has turned to 12 o'clock.
+            bullet.localRotation = Quaternion.Euler(0f, 0f, -60f * i);
         }
 
-        // Fixed marker at 12 o'clock showing the landing chamber.
-        AddDisc(transform, "Marker", new Vector2(0f, 1.3f), 0.2f, Color.white, 104);
+        // Fixed pointer above the landing chamber.
+        AddSprite(transform, "Pointer", new Vector2(0f, 1.72f), RouletteAssets.LandingArrow.LoadAsset(), 102);
 
         return resultIndex;
     }
