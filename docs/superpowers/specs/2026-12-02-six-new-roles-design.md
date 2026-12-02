@@ -204,7 +204,7 @@ Kolejność budowy *(decyzja autora projektu, od najmniej do najbardziej ryzykow
   2. **Wszystko albo nic** — rzut monetą: wygrana = cel nie może zostać wyrzucony na tym spotkaniu (jeśli wypadnie na niego, nikt nie wylatuje, jak przy Oracle); przegrana = cel ginie od razu na spotkaniu (jak po błędnym zgadywaniu).
 - *Decyzja autora (po recenzji):* śmierć po przegranym „wszystko albo nic” to samobójstwo celu, jak po błędnym zgadywaniu — nie jest zapisana jako zabójstwo Krupiera (Krupier jest Benign i nie zabija). Normalnie wyzwala łańcuch Lovers i dalej idzie zwykłe głosowanie.
 - Brak wyboru w czasie z opcji albo do końca głosowania → wybór losowy *(decyzja autora: cel nie może odmówić, a spotkanie nie może czekać)*.
-- Wynik zna cel i Krupier; reszta tylko przy włączonej opcji ogłaszania.
+- Wynik zna cel i Krupier; reszta tylko przy włączonej opcji ogłaszania. **Decyzja właściciela:** przy włączonym ogłaszaniu dodatkowy głos jest też widoczny wśród głosów w wynikach; przy wyłączonym liczy się, ale pozostaje ukryty.
 - Rzut monetą wykonuje host *(decyzja autora: wynik wpływa na głosy u wszystkich)*, wynik rozsyłany RPC.
 - Podwójny głos: wzorzec Knighted (`ProcessVotesEvent` / `HandleVoteEvent`). Utrata głosu: `VotesRemaining = 0` (wzorzec Prosecutora). Ochrona: wzorzec Oracle (`ExiledPlayer = null`).
 - Wygrana: Krupier żyje w chwili końca gry → wygrywa razem ze zwycięską drużyną (wzorzec `SurvivorRole.DidWin`). Nie kończy gry sam.
