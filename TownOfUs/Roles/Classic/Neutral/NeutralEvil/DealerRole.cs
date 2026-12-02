@@ -171,7 +171,6 @@ public sealed class DealerRole(IntPtr cppPtr)
     }
 
     // Only enough victims end the game.
-
     public bool WinConditionMet()
     {
         return MetWinCon && !Player.HasDied();
