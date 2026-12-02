@@ -166,6 +166,9 @@ public enum TownOfUsRpc : uint
     // Corruptor
     CorruptConsole,
     TriggerCorruption,
+
+    // Anarchist
+    AnarchistSyncProgress,
 }
 
 internal enum TownOfUsInternalRpc : uint

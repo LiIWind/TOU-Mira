@@ -4073,4 +4073,22 @@ No one can interact with you.</string>
   <string name="TouOptionCorruptorMarkDuration">Mark Duration (0 = Until Meeting)</string>
   <string name="TouOptionCorruptorVictimIsNotified">Victim Is Notified</string>
   <string name="TouOptionCorruptorCorruptionsPersistThroughMeetings">Corruptions Persist Through Meetings</string>
+  <!-- Anarchist - Neutral Evil -->
+  <string name="TownOfUsMira.Role.Anarchist">Anarchist</string>
+  <string name="TownOfUsMira.Role.Anarchist.IntroBlurb">Let the ship burn</string>
+  <string name="TownOfUsMira.Role.Anarchist.MedDescription">Win when the ship has spent enough time in sabotage.</string>
+  <string name="TownOfUsMira.Role.Anarchist.TabDescription">Keep the ship in sabotage for a total of <seconds> seconds while you are alive. You can trigger minor sabotages yourself.</string>
+  <string name="TownOfUsMira.Role.Anarchist.WikiDescription">The Anarchist is a Neutral Evil role that wins when the ship has spent a total of <seconds> seconds in sabotage while the Anarchist is alive. Time only counts during a round, never during a meeting, and the game ends immediately once the goal is reached. The Anarchist can use Disrupt to start a minor sabotage, but never a critical one.</string>
+  <string name="TownOfUsMira.Role.AnarchistDisrupt">Disrupt</string>
+  <string name="TownOfUsMira.Role.AnarchistDisrupt.WikiDescription">Start a lights or communications sabotage. Cannot be used while another sabotage is active.</string>
+  <string name="TouOptionAnarchistSabotageSecondsToWin">Sabotage Seconds To Win</string>
+  <string name="TouOptionAnarchistDisruptCooldown">Disrupt Cooldown</string>
+  <string name="TouOptionAnarchistDisruptUsesPerGame">Disrupt Uses Per Game (0 = No Ability)</string>
+  <string name="TouOptionAnarchistDisruptSabotageType">Disrupt Sabotage Type</string>
+  <string name="TouOptionAnarchistDisruptSabotageTypeEnumLights">Lights</string>
+  <string name="TouOptionAnarchistDisruptSabotageTypeEnumComms">Comms</string>
+  <string name="TouOptionAnarchistDisruptSabotageTypeEnumBoth">Both</string>
+  <string name="TouOptionAnarchistDoorsCountTowardProgress">Doors Count Toward Progress</string>
+  <string name="TouOptionAnarchistCanVent">Can Vent</string>
+  <string name="TouOptionAnarchistProgressVisibleToDead">Progress Visible To Dead Players</string>
 </resources>

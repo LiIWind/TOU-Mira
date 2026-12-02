@@ -87,6 +87,7 @@ public static class TownOfUsColors
     public static Color Survivor => new Color32(255, 230, 77, 255);
     public static Color Shifter => new Color32(153, 153, 153, 255);
 
+    public static Color Anarchist => UseBasic ? Neutral : new Color32(255, 85, 0, 255);
     public static Color Doomsayer => new Color32(0, 255, 128, 255);
     public static Color Executioner => new Color32(99, 59, 31, 255);
     public static Color Jester => new Color32(255, 191, 204, 255);
