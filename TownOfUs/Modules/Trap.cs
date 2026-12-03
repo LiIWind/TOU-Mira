@@ -17,6 +17,10 @@ public sealed class Trap : IDisposable
 {
     public static readonly List<Trap> _traps = [];
 
+    // Long enough to ignore a teleport through the trap, short enough to catch everyone who walks through.
+    private const float MinSecondsInTrap = 0.25f;
+
+    private readonly Dictionary<byte, float> _secondsInTrap = [];
     public TrapperRole? _owner;
     public Transform? _transform;
     private static float TrapSize => OptionGroupSingleton<TrapperOptions>.Instance.TrapSize;
@@ -51,6 +55,7 @@ public sealed class Trap : IDisposable
         // Being moved to the table for a meeting is not walking through the trap.
         if (MeetingHud.Instance || ExileController.Instance)
         {
+            _secondsInTrap.Clear();
             return;
         }
 
@@ -60,6 +65,13 @@ public sealed class Trap : IDisposable
             if (Vector2.Distance(_transform.position, player.GetTruePosition()) <
                 (TrapSize + 0.01f) * ShipStatus.Instance.MaxLightRadius && player != _owner!.Player)
             {
+                var seconds = _secondsInTrap.GetValueOrDefault(player.PlayerId) + Time.deltaTime;
+                _secondsInTrap[player.PlayerId] = seconds;
+                if (seconds < MinSecondsInTrap)
+                {
+                    continue;
+                }
+
                 var role = player.Data.Role;
 
                 if (player.TryGetModifierOfType<ICachedRole>(out var cachedMod))
@@ -67,8 +79,12 @@ public sealed class Trap : IDisposable
                     role = cachedMod.CachedRole;
                 }
 
-                // Walking through is enough. Everyone counts once, with their latest role.
+                // Everyone counts once, with their latest role.
                 _owner.TrappedPlayers[player.PlayerId] = role;
+            }
+            else
+            {
+                _secondsInTrap.Remove(player.PlayerId);
             }
         }
     }
