@@ -72,6 +72,9 @@ public static class TownOfUsColors
     public static Color Catalyst => UseBasic ? Palette.CrewmateBlue : new Color32(255, 53, 224, 255);
     public static Color Barkeeper => UseBasic ? Palette.CrewmateBlue : new Color32(227, 212, 119, 255);
 
+    public static Color DrugDealer => UseBasic ? Palette.CrewmateBlue : new Color32(140, 200, 60, 255);
+    public static Color Alert => UseBasic ? Palette.CrewmateBlue : new Color32(255, 120, 60, 255);
+
     public static Color Haunter => UseBasic ? Palette.CrewmateBlue : new Color32(212, 212, 212, 255);
     public static Color GuardianAngel => UseBasic ? Palette.CrewmateBlue : new Color32(102, 170, 243, 255);
 

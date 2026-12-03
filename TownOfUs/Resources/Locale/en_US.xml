@@ -4113,4 +4113,43 @@ No one can interact with you.</string>
   <string name="TouOptionDecoyDecoyLifetime">Decoy Lifetime (0 = Until Meeting)</string>
   <string name="TouOptionDecoyImpostorsSeeDecoyAsFake">Impostors See Decoy As Fake</string>
   <string name="TouOptionDecoyDecoyCanBeReportedByImpostors">Decoy Can Be Reported By Impostors</string>
+
+  <!-- Drug Dealer - Crewmate Support -->
+  <string name="TownOfUsMira.Role.DrugDealer">Drug Dealer</string>
+  <string name="TownOfUsMira.Role.DrugDealer.IntroBlurb">Spin the drug roulette</string>
+  <string name="TownOfUsMira.Role.DrugDealer.MedDescription">Give players a random substance from anywhere on the map.</string>
+  <string name="TownOfUsMira.Role.DrugDealer.TabDescription">Choose any player to give them a random substance, no matter where they are.</string>
+  <string name="TownOfUsMira.Role.DrugDealer.WikiDescription">The Drug Dealer is a Crewmate Support role that can give any player a random substance from anywhere on the map: Speed, Slowness, Confusion or Blindness. The player is told what they took, but not who gave it to them. A new substance replaces the old one, and the effect ends when a meeting starts.</string>
+  <string name="TownOfUsMira.Role.DrugDealerDrug">Drug</string>
+  <string name="TownOfUsMira.Role.DrugDealerDrug.WikiDescription">Choose a player from the list. They get one of four random substances. Players who died this round stay on the list, but nothing happens to them.</string>
+  <string name="TownOfUsMira.Role.DrugDealerSpeed">Speed</string>
+  <string name="TownOfUsMira.Role.DrugDealerSpeedDescription">You move faster.</string>
+  <string name="TownOfUsMira.Role.DrugDealerSlowness">Slowness</string>
+  <string name="TownOfUsMira.Role.DrugDealerSlownessDescription">You move slower.</string>
+  <string name="TownOfUsMira.Role.DrugDealerConfusion">Confusion</string>
+  <string name="TownOfUsMira.Role.DrugDealerConfusionDescription">Your controls are inverted.</string>
+  <string name="TownOfUsMira.Role.DrugDealerBlindness">Blindness</string>
+  <string name="TownOfUsMira.Role.DrugDealerBlindnessDescription">Your vision is limited.</string>
+  <string name="TownOfUsMira.Role.DrugDealerGiven">[player] gets: [drug]</string>
+  <string name="TownOfUsMira.Role.DrugDealerReceived">Someone drugged you: [drug]</string>
+  <string name="TouOptionDrugDealerDrugCooldown">Drug Cooldown</string>
+  <string name="TouOptionDrugDealerMaxDrugs">Max Drugs Per Game</string>
+  <string name="TouOptionDrugDealerDrugDuration">Drug Duration</string>
+  <string name="TouOptionDrugDealerSpeedMultiplier">Speed Multiplier</string>
+  <string name="TouOptionDrugDealerSlownessMultiplier">Slowness Multiplier</string>
+  <string name="TouOptionDrugDealerBlindnessVision">Vision While Blinded</string>
+
+  <!-- Alert - Crewmate Support -->
+  <string name="TownOfUsMira.Role.Alert">Alert</string>
+  <string name="TownOfUsMira.Role.Alert.IntroBlurb">Warn everyone with a message</string>
+  <string name="TownOfUsMira.Role.Alert.MedDescription">Send a short message to everyone once per round.</string>
+  <string name="TownOfUsMira.Role.Alert.TabDescription">Once per round, send a short message that appears at the top of everyone's screen.</string>
+  <string name="TownOfUsMira.Role.Alert.WikiDescription">The Alert is a Crewmate Support role that can send one short message per round. It appears at the top of everyone's screen, without the name of the sender.</string>
+  <string name="TownOfUsMira.Role.AlertSend">Announce</string>
+  <string name="TownOfUsMira.Role.AlertSend.WikiDescription">Type a short message and send it to everyone. You cannot move while typing. Closing the window without sending does not use up the ability.</string>
+  <string name="TownOfUsMira.Role.AlertWindowTitle">Message to everyone</string>
+  <string name="TownOfUsMira.Role.AlertWindowInfo">Enter - send, Esc - cancel</string>
+  <string name="TownOfUsMira.Role.AlertBannerTitle">ALERT</string>
+  <string name="TouOptionAlertMaxCharacters">Max Characters Per Message</string>
+  <string name="TouOptionAlertDuration">Message Duration</string>
 </resources>

@@ -1,6 +1,7 @@
 ﻿using HarmonyLib;
 using MiraAPI.GameOptions;
 using MiraAPI.Modifiers;
+using TownOfUs.Modifiers.Crewmate;
 using TownOfUs.Modifiers.Game.Alliance;
 using TownOfUs.Modifiers.Game.Crewmate;
 using TownOfUs.Modifiers.Impostor;
@@ -34,6 +35,11 @@ public static class VisionPatch
         if (player.Object.TryGetModifier<EclipsalBlindModifier>(out var mod))
         {
             visionFactor = mod.VisionPerc;
+        }
+
+        if (player.Object.TryGetModifier<DrugModifier>(out var drug))
+        {
+            visionFactor *= drug.VisionFactor;
         }
 
         var impVision = player.Role.IsImpostor || player._object.HasModifier<CrewpostorModifier>() &&

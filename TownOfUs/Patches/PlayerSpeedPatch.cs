@@ -50,5 +50,10 @@ public static class PlayerSpeedPatch
         {
             __result *= spill.Speed;
         }
+
+        if (pc.TryGetModifier<DrugModifier>(out var drug))
+        {
+            __result *= drug.SpeedFactor;
+        }
     }
 }

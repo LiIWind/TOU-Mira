@@ -1415,4 +1415,43 @@ Nie można z tobą wchodzić w interakcję.</string>
   <string name="TouOptionDecoyDecoyLifetime">Czas Trwania Fałszywego Ciała (0 = Do Spotkania)</string>
   <string name="TouOptionDecoyImpostorsSeeDecoyAsFake">Intruzi Widzą, Że Ciało Jest Fałszywe</string>
   <string name="TouOptionDecoyDecoyCanBeReportedByImpostors">Intruzi Mogą Zgłosić Fałszywe Ciało</string>
+
+  <!-- Drug Dealer - Crewmate Support -->
+  <string name="TownOfUsMira.Role.DrugDealer">Diler</string>
+  <string name="TownOfUsMira.Role.DrugDealer.IntroBlurb">Zakręć narkotykową ruletką</string>
+  <string name="TownOfUsMira.Role.DrugDealer.MedDescription">Podawaj graczom losowe substancje z dowolnego miejsca na mapie.</string>
+  <string name="TownOfUsMira.Role.DrugDealer.TabDescription">Wybierz dowolnego gracza i podaj mu losową substancję, gdziekolwiek jest.</string>
+  <string name="TownOfUsMira.Role.DrugDealer.WikiDescription">Diler to Załogant Wsparcia, który z dowolnego miejsca na mapie może podać każdemu graczowi losową substancję: Speed, Spowolnienie, Dezorientację albo Ślepotę. Gracz wie, co dostał, ale nie wie od kogo. Nowa substancja zastępuje poprzednią, a efekt kończy się z początkiem spotkania.</string>
+  <string name="TownOfUsMira.Role.DrugDealerDrug">Podaj</string>
+  <string name="TownOfUsMira.Role.DrugDealerDrug.WikiDescription">Wybierz gracza z listy. Dostanie jedną z czterech losowych substancji. Gracze, którzy zginęli w tej rundzie, zostają na liście, ale nic im się nie dzieje.</string>
+  <string name="TownOfUsMira.Role.DrugDealerSpeed">Speed</string>
+  <string name="TownOfUsMira.Role.DrugDealerSpeedDescription">Poruszasz się szybciej.</string>
+  <string name="TownOfUsMira.Role.DrugDealerSlowness">Spowolnienie</string>
+  <string name="TownOfUsMira.Role.DrugDealerSlownessDescription">Poruszasz się wolniej.</string>
+  <string name="TownOfUsMira.Role.DrugDealerConfusion">Dezorientacja</string>
+  <string name="TownOfUsMira.Role.DrugDealerConfusionDescription">Masz odwrócone sterowanie.</string>
+  <string name="TownOfUsMira.Role.DrugDealerBlindness">Ślepota</string>
+  <string name="TownOfUsMira.Role.DrugDealerBlindnessDescription">Masz ograniczoną widoczność.</string>
+  <string name="TownOfUsMira.Role.DrugDealerGiven">[player] dostaje: [drug]</string>
+  <string name="TownOfUsMira.Role.DrugDealerReceived">Ktoś podał ci substancję: [drug]</string>
+  <string name="TouOptionDrugDealerDrugCooldown">Czas Odnowienia Podania</string>
+  <string name="TouOptionDrugDealerMaxDrugs">Maks. Substancji Na Grę</string>
+  <string name="TouOptionDrugDealerDrugDuration">Czas Działania Substancji</string>
+  <string name="TouOptionDrugDealerSpeedMultiplier">Mnożnik Prędkości (Speed)</string>
+  <string name="TouOptionDrugDealerSlownessMultiplier">Mnożnik Prędkości (Spowolnienie)</string>
+  <string name="TouOptionDrugDealerBlindnessVision">Widoczność Przy Ślepocie</string>
+
+  <!-- Alert - Crewmate Support -->
+  <string name="TownOfUsMira.Role.Alert">Alert</string>
+  <string name="TownOfUsMira.Role.Alert.IntroBlurb">Ostrzeż wszystkich komunikatem</string>
+  <string name="TownOfUsMira.Role.Alert.MedDescription">Raz na rundę wyślij krótki komunikat do wszystkich.</string>
+  <string name="TownOfUsMira.Role.Alert.TabDescription">Raz na rundę wyślij krótki komunikat, który pojawi się każdemu na górze ekranu.</string>
+  <string name="TownOfUsMira.Role.Alert.WikiDescription">Alert to Załogant Wsparcia, który raz na rundę może wysłać krótki komunikat. Pojawia się on każdemu na górze ekranu, bez nazwy nadawcy.</string>
+  <string name="TownOfUsMira.Role.AlertSend">Ogłoś</string>
+  <string name="TownOfUsMira.Role.AlertSend.WikiDescription">Wpisz krótki komunikat i wyślij go do wszystkich. Podczas pisania nie możesz się ruszać. Zamknięcie okna bez wysłania nie zużywa zdolności.</string>
+  <string name="TownOfUsMira.Role.AlertWindowTitle">Komunikat do wszystkich</string>
+  <string name="TownOfUsMira.Role.AlertWindowInfo">Enter - wyślij, Esc - anuluj</string>
+  <string name="TownOfUsMira.Role.AlertBannerTitle">ALERT</string>
+  <string name="TouOptionAlertMaxCharacters">Maks. Znaków w Komunikacie</string>
+  <string name="TouOptionAlertDuration">Czas Wyświetlania Komunikatu</string>
 </resources>

@@ -1,0 +1,69 @@
+using Il2CppInterop.Runtime.Attributes;
+using MiraAPI.GameOptions;
+using MiraAPI.Roles;
+using Reactor.Networking.Attributes;
+using TownOfUs.Modules.Components;
+using TownOfUs.Options.Roles.Crewmate;
+using UnityEngine;
+
+namespace TownOfUs.Roles.Crewmate;
+
+public sealed class AlertRole(IntPtr cppPtr) : CrewmateRole(cppPtr), ITownOfUsRole, IWikiDiscoverable, IDoomable
+{
+    public override bool IsAffectedByComms => false;
+    public DoomableType DoomHintType => DoomableType.Insight;
+    public string IdPart => "Alert";
+
+    public string GetAdvancedDescription()
+    {
+        return MiraLocaleManager.Get($"TownOfUsMira.Role.{IdPart}.WikiDescription") +
+               MiscUtils.AppendOptionsText(GetType());
+    }
+
+    public Color RoleColor => TownOfUsColors.Alert;
+    public ModdedRoleTeams Team => ModdedRoleTeams.Crewmate;
+    public RoleAlignment RoleAlignment => RoleAlignment.CrewmateSupport;
+
+    public CustomRoleConfiguration Configuration => new(this)
+    {
+        IconTmp = TmpSpriteUtils.CreateSpriteAsset(TouRoleIcons.Noisemaker, "TouMira.Role.Crewmate.Alert", 1.45f),
+        Icon = TouRoleIcons.Noisemaker,
+        OptionsScreenshot = TouBanners.CrewmateRoleBanner,
+        IntroSound = TouAudio.NoisemakerIntroSound
+    };
+
+    [HideFromIl2Cpp]
+    public List<AdvancedWikiAbilityDescription> WikiAbilities { get; } =
+    [
+        new(MiraLocaleManager.Get("TownOfUsMira.Role.AlertSend", "Announce"),
+            MiraLocaleManager.Get("MiraApi.AbilityType.Basic"),
+            MiraLocaleManager.Get("TownOfUsMira.Role.AlertSend.WikiDescription"),
+            TouCrewAssets.AlertSprite)
+    ];
+
+    /// <summary>
+    /// Keeps only what may be shown to everyone: no text tags, no line breaks and not too long.
+    /// </summary>
+    public static string CleanMessage(string message)
+    {
+        var limit = (int)OptionGroupSingleton<AlertOptions>.Instance.MaxCharacters;
+        var text = new string(message.Where(x => !char.IsControl(x) && x is not ('<' or '>')).ToArray());
+        return text.Length > limit ? text[..limit] : text;
+    }
+
+    [MethodRpc((uint)TownOfUsRpc.SendAlert)]
+    public static void RpcSendAlert(PlayerControl sender, string message)
+    {
+        if (sender.Data.Role is not AlertRole)
+        {
+            MiscUtils.RunAnticheatWarning(sender);
+            return;
+        }
+
+        var text = CleanMessage(message).Trim();
+        if (text.Length > 0)
+        {
+            AlertBanner.Show(text);
+        }
+    }
+}

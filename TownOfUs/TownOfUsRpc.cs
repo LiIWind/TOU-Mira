@@ -177,6 +177,12 @@ public enum TownOfUsRpc : uint
     // Decoy
     PlantDecoy,
     RemoveDecoy,
+
+    // Drug Dealer
+    GiveDrug,
+
+    // Alert
+    SendAlert,
 }
 
 internal enum TownOfUsInternalRpc : uint
