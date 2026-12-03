@@ -8,7 +8,6 @@ Po każdym teście sprawdź `BepInEx/LogOutput.log` pod kątem wyjątków.
 - [ ] **Każda rola:** przycisk, cooldown i liczba użyć zgodne z opcjami; teksty po polsku i angielsku.
 - [ ] **Skaziciel:** skażenie jednej konsoli obejmuje tylko ją (obrys i wyzwolenie).
 - [ ] **Anarchista:** licznik rośnie podczas sabotażu; „Disrupt” zaraz po innym sabotażu i na początku rundy; mapa Fungle (bez świateł); opcja drzwi.
-- [ ] **Fotograf:** mapa widoczna przed oknem spotkania, kropki we właściwych miejscach, kolor ciała.
 - [ ] **Ruletka:** bębenek widoczny, dobry rozmiar; wynik zgodny z komorą; spotkanie w trakcie kręcenia nie blokuje przycisku.
 - [ ] **Przynęta:** ciało wygląda jak wybrany gracz; przyciski Janitora i Undertakera nie działają na fałszywym ciele.
 - [ ] **Cartographer:** znaczniki, raport, znikanie znaczników po spotkaniu.
@@ -22,5 +21,5 @@ Po każdym teście sprawdź `BepInEx/LogOutput.log` pod kątem wyjątków.
 - [ ] **Ruletka:** zabójstwo, samobójstwo i pusty strzał u wszystkich; cel z tarczą; cel wychodzi w trakcie kręcenia; szósty strzał kończy grę; „Win Ends Game” wyłączone, śmierć i wygrana na końcu; druga gra po przerwanym kręceniu.
 - [ ] **Anarchista:** ten sam licznik u wszystkich; zmiana hosta; koniec gry po progu; „Disrupt”, gdy Anarchista nie jest hostem.
 - [ ] **Końcówki przy 3 lub mniej żywych:** Krupier + Neutral Evil + załogant bez impostorów; sami Krupierzy; Lovers z Anarchistą lub Ruletką.
-- [ ] **Dwóch graczy z tą samą rolą:** Fotograf (jeden ginie na spotkaniu), Skaziciel, Przynęta.
+- [ ] **Dwóch graczy z tą samą rolą:** Skaziciel, Przynęta.
 - [ ] **Druga gra w tym samym lobby:** nic nie zostaje z poprzedniej.

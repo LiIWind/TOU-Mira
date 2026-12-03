@@ -133,6 +133,8 @@ Kolejność budowy *(decyzja autora projektu, od najmniej do najbardziej ryzykow
 
 ## 4. Photographer (Fotograf) — Crewmate Investigative
 
+> Usunięty z moda 2026-12-03 na prośbę właściciela. Kod: gałąź `archive/seven-new-roles`.
+
 **Idea:** robi zdjęcie tego, co widzi. Na spotkaniu pokazuje je jako mini-mapę z kolorami graczy. **Przebrania działają** — zdjęcie pokazuje to, co było widać, więc Morphling może kogoś wrobić.
 
 **Mechanika**
