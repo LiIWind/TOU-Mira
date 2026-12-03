@@ -1,17 +1,16 @@
 using HarmonyLib;
 using MiraAPI.GameOptions;
+using MiraAPI.Utilities;
 using TownOfUs.Modules.DraftMode;
 using TownOfUs.Options;
 using TownOfUs.Roles.Other;
+using UnityEngine;
 
 namespace TownOfUs.Patches.DraftMode
 {
     [HarmonyPatch(typeof(GameStartManager), nameof(GameStartManager.BeginGame))]
     public static class GameStartPatch
     {
-        internal static bool SkipIntercept;
-        internal static bool PostDraftCountdownActive;
-
         [HarmonyPrefix]
         public static bool Prefix(GameStartManager __instance, out bool __state)
         {
@@ -20,19 +19,6 @@ namespace TownOfUs.Patches.DraftMode
             if (!AmongUsClient.Instance.AmHost)
             {
                 MiscUtils.LogInfo(Events.TownOfUsEventHandlers.LogLevel.Info, "[GameStartPatch] Not host, allowing normal start");
-                return true;
-            }
-
-            if (SkipIntercept)
-            {
-                if (PostDraftCountdownActive)
-                {
-                    MiscUtils.LogInfo(Events.TownOfUsEventHandlers.LogLevel.Info,
-                        "[GameStartPatch] Suppressing native BeginGame; post-draft countdown owns completion");
-                    __state = false;
-                    return false;
-                }
-
                 return true;
             }
 
@@ -56,6 +42,13 @@ namespace TownOfUs.Patches.DraftMode
                 return true;
             }
 
+            // The draft is over and its countdown is running. A new draft must not start on top of it.
+            if (DraftApplier.PendingDraftStates.Count > 0 || __instance.startState is not GameStartManager.StartingStates.NotStarting)
+            {
+                __state = false;
+                return false;
+            }
+
             MiscUtils.LogInfo(Events.TownOfUsEventHandlers.LogLevel.Info, "[GameStartPatch] DRAFT MODE DETECTED - Starting draft");
 
             var players = PlayerControl.AllPlayerControls.Where(p => p != null && !p.Data.Disconnected && !SpectatorRole.TrackedSpectators.Contains(p.GetBestPlayerDenomination()))
@@ -67,8 +60,15 @@ namespace TownOfUs.Patches.DraftMode
                 return true;
             }
             __state = false;
-            __instance.countDownTimer = 10f;
-            DraftEngine.Start(players);
+            if (!DraftEngine.Start(players))
+            {
+                var message = MiraLocaleManager.Get("TouDraftNotEnoughRolesNotif",
+                        "There are not enough enabled roles to draft for <players> players. Enable more roles or change the draft limits.")
+                    .Replace("<players>", players.Count.ToString(TownOfUsPlugin.Culture));
+                Helpers.CreateAndShowNotification($"<b>{message}</b>", Color.red, new Vector3(0f, 1f, -20f), spr: TouAssets.IconDraftMode)
+                    .AdjustNotification();
+            }
+
             return false;
         }
 

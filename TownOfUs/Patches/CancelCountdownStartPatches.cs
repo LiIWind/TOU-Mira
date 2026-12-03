@@ -3,6 +3,7 @@ using MiraAPI.GameOptions;
 using MiraAPI.Utilities;
 using Reactor.Networking.Attributes;
 using Reactor.Networking.Rpc;
+using TownOfUs.Modules.DraftMode;
 using TownOfUs.Networking;
 using TownOfUs.Options;
 using TownOfUs.Options.Maps;
@@ -51,6 +52,8 @@ internal static class CancelCountdownStart
         {
             if (__instance.countDownTimer < 4f)
             {
+                // Otherwise the countdown after a draft would start again.
+                DraftApplier.Clear();
                 __instance.ResetStartState();
             }
         }));

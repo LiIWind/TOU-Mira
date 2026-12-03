@@ -3,7 +3,6 @@ using AmongUs.GameOptions;
 using MiraAPI.GameOptions;
 using Reactor.Utilities;
 using TownOfUs.Options;
-using TownOfUs.Patches.DraftMode;
 using TownOfUs.Roles.Other;
 using UnityEngine;
 using Random = UnityEngine.Random;
@@ -12,10 +11,13 @@ namespace TownOfUs.Modules.DraftMode;
 
 public static class DraftEngine
 {
-    private const float SubmissionGrace = 1f;
+    private const float SubmissionGrace = 2f;
     private const float ReadyResendDelay = 2.5f;
-    private const float MinShuffleWindow = 5f;
-    private const float PostDraftCountdown = 5f;
+    private const float MinReofferWindow = 5f;
+    private const float MaxRecapWait = 10f;
+
+    // The cards need about this long to appear. The player gets the full time after that.
+    private const float CardRevealTime = 1f;
     private const float OptionalHostileOfferChance = 0.5f;
     private const float DiversityPenalty = 0.3f;
 
@@ -36,6 +38,8 @@ public static class DraftEngine
     private static int _turn;
     private static int _doubleDraftCrewSlotsRemaining;
 
+    public static bool IsRunning => _running;
+
     private static RoleOptions Opts => OptionGroupSingleton<RoleOptions>.Instance;
 
     private static RoleBehaviour? RoleOf(ushort id)
@@ -48,11 +52,21 @@ public static class DraftEngine
         return role;
     }
 
-    private static bool Active(int session) => _running && _session == session && DraftManager.IsDraftActive;
+    private static bool Active(int session) => _running && _session == session && DraftManager.IsDraftActive && IsHostInLobby();
 
-    public static void Start(List<PlayerControl> players)
+    private static bool IsHostInLobby()
     {
-        if (!AmongUsClient.Instance.AmHost) return;
+        var client = AmongUsClient.Instance;
+        return client && client.AmHost && client.GameState == InnerNet.InnerNetClient.GameStates.Joined && PlayerControl.LocalPlayer;
+    }
+
+    /// <summary>
+    /// Starts the draft. Host only.
+    /// </summary>
+    /// <returns>False if the enabled roles cannot fill every seat. Players would silently end up as plain Crewmates.</returns>
+    public static bool Start(List<PlayerControl> players)
+    {
+        if (!AmongUsClient.Instance.AmHost) return false;
 
         players = players
             .Where(p => p != null && p.Data != null && !p.Data.Disconnected &&
@@ -61,11 +75,13 @@ public static class DraftEngine
 
         Stop();
         _basePool = DraftRolePool.Build();
-        if (_basePool.Count == 0)
+        Roles.Clear();
+        _plan = DraftPlan.Create(players.Count, _basePool);
+        if (players.Count == 0 || !_plan.CanComplete([], _basePool) || !_plan.HasRequestedImpostors)
         {
-            MiscUtils.LogInfo(Events.TownOfUsEventHandlers.LogLevel.Error, "[DraftEngine] Role pool is empty, starting the game normally");
-            Coroutines.Start(StartGame(0f));
-            return;
+            MiscUtils.LogInfo(Events.TownOfUsEventHandlers.LogLevel.Error,
+                $"[DraftEngine] {_basePool.Count} enabled roles cannot fill the draft for {players.Count} players");
+            return false;
         }
 
         var slots = Enumerable.Range(1, players.Count).OrderBy(_ => Random.value).ToList();
@@ -75,8 +91,6 @@ public static class DraftEngine
             playerSlots[players[i].PlayerId] = slots[i];
         }
 
-        Roles.Clear();
-        _plan = DraftPlan.Create(players.Count, _basePool);
         _pool = [.. _basePool];
         _turn = 0;
         _doubleDraftCrewSlotsRemaining = 0;
@@ -85,7 +99,13 @@ public static class DraftEngine
         DraftManager.Begin(playerSlots);
         DraftNetworkHelper.BroadcastStart(playerSlots);
         Coroutines.Start(Run(_session));
+        return true;
     }
+
+    /// <summary>
+    /// Stops the draft without telling anyone, because the lobby is gone.
+    /// </summary>
+    public static void Abort() => Stop();
 
     public static void Cancel()
     {
@@ -136,15 +156,21 @@ public static class DraftEngine
         if (state is not { IsPickingNow: true, HasPicked: false }) return;
 
         var slot = state.SlotNumber;
-        if (ShufflesUsed.GetValueOrDefault(slot) >= Opts.ShufflesPerPlayer) return;
-
-        ShufflesUsed[slot] = ShufflesUsed.GetValueOrDefault(slot) + 1;
-        if (DraftManager.TurnDuration <= MinShuffleWindow && DraftManager.TurnTimeLeft < MinShuffleWindow)
+        if (ShufflesUsed.GetValueOrDefault(slot) >= Opts.ShufflesPerPlayer)
         {
-            DraftManager.TurnTimeLeft = MinShuffleWindow;
+            // The player's cards are locked until they get an answer.
+            Announce(slot);
+            return;
         }
 
+        ShufflesUsed[slot] = ShufflesUsed.GetValueOrDefault(slot) + 1;
+        ResetTimer(slot);
         Offer(slot, isShuffle: true);
+    }
+
+    private static void ResetTimer(int slot)
+    {
+        DraftManager.GetStateForSlot(slot)?.TimeLeft = DraftManager.TurnDuration + CardRevealTime;
     }
 
     private static void Stop()
@@ -176,7 +202,8 @@ public static class DraftEngine
                 .TakeLast(Math.Min(_doubleDraftCrewSlotsRemaining, pending.Count))
                 .ToHashSet();
             var scheduledBatchSlots = batch.Where(slot => !forcedCrewSlots.Contains(slot)).ToList();
-            var spreadOffers = _plan.AssignSpreadOffers(Picked.Values.ToList(), scheduledBatchSlots.Count);
+            var spreadOffers = _plan.AssignSpreadOffers(Picked.Values.ToList(), scheduledBatchSlots.Count,
+                pending.Count - forcedCrewSlots.Count);
             for (var i = 0; i < batch.Count; i++)
             {
                 var slot = batch[i];
@@ -191,6 +218,7 @@ public static class DraftEngine
                 }
 
                 Seen[slot] = [];
+                ResetTimer(slot);
                 Offer(slot);
             }
 
@@ -200,13 +228,22 @@ public static class DraftEngine
 
         if (Active(session))
         {
+            if (DraftManager.States.Count == 0)
+            {
+                Cancel();
+                yield break;
+            }
+
             Finish();
+        }
+        else if (_session == session)
+        {
+            _running = false;
         }
     }
 
     private static IEnumerator Wait(List<int> batch, int session)
     {
-        var graceUntil = 0f;
         while (Active(session) && batch.Any(IsOpen))
         {
             PruneGone();
@@ -217,30 +254,17 @@ public static class DraftEngine
                 {
                     AutoPick(slot);
                 }
-                else if (!state.IsPickerReady && Time.time - AnnouncedAt[slot] > ReadyResendDelay && Resent.Add(slot))
+                else if (state.TimeLeft <= 0f)
                 {
-                    Announce(slot);
-                }
-            }
-
-            if (DraftManager.TurnTimeLeft > 0f)
-            {
-                graceUntil = 0f;
-            }
-            else if (graceUntil == 0f)
-            {
-                graceUntil = Time.time + SubmissionGrace;
-            }
-
-            if (DraftManager.TurnTimeLeft <= 0f)
-            {
-                foreach (var slot in batch.Where(IsOpen).ToList())
-                {
-                    var state = DraftManager.GetStateForSlot(slot);
-                    if (DraftManager.IsBot(state.PlayerId) || Time.time >= graceUntil)
+                    // A pick made in the last moment may still be on its way.
+                    if (DraftManager.IsBot(state.PlayerId) || state.TimeOverdue >= SubmissionGrace)
                     {
                         AutoPick(slot);
                     }
+                }
+                else if (!state.IsPickerReady && Time.time - AnnouncedAt[slot] > ReadyResendDelay && Resent.Add(slot))
+                {
+                    Announce(slot);
                 }
             }
 
@@ -369,7 +393,7 @@ public static class DraftEngine
                     ? DraftFaction.Impostor
                     : DraftFaction.Neutral;
                 return DraftPlan.IsFaction(copy.Alignment, faction) &&
-                       _plan.RemainingSpreadNeed(picks, faction) == 0;
+                       (_plan.RemainingSpreadNeed(picks, faction) == 0 || _plan.HasMixedSeat(faction));
             }).ToList();
             var nudge = Choose(optionalFactionChoices, 1).FirstOrDefault();
             if (nudge != null)
@@ -476,7 +500,7 @@ public static class DraftEngine
         var state = DraftManager.GetStateForSlot(slot);
         state.IsPickerReady = false;
         AnnouncedAt[slot] = Time.time;
-        DraftNetworkHelper.SendTurnAnnouncement(slot, state.PlayerId, Offers[slot], _turn);
+        DraftNetworkHelper.SendTurnAnnouncement(slot, state.PlayerId, Offers[slot], _turn, state.TimeLeft);
     }
 
     private static void Revalidate()
@@ -486,6 +510,13 @@ public static class DraftEngine
             var legal = Legal(slot, false).Select(x => x.RoleId).ToHashSet();
             if (IsOpen(slot) && Offers[slot].Any(id => !legal.Contains(id)))
             {
+                // Not the player's fault, so they get a moment to read the new cards.
+                var state = DraftManager.GetStateForSlot(slot);
+                if (state != null && state.TimeLeft < MinReofferWindow)
+                {
+                    state.TimeLeft = MinReofferWindow;
+                }
+
                 Offer(slot);
             }
         }
@@ -496,7 +527,31 @@ public static class DraftEngine
         var offer = Offers.GetValueOrDefault(slot) ?? [];
         var roleId = offer.Count > 0 ? offer[Random.RandomRangeInt(0, offer.Count)] : (ushort)0;
         var copy = _pool.FirstOrDefault(x => offer.Count > 0 && x.RoleId == roleId);
-        Commit(slot, copy ?? Choose(Offerable(slot), 1).FirstOrDefault(), true);
+        Commit(slot, copy ?? Choose(Offerable(slot), 1).FirstOrDefault() ?? GetFallback(), true);
+    }
+
+    /// <summary>
+    /// Used when the plan cannot be completed anymore, for example because roles excluded each other.
+    /// Missing Impostors matter most.
+    /// </summary>
+    private static DraftCopy? GetFallback()
+    {
+        var picks = Picked.Values.ToList();
+        foreach (var faction in new[] { DraftFaction.Impostor, DraftFaction.Neutral, DraftFaction.Crewmate })
+        {
+            if (faction != DraftFaction.Crewmate && _plan.RemainingSpreadNeed(picks, faction) == 0)
+            {
+                continue;
+            }
+
+            var copy = Choose(_pool.Where(x => DraftPlan.IsFaction(x.Alignment, faction)).ToList(), 1).FirstOrDefault();
+            if (copy != null)
+            {
+                return copy;
+            }
+        }
+
+        return null;
     }
 
     private static void Commit(int slot, DraftCopy? copy, bool timedOut)
@@ -540,7 +595,7 @@ public static class DraftEngine
 
         DraftApplier.StorePendingDraftStates(DraftManager.States);
         DraftNetworkHelper.BroadcastRecap(entries, mode);
-        Coroutines.Start(StartGame(mode != DraftRecapMode.Nothing ? 6f : 0f));
+        Coroutines.Start(StartGame());
     }
 
     private static RecapEntry Recap(DraftSlotState state, DraftRecapMode mode)
@@ -562,44 +617,39 @@ public static class DraftEngine
         return new RecapEntry(state.SlotNumber, name, label.ToUpperInvariant(), ColorUtility.ToHtmlStringRGB(color));
     }
 
-    private static IEnumerator StartGame(float delay)
+    private static IEnumerator StartGame()
     {
-        if (delay > 0f)
+        // The draft stays active until the recap has been shown.
+        for (var waited = 0f; DraftManager.IsDraftActive && waited < MaxRecapWait; waited += Time.deltaTime)
         {
-            yield return new WaitForSeconds(delay);
-        }
-
-        var client = AmongUsClient.Instance;
-        if (!client.AmHost || GameStartManager.Instance == null || client.GameState != InnerNet.InnerNetClient.GameStates.Joined)
-        {
-            yield break;
-        }
-
-        GameStartPatch.SkipIntercept = true;
-        GameStartPatch.PostDraftCountdownActive = true;
-        var manager = GameStartManager.Instance;
-        var minPlayers = manager.MinPlayers;
-
-        manager.ResetStartState();
-        manager.MinPlayers = 1;
-        manager.startState = GameStartManager.StartingStates.Countdown;
-
-        var remaining = PostDraftCountdown;
-        while (client.GameState == InnerNet.InnerNetClient.GameStates.Joined && remaining > 0f)
-        {
-            remaining -= Time.deltaTime;
-            manager.countDownTimer = Mathf.Max(0f, remaining);
             yield return null;
         }
 
-        if (client.GameState == InnerNet.InnerNetClient.GameStates.Joined && GameStartManager.Instance != null)
+        if (IsHostInLobby() && DraftManager.IsDraftActive)
         {
-            GameStartManager.Instance.ReallyBegin(false);
+            DraftManager.Reset(cancelledBeforeCompletion: false);
         }
 
-        GameStartManager.Instance?.MinPlayers = minPlayers;
+        // The game does its own countdown. It stops whenever somebody joins or leaves, so it may have to be started again.
+        // Cancelling it by hand discards the draft.
+        while (IsHostInLobby() && GameStartManager.InstanceExists && DraftApplier.PendingDraftStates.Count > 0)
+        {
+            var manager = GameStartManager.Instance;
+            if (DraftApplier.LostAllImpostors())
+            {
+                DraftApplier.Clear();
+                manager.ResetStartState();
+                DraftRpcs.RpcCreateNotif(PlayerControl.LocalPlayer, MiraLocaleManager.Get("TouDraftImpostorsLeftNotif",
+                    "Every drafted Impostor has left. Start a new draft!"));
+                yield break;
+            }
 
-        GameStartPatch.SkipIntercept = false;
-        GameStartPatch.PostDraftCountdownActive = false;
+            if (manager.startState is GameStartManager.StartingStates.NotStarting)
+            {
+                manager.ReallyBegin(false);
+            }
+
+            yield return null;
+        }
     }
 }

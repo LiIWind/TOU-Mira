@@ -671,7 +671,8 @@ namespace TownOfUs.Modules.DraftMode
 
         private void HideCardTooltip()
         {
-            _cardTooltipRoot?.SetActive(false);
+            if (_cardTooltipRoot != null)
+                _cardTooltipRoot.SetActive(false);
         }
 
         private void DestroyCardTooltip()
@@ -723,7 +724,6 @@ namespace TownOfUs.Modules.DraftMode
             int pickerSlot = -1;
             int pickerCount = 0;
             bool isMyTurn = false;
-            bool isLocalGame = AmongUsClient.Instance?.NetworkMode == NetworkModes.LocalGame || AmongUsClient.Instance?.NetworkMode == NetworkModes.FreePlay;
 
             foreach (var s in DraftManager.States)
             {
@@ -731,11 +731,6 @@ namespace TownOfUs.Modules.DraftMode
                 pickerCount++;
                 if (pickerSlot < 0) pickerSlot = s.SlotNumber;
                 if (s.PlayerId == PlayerControl.LocalPlayer.PlayerId) isMyTurn = true;
-                else if (isLocalGame)
-                {
-                    var p = MiscUtils.PlayerById(s.PlayerId);
-                    if (p != null && AmongUsClient.Instance?.GetClient(p.OwnerId) == null) isMyTurn = true;
-                }
             }
 
             return (pickerSlot, pickerCount, isMyTurn);
@@ -922,7 +917,10 @@ namespace TownOfUs.Modules.DraftMode
         private void RestoreHudElements()
         {
             foreach (var go in _hiddenHudChildren)
-                go?.SetActive(true);
+            {
+                if (go != null)
+                    go.SetActive(true);
+            }
 
             _hiddenHudChildren.Clear();
         }

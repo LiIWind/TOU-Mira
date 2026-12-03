@@ -86,7 +86,7 @@ public static class ShowCancelButtonOnPlayerLeft
     [HarmonyPostfix]
     public static void Postfix()
     {
-        if (DraftManager.IsDraftActive && AmongUsClient.Instance != null && AmongUsClient.Instance.AmHost)
+        if (DraftManager.IsDraftActive && !DraftManager.IsRecap && AmongUsClient.Instance != null && AmongUsClient.Instance.AmHost)
         {
             DraftCancelButton.Show();
         }

@@ -20,6 +20,11 @@ public sealed class DraftPlan
 
     public int SeatCount => _seats.Count;
 
+    /// <summary>
+    /// Gets a value indicating whether there is an Impostor seat, if the settings ask for one.
+    /// </summary>
+    public bool HasRequestedImpostors { get; private init; } = true;
+
     public static DraftPlan Create(int players, List<DraftCopy> pool)
     {
         return OptionGroupSingleton<RoleOptions>.Instance.UseRoleListForPool
@@ -91,12 +96,16 @@ public sealed class DraftPlan
         seats.AddRange(Enumerable.Repeat(DraftRolePool.Crew, crewSeats));
 
         Shuffle(seats);
-        return new DraftPlan(seats, caps);
+        return new DraftPlan(seats, caps)
+        {
+            HasRequestedImpostors = impSeats > 0 || players < 2 || imp.MaxImpostors < 1
+        };
     }
 
     public List<DraftSpreadOffer?> AssignSpreadOffers(
         IReadOnlyList<DraftCopy> picks,
-        int activePicks)
+        int activePicks,
+        int remainingPicks)
     {
         var deficits = new Dictionary<DraftFaction, int>
         {
@@ -111,17 +120,20 @@ public sealed class DraftPlan
         }
 
         var offers = Enumerable.Repeat<DraftSpreadOffer?>(null, activePicks).ToList();
-        var slots = Enumerable.Range(0, activePicks).ToList();
-        Shuffle(slots);
-        var offersToSchedule = Math.Min(deficits.Values.Sum(), activePicks);
-        for (var i = 0; i < offersToSchedule; i++)
+        for (var i = 0; i < activePicks; i++)
         {
+            // Every remaining pick is equally likely to be hostile. Otherwise the first players would always be.
             var deficit = deficits.Values.Sum();
+            if (Random.RandomRangeInt(0, Math.Max(1, remainingPicks - i)) >= deficit)
+            {
+                continue;
+            }
+
             var roll = Random.RandomRangeInt(0, deficit);
             var factionToLock = roll < deficits[DraftFaction.Impostor]
                 ? DraftFaction.Impostor
                 : DraftFaction.Neutral;
-            offers[slots[i]] = new DraftSpreadOffer(factionToLock, true);
+            offers[i] = new DraftSpreadOffer(factionToLock, true);
             deficits[factionToLock]--;
         }
 
@@ -142,6 +154,14 @@ public sealed class DraftPlan
             .Where(copy => IsFaction(copy.Alignment, faction))
             .Sum(copy => copy.Weight);
         return Math.Max(0, RequiredSeats(faction) - pickedWeight);
+    }
+
+    /// <summary>
+    /// Whether some seat takes this faction as well as others, so that more of it may be picked than required.
+    /// </summary>
+    public bool HasMixedSeat(DraftFaction faction)
+    {
+        return _seats.Exists(seat => seat.Any(x => IsFaction(x, faction)) && !seat.All(x => IsFaction(x, faction)));
     }
 
     private int RequiredSeats(DraftFaction faction)

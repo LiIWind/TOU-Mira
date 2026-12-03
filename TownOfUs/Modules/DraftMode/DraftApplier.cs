@@ -16,6 +16,15 @@ public static class DraftApplier
         PendingDraftStates = [.. slotStates.Where(state => state != null && MiscUtils.PlayerById(state.PlayerId) != null)];
     }
 
+    /// <summary>
+    /// Whether every drafted Impostor has left since the draft ended. The game would be over as soon as it starts.
+    /// </summary>
+    public static bool LostAllImpostors()
+    {
+        var impostors = PendingDraftStates.Where(x => DraftRolePool.IsImpostorRoleId(x.ChosenRoleId)).ToList();
+        return impostors.Count > 0 && impostors.All(x => DraftManager.IsPlayerGone(x.PlayerId));
+    }
+
     public static void ApplyDraftResults(IReadOnlyList<DraftSlotState> slotStates)
     {
         if (!AmongUsClient.Instance.AmHost) return;

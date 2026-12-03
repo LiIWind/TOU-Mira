@@ -55,7 +55,8 @@ public sealed class DraftShuffleButton : TownOfUsButton
     public override bool CanUse()
     {
         var state = DraftManager.GetStateForPlayer(PlayerControl.LocalPlayer.PlayerId);
-        return state != null && state.IsPickingNow && DraftManager.IsDraftActive && !Disabled && MaxUses > 0 && UsesLeft > 0;
+        return state != null && state.IsPickingNow && DraftManager.IsDraftActive && !Disabled && MaxUses > 0 && UsesLeft > 0 &&
+               DraftScreenController.CanShuffle;
     }
 
     protected override void OnClick()
@@ -63,6 +64,7 @@ public sealed class DraftShuffleButton : TownOfUsButton
         if (!DraftManager.IsDraftActive) return;
         Helpers.CreateAndShowNotification(MiraLocaleManager.Get("TouDraftShuffledNotif", "Your picks have been Shuffled!"), Color.white,
                 new Vector3(0f, 1f, -80f), spr: TouImpAssets.TraitorSelect);
+        DraftScreenController.LockUntilNextOffer();
         DraftNetworkHelper.RequestShuffle();
     }
 

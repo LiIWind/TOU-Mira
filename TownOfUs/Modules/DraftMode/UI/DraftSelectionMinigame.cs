@@ -238,9 +238,55 @@ namespace TownOfUs.Modules.DraftMode
             Instance._offeredRoleNames = roleNames ?? [];
             Instance._hasPicked = false;
             Instance._cardsReady = false;
-            Instance._localTimeLeft = -1f;
             DraftStatusOverlay.SetState(OverlayState.BackgroundOnly);
             Instance.BuildScreen();
+        }
+
+        /// <summary>
+        /// Gets a value indicating whether the local player can still swap their cards: no pick or shuffle is on its way.
+        /// </summary>
+        public static bool CanShuffle => Instance != null && Instance._cardsReady && !Instance._hasPicked && !Instance._awaitingOffer;
+
+        /// <summary>
+        /// The cards on screen are outdated as soon as a shuffle is requested, so they must not be picked anymore.
+        /// </summary>
+        public static void LockUntilNextOffer()
+        {
+            if (Instance != null)
+            {
+                Instance._awaitingOffer = true;
+            }
+        }
+
+        /// <summary>
+        /// The host repeats an offer if it has not heard from the player. The same cards are not built again.
+        /// </summary>
+        public static bool IsAlreadyShowing(ushort[] roleIds)
+        {
+            if (Instance == null || Instance._hasPicked || Instance._awaitingOffer || !Instance._offeredRoleIds.SequenceEqual(roleIds))
+            {
+                return false;
+            }
+
+            if (Instance._cardsReady)
+            {
+                DraftNetworkHelper.NotifyPickerReady();
+            }
+
+            return true;
+        }
+
+        /// <summary>
+        /// The screen's objects are part of the HUD and already gone. Only the controller outlives it.
+        /// </summary>
+        public static void DestroyWithHud()
+        {
+            if (Instance != null)
+            {
+                Destroy(Instance.gameObject);
+            }
+
+            Instance = null!;
         }
 
         public static void Hide()
@@ -382,7 +428,7 @@ namespace TownOfUs.Modules.DraftMode
                 btn.OnClick.AddListener((UnityAction)(() => OnCardClicked(capturedIdx)));
             }
 
-            Coroutines.Start(CoAnimateCards(rolesHolder!, cardScale, useGrid, totalCards));
+            Coroutines.Start(CoAnimateCards(this, rolesHolder!, cardScale, useGrid, totalCards));
         }
 
         private static void HidePrefabBackdrop(Transform root, Transform rolesHolder, Transform statusGo, Transform holderGo)
@@ -706,7 +752,7 @@ namespace TownOfUs.Modules.DraftMode
             return passiveButton;
         }
 
-        private static IEnumerator CoAnimateCards(Transform rolesHolder, float cardScale, bool useGrid, int totalCards)
+        private static IEnumerator CoAnimateCards(DraftScreenController owner, Transform rolesHolder, float cardScale, bool useGrid, int totalCards)
         {
             if (rolesHolder == null) yield break;
             int cols = Mathf.CeilToInt(totalCards / 2f);
@@ -724,7 +770,10 @@ namespace TownOfUs.Modules.DraftMode
             }
 
             yield return CoWaitForSharedReadyGate(totalCards);
-            Instance?._cardsReady = true;
+
+            // The cards may have been replaced by a shuffle in the meantime. The new ones are not ready yet.
+            if (owner == null || owner != Instance) yield break;
+            owner._cardsReady = true;
             DraftNetworkHelper.NotifyPickerReady();
         }
 
@@ -794,7 +843,7 @@ namespace TownOfUs.Modules.DraftMode
             const float c1 = 1.70158f, c3 = c1 + 1f;
             return 1f + c3 * Mathf.Pow(t - 1f, 3f) + c1 * Mathf.Pow(t - 1f, 2f);
         }
-        private float _localTimeLeft = -1f;
+        private bool _awaitingOffer;
         private bool _cardsReady;
         private int _lastDisplayedSeconds = -1;
         private bool _lastTimerUrgent;
@@ -809,24 +858,17 @@ namespace TownOfUs.Modules.DraftMode
 
             if (_timerText != null)
             {
-                if (_hasPicked || !DraftManager.IsDraftActive || !_cardsReady)
+                if (_hasPicked || _awaitingOffer || !DraftManager.IsDraftActive || !_cardsReady)
                 {
                     _timerText.text = string.Empty;
                     HideTimerProgressLine();
                 }
                 else
                 {
-                    int secs;
-                    if (AmongUsClient.Instance.AmHost)
-                    {
-                        secs = Mathf.Max(0, Mathf.CeilToInt(DraftManager.TurnTimeLeft));
-                    }
-                    else
-                    {
-                        if (_localTimeLeft < -0.5f) _localTimeLeft = DraftManager.TurnDuration;
-                        if (_localTimeLeft > 0f) _localTimeLeft -= Time.deltaTime;
-                        secs = Mathf.Max(0, Mathf.CeilToInt(_localTimeLeft));
-                    }
+                    // The same clock as the host's: it is sent with every offer.
+                    float timeLeft = Mathf.Min(DraftManager.TurnDuration,
+                        DraftManager.GetStateForPlayer(TargetPickerId)?.TimeLeft ?? 0f);
+                    int secs = Mathf.CeilToInt(timeLeft);
 
                     bool urgent = secs <= 5;
                     if (secs != _lastDisplayedSeconds || urgent != _lastTimerUrgent)
@@ -842,10 +884,7 @@ namespace TownOfUs.Modules.DraftMode
                     float timerPulse = urgent ? 1f + Mathf.Sin(Time.time * 10f) * 0.08f : 1f;
                     _timerText.transform.localScale = Vector3.one * timerPulse;
 
-                    float timeForBar = AmongUsClient.Instance.AmHost
-                        ? DraftManager.TurnTimeLeft
-                        : _localTimeLeft;
-                    UpdateTimerProgressLine(timeForBar, urgent);
+                    UpdateTimerProgressLine(timeLeft, urgent);
                 }
             }
         }
@@ -854,7 +893,8 @@ namespace TownOfUs.Modules.DraftMode
 
         private void OnCardClicked(int index)
         {
-            if (_hasPicked) return;
+            // Cards that have just been swapped cannot be picked by a click meant for the previous ones.
+            if (_hasPicked || _awaitingOffer || !_cardsReady) return;
             if (_offeredRoleIds == null || _offeredRoleIds.Length == 0) return;
             bool randomPick = index == _offeredRoleIds.Length &&
                 OptionGroupSingleton<RoleOptions>.Instance.ShowRandomOption;
@@ -884,9 +924,9 @@ namespace TownOfUs.Modules.DraftMode
             }
 
             _hasPicked = true;
+
+            // The role card is shown once the host has confirmed the pick, so it is always the role the player really gets.
             ushort roleId = randomPick ? (ushort)0 : _offeredRoleIds[index];
-            if (roleId != 0)
-                DraftStatusOverlay.NotifyLocalPlayerPicked(roleId);
             DraftNetworkHelper.SendPickToHost(index, roleId, TargetPickerId);
         }
 

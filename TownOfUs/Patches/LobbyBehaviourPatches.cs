@@ -75,11 +75,20 @@ public static class LobbyBehaviourPatches
         {
             HudManagerHelper.RefreshPlatformData();
         }
-        if (!DraftManager.IsDraftActive) return;
-        DraftManager.Reset(cancelledBeforeCompletion: true);
+
+        // Picks of a draft whose game never started must not reach this lobby.
+        var draftWasActive = DraftManager.IsDraftActive;
+        DraftEngine.Abort();
+        DraftApplier.Clear();
+        if (draftWasActive)
+        {
+            DraftManager.Reset(cancelledBeforeCompletion: true);
+        }
+
         DraftCancelButton.Hide();
         DraftShuffleButton.HideAndReset();
         DraftSidebarManager.Deactivate();
+        if (!draftWasActive) return;
 
         // Force a collection now so the unavoidable startup allocation burst
         // pauses here instead of during the first movement.

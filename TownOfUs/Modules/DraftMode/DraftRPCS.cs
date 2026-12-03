@@ -2,7 +2,6 @@ using Hazel;
 using Reactor.Networking.Attributes;
 using Reactor.Networking.Rpc;
 using UnityEngine;
-using Object = UnityEngine.Object;
 using MiraAPI.Utilities;
 using MiraAPI.GameOptions;
 using MiraAPI.Hud;
@@ -69,6 +68,7 @@ public static class DraftRpcs
         DraftManager.Reset(cancelledBeforeCompletion: true);
         DraftScreenController.Hide();
         DraftCancelButton.Hide();
+        DraftShuffleButton.HideAndReset();
         DraftSidebarManager.Deactivate();
     }
 
@@ -103,7 +103,10 @@ public static class DraftRpcs
             }
         }
 
+        DraftManager.IsRecap = true;
         DraftScreenController.Hide();
+        DraftCancelButton.Hide();
+        DraftShuffleButton.HideAndReset();
         DraftSidebarManager.Deactivate();
         DraftStatusOverlay.DestroyRoleCard();
 
@@ -123,6 +126,7 @@ public sealed class DraftTurnAnnouncement
     public int TurnNumber;
     public int Slot;
     public byte PickerId;
+    public float TimeLeft;
     public List<ushort> RoleIds { get; } = [];
 }
 
@@ -138,6 +142,7 @@ public sealed class DraftAnnounceTurnRpc(TownOfUsPlugin plugin, uint id)
         writer.Write(data.TurnNumber);
         writer.Write(data.Slot);
         writer.Write(data.PickerId);
+        writer.Write(data.TimeLeft);
         writer.Write((byte)data.RoleIds.Count);
         foreach (var roleId in data.RoleIds)
         {
@@ -151,7 +156,8 @@ public sealed class DraftAnnounceTurnRpc(TownOfUsPlugin plugin, uint id)
         {
             TurnNumber = reader.ReadInt32(),
             Slot = reader.ReadInt32(),
-            PickerId = reader.ReadByte()
+            PickerId = reader.ReadByte(),
+            TimeLeft = reader.ReadSingle()
         };
 
         var count = reader.ReadByte();
@@ -167,40 +173,25 @@ public sealed class DraftAnnounceTurnRpc(TownOfUsPlugin plugin, uint id)
     {
         if (data == null || innerNetObject == null || innerNetObject.OwnerId != AmongUsClient.Instance.HostId) return;
 
-        DraftManager.SetClientTurn(data.TurnNumber, data.Slot);
-
-        var offeredList = data.RoleIds;
+        DraftManager.SetClientTurn(data.TurnNumber, data.Slot, data.TimeLeft);
 
         var localPlayerId = PlayerControl.LocalPlayer?.PlayerId ?? 255;
-
-        bool isMyTurn = localPlayerId == data.PickerId;
-        bool isLocalGame = AmongUsClient.Instance.NetworkMode == NetworkModes.LocalGame || AmongUsClient.Instance.NetworkMode == NetworkModes.FreePlay;
-
-        if (!isMyTurn && isLocalGame)
+        if (localPlayerId == data.PickerId && data.RoleIds.Count > 0)
         {
-            var p = MiscUtils.PlayerById(data.PickerId);
-            if (p != null)
+            var roleIds = data.RoleIds.ToArray();
+            if (DraftScreenController.IsAlreadyShowing(roleIds))
             {
-                var client = AmongUsClient.Instance?.GetClient(p.OwnerId);
-                if (client == null)
-                {
-                    isMyTurn = true;
-                }
+                return;
             }
-        }
-
-        if (isMyTurn && offeredList.Count > 0)
-        {
-            var draftScreenController = Object.FindObjectOfType<DraftScreenController>();
-            draftScreenController?.CacheOfferedRoles(offeredList.ToArray());
 
             DraftAudio.PlayYourTurn();
             DraftScreenController.TargetPickerId = data.PickerId;
-            DraftScreenController.Show(offeredList.ToArray());
+            DraftScreenController.Show(roleIds);
         }
-        else
+        else if (DraftManager.GetStateForPlayer(localPlayerId) is not { IsPickingNow: true, HasPicked: false })
         {
-
+            // With two players picking at once, the other one's turn must not cover the local player's cards.
+            DraftScreenController.Hide();
             DraftStatusOverlay.SetState(OverlayState.Waiting);
         }
     }
@@ -250,9 +241,15 @@ public sealed class DraftPickConfirmedRpc(TownOfUsPlugin plugin, uint id)
 
         DraftManager.ConfirmPick(data.Slot, data.RoleId);
 
-        if (data.Slot == DraftManager.GetSlotForPlayer(PlayerControl.LocalPlayer.PlayerId) && data.RoleId != 0)
+        if (data.Slot != DraftManager.GetSlotForPlayer(PlayerControl.LocalPlayer.PlayerId))
         {
-            DraftScreenController.Hide();
+            return;
+        }
+
+        // Also for role 0, a plain Crewmate. Otherwise the cards would stay on screen.
+        DraftScreenController.Hide();
+        if (data.RoleId != 0)
+        {
             DraftScreenController.ShowFinalPickNotification(data.RoleId);
         }
     }
@@ -275,6 +272,9 @@ public sealed class DraftShuffleLimitedNotificationRpc(TownOfUsPlugin plugin, ui
     {
         if (innerNetObject == null || innerNetObject.OwnerId != AmongUsClient.Instance.HostId) return;
 
+        // A targeted RPC is also handled by its sender, so the host would see the notifications of everyone.
+        if (data != PlayerControl.LocalPlayer.PlayerId) return;
+
         DraftNetworkHelper.ShowShuffleLimitedNotification();
     }
 }
@@ -296,9 +296,9 @@ public static class DraftNetworkHelper
             DraftRpcs.RpcSubmitPick(PlayerControl.LocalPlayer, index, roleId);
     }
 
-    public static void SendTurnAnnouncement(int slot, byte playerId, List<ushort> roleIds, int turnNumber)
+    public static void SendTurnAnnouncement(int slot, byte playerId, List<ushort> roleIds, int turnNumber, float timeLeft)
     {
-        var announcement = new DraftTurnAnnouncement { TurnNumber = turnNumber, Slot = slot, PickerId = playerId };
+        var announcement = new DraftTurnAnnouncement { TurnNumber = turnNumber, Slot = slot, PickerId = playerId, TimeLeft = timeLeft };
         announcement.RoleIds.AddRange(roleIds);
         Rpc<DraftAnnounceTurnRpc>.Instance.Send(PlayerControl.LocalPlayer, announcement);
     }
@@ -355,7 +355,7 @@ public static class DraftNetworkHelper
         }
 
         Rpc<DraftShuffleLimitedNotificationRpc>.Instance.SendTo(
-            PlayerControl.LocalPlayer, client.Id, 0);
+            PlayerControl.LocalPlayer, client.Id, playerId);
     }
 
     public static void ShowShuffleLimitedNotification()

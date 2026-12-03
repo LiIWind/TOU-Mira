@@ -42,8 +42,12 @@ namespace TownOfUs.Modules.DraftMode
 #pragma warning disable S2325, CA1822
         private void Update()
         {
-            if (!DraftManager.IsDraftActive) return;
-            DraftManager.TurnTimeLeft = Mathf.Max(0f, DraftManager.TurnTimeLeft - Time.deltaTime);
+            // The host runs the draft. If they leave, the new host does not know the offers and nobody could pick anymore.
+            if (DraftManager.IsDraftActive && !DraftManager.IsRecap && !DraftEngine.IsRunning &&
+                AmongUsClient.Instance && AmongUsClient.Instance.AmHost && PlayerControl.LocalPlayer)
+            {
+                DraftEngine.Cancel();
+            }
         }
 #pragma warning restore S2325, CA1822
     }
@@ -51,7 +55,15 @@ namespace TownOfUs.Modules.DraftMode
     public static class DraftTickerHudDestroyPatch
     {
         [HarmonyPostfix]
-        public static void Postfix() => DraftTicker.DestroyIfExists();
+        public static void Postfix()
+        {
+            // The lobby was left. Nothing may go on in the menu.
+            DraftEngine.Abort();
+            DraftManager.IsDraftActive = false;
+            DraftManager.IsRecap = false;
+            DraftScreenController.DestroyWithHud();
+            DraftTicker.DestroyIfExists();
+        }
     }
 }
 

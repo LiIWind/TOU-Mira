@@ -233,9 +233,12 @@ namespace TownOfUs.Modules.DraftMode
             _rowTexts.Clear();
             MiraAPI.Utilities.Extensions.ClearGarbageCollector();
 
-            string modeLabel = mode == DraftRecapMode.Role
-                ? MiraLocaleManager.Get("TouDraftRecapModeRole", "Role")
-                : MiraLocaleManager.Get("TouDraftRecapModeFaction", "Faction");
+            string modeLabel = mode switch
+            {
+                DraftRecapMode.Role => MiraLocaleManager.Get("TouDraftRecapModeRole", "Role"),
+                DraftRecapMode.Alignment => MiraLocaleManager.Get("Alignment", "Alignment"),
+                _ => MiraLocaleManager.Get("TouDraftRecapModeFaction", "Faction")
+            };
             _headerText.text = $"<b>{MiraLocaleManager.Get("TouDraftRecapHeader", "DRAFT RECAP")}</b>  <size=60%><color=#88FFFF>({modeLabel})</color></size>";
             var sorted = entries.OrderBy(e => e.slot).ToList();
             int count  = sorted.Count;

@@ -14,11 +14,16 @@ public static class DraftManager
     private static int _currentTurn;
 
     public static bool IsDraftActive;
+
+    /// <summary>
+    /// Gets or sets a value indicating whether picking is over and the recap is shown.
+    /// </summary>
+    public static bool IsRecap { get; set; }
+
     public static int CurrentTurnNumber => _currentTurn;
     public static int CurrentTurnSlot { get; private set; } = -1;
     public static int TotalSlots { get; private set; }
     public static float TurnDuration { get; private set; } = 10f;
-    public static float TurnTimeLeft { get; set; }
     public static IEnumerable<int> TurnOrder => SlotStates.Select(s => s.SlotNumber).OrderBy(x => x);
     public static IReadOnlyList<DraftSlotState> States => SlotStates;
 
@@ -33,6 +38,7 @@ public static class DraftManager
         }
 
         IsDraftActive = true;
+        IsRecap = false;
         TotalSlots = playerSlots.Count;
         _currentTurn = 0;
         CurrentTurnSlot = -1;
@@ -48,13 +54,12 @@ public static class DraftManager
         DraftStatusOverlay.Refresh();
     }
 
-    public static void SetClientTurn(int turnNumber, int slot)
+    public static void SetClientTurn(int turnNumber, int slot, float timeLeft)
     {
         if (turnNumber != _currentTurn)
         {
             _currentTurn = turnNumber;
             TurnDuration = OptionGroupSingleton<RoleOptions>.Instance.TurnDurationSeconds.Value;
-            TurnTimeLeft = TurnDuration;
             foreach (var s in SlotStates)
             {
                 s.IsPickingNow = false;
@@ -69,6 +74,7 @@ public static class DraftManager
         if (target != null)
         {
             target.IsPickingNow = true;
+            target.TimeLeft = timeLeft;
             target.PendingPickIndex = 255;
             target.PendingPickRoleId = 0;
             target.PendingPickTurnNumber = turnNumber;
@@ -150,10 +156,12 @@ public static class DraftManager
     public static void Reset(bool cancelledBeforeCompletion)
     {
         IsDraftActive = false;
-        DraftApplier.Clear();
+        IsRecap = false;
+
+        // After a finished draft the picks are still needed: they are applied once the game starts.
         if (cancelledBeforeCompletion)
         {
-            DraftApplier.PendingDraftStates.Clear();
+            DraftApplier.Clear();
         }
 
         SlotStates.Clear();
@@ -161,12 +169,15 @@ public static class DraftManager
         _currentTurn = 0;
         CurrentTurnSlot = -1;
         TotalSlots = 0;
-        TurnTimeLeft = 0f;
 
         DraftStatusOverlay.SetState(OverlayState.Hidden);
         DraftSidebarManager.InvalidateCache();
 
-        GameStartManager.Instance?.ResetStartState();
+        // Only the host: this is sent to everyone, and a slower client would disturb the host's countdown.
+        if (AmongUsClient.Instance.AmHost && GameStartManager.InstanceExists)
+        {
+            GameStartManager.Instance.ResetStartState();
+        }
     }
 
     public static bool IsDraftablePlayer(PlayerControl? player)
@@ -205,4 +216,17 @@ public class DraftSlotState
     public byte PendingPickIndex = 255;
     public ushort PendingPickRoleId;
     public int PendingPickTurnNumber = -1;
+
+    private float _deadline;
+
+    /// <summary>
+    /// Gets or sets the time left to pick. Real time, so that a stuttering client does not fall behind the host.
+    /// </summary>
+    public float TimeLeft
+    {
+        get => Mathf.Max(0f, _deadline - Time.realtimeSinceStartup);
+        set => _deadline = Time.realtimeSinceStartup + value;
+    }
+
+    public float TimeOverdue => Mathf.Max(0f, Time.realtimeSinceStartup - _deadline);
 }
