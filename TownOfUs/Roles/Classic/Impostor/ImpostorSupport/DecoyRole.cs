@@ -2,14 +2,11 @@ using System.Collections;
 using HarmonyLib;
 using Il2CppInterop.Runtime.Attributes;
 using MiraAPI.GameOptions;
-using MiraAPI.Hud;
 using MiraAPI.Modifiers;
-using MiraAPI.Patches.Stubs;
 using MiraAPI.Roles;
 using Reactor.Networking.Attributes;
 using Reactor.Utilities;
 using Reactor.Utilities.Extensions;
-using TownOfUs.Buttons.Impostor;
 using TownOfUs.Modifiers.Game.Universal;
 using TownOfUs.Modules.Components;
 using TownOfUs.Options.Roles.Impostor;
@@ -48,10 +45,6 @@ public sealed class DecoyRole(IntPtr cppPtr) : ImpostorRole(cppPtr), ITownOfUsRo
     [HideFromIl2Cpp]
     public List<AdvancedWikiAbilityDescription> WikiAbilities { get; } =
     [
-        new(MiraLocaleManager.Get("TownOfUsMira.Role.DecoySample", "Sample"),
-            MiraLocaleManager.Get("MiraApi.AbilityType.Interaction"),
-            MiraLocaleManager.Get("TownOfUsMira.Role.DecoySample.WikiDescription"),
-            TouImpAssets.SampleSprite),
         new(MiraLocaleManager.Get("TownOfUsMira.Role.DecoyPlant", "Plant"),
             MiraLocaleManager.Get("MiraApi.AbilityType.Basic"),
             MiraLocaleManager.Get("TownOfUsMira.Role.DecoyPlant.WikiDescription"),
@@ -60,33 +53,7 @@ public sealed class DecoyRole(IntPtr cppPtr) : ImpostorRole(cppPtr), ITownOfUsRo
 
     public void LobbyStart()
     {
-        ClearSample();
         RemoveAllDecoys();
-    }
-
-    public override void OnVotingComplete()
-    {
-        RoleBehaviourStubs.OnVotingComplete(this);
-
-        if (Player.AmOwner)
-        {
-            ClearSample();
-        }
-    }
-
-    public override void Deinitialize(PlayerControl targetPlayer)
-    {
-        RoleBehaviourStubs.Deinitialize(this, targetPlayer);
-
-        if (targetPlayer.AmOwner)
-        {
-            ClearSample();
-        }
-    }
-
-    private static void ClearSample()
-    {
-        CustomButtonSingleton<DecoySampleButton>.Instance.SampledId = null;
     }
 
     public static bool HasActiveDecoy(byte ownerId)
@@ -95,12 +62,17 @@ public sealed class DecoyRole(IntPtr cppPtr) : ImpostorRole(cppPtr), ITownOfUsRo
     }
 
     /// <summary>
-    /// Only a living, connected player can be imitated.
+    /// Everyone can be imitated, except those who were already dead when the round started: everybody knows about them.
     /// </summary>
     public static bool CanImitate(byte playerId)
     {
+        return GetImitable(playerId) is { } player && !player.DiedOtherRound();
+    }
+
+    private static PlayerControl? GetImitable(byte playerId)
+    {
         var data = GameData.Instance ? GameData.Instance.GetPlayerById(playerId) : null;
-        return data != null && !data.Disconnected && !data.IsDead && data.Object;
+        return data != null && !data.Disconnected && data.Object ? data.Object : null;
     }
 
     [MethodRpc((uint)TownOfUsRpc.PlantDecoy)]
@@ -118,15 +90,15 @@ public sealed class DecoyRole(IntPtr cppPtr) : ImpostorRole(cppPtr), ITownOfUsRo
             return;
         }
 
-        // The victim may have died or a meeting may have started while the RPC was on its way.
-        if (MeetingHud.Instance || ExileController.Instance || !CanImitate(appearanceOf))
+        // A meeting may have started or the player may have left while the RPC was on its way. When somebody died is only
+        // checked by the planter, so that the body is on every client or on none.
+        if (MeetingHud.Instance || ExileController.Instance || GetImitable(appearanceOf) is not { } player)
         {
             return;
         }
 
         RemoveDecoy(decoy.PlayerId);
 
-        var player = GameData.Instance.GetPlayerById(appearanceOf).Object;
         var options = OptionGroupSingleton<DecoyOptions>.Instance;
 
         // Same steps as a real kill, minus everything that touches the victim: no Die(), no murder events.
@@ -216,11 +188,11 @@ public sealed class DecoyRole(IntPtr cppPtr) : ImpostorRole(cppPtr), ITownOfUsRo
 
     /// <summary>
     /// The vanilla meeting intro shows everyone whose body is on the map as dead. Leaves only the decoy that was actually
-    /// reported (once), so the intro looks exactly like the one of a real report.
+    /// reported (once, and not next to the real body), so the intro looks exactly like the one of a real report.
     /// </summary>
     public static void RemoveUnreportedDecoys(byte? reportedId)
     {
-        var kept = false;
+        var kept = DeadBodyUtils.RealBodies().Any(x => x.ParentId == reportedId);
         foreach (var (ownerId, body) in ActiveDecoys.ToList())
         {
             if (!kept && body && body.ParentId == reportedId)
@@ -231,6 +203,15 @@ public sealed class DecoyRole(IntPtr cppPtr) : ImpostorRole(cppPtr), ITownOfUsRo
 
             RemoveDecoy(ownerId);
         }
+    }
+
+    /// <summary>
+    /// A body stays when the player really dies, also if they leave afterwards. Only someone who left alive has no body.
+    /// </summary>
+    public static bool HasLeftAlive(byte playerId)
+    {
+        var data = GameData.Instance ? GameData.Instance.GetPlayerById(playerId) : null;
+        return data == null || (data.Disconnected && !data.IsDead);
     }
 
     private static IEnumerator CoWatchDecoy(DeadBody body, byte ownerId, byte appearanceOf, float lifetime)
@@ -253,8 +234,8 @@ public sealed class DecoyRole(IntPtr cppPtr) : ImpostorRole(cppPtr), ITownOfUsRo
                 continue;
             }
 
-            // Safety net for deaths and disconnects that raise no event.
-            if (!CanImitate(appearanceOf))
+            // Safety net for disconnects that raise no event.
+            if (HasLeftAlive(appearanceOf))
             {
                 RemoveDecoy(ownerId);
                 yield break;

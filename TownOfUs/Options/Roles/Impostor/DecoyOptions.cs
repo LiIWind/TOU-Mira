@@ -9,9 +9,6 @@ public sealed class DecoyOptions : AbstractRoleOptionGroup<DecoyRole>
 {
     public override string GroupName => MiraLocaleManager.Get("TownOfUsMira.Role.Decoy", "Decoy");
 
-    [ModdedNumberOption("TouOptionDecoySampleCooldown", 5f, 60f, 2.5f, MiraNumberSuffixes.Seconds, "0.0")]
-    public float SampleCooldown { get; set; } = 15f;
-
     [ModdedNumberOption("TouOptionDecoyPlantCooldown", 10f, 90f, 2.5f, MiraNumberSuffixes.Seconds, "0.0")]
     public float PlantCooldown { get; set; } = 35f;
 

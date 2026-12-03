@@ -35,7 +35,7 @@ public interface IBodyReportChat : IBaseBodyReport
     /// <summary>
     /// Makes up a report for a body planted by the Decoy, which must read like a real one.
     /// </summary>
-    /// <param name="br">The report, without a killer. <see cref="BodyReport.Body"/> is the (living) imitated player.</param>
+    /// <param name="br">The report, without a killer. <see cref="BodyReport.Body"/> is the imitated player.</param>
     /// <returns>The message, or an empty string for no message.</returns>
     string ParseFakeReport(BodyReport br)
     {

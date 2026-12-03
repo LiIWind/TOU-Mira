@@ -81,22 +81,20 @@ Kolejność budowy *(decyzja autora projektu, od najmniej do najbardziej ryzykow
 
 ## 2. Decoy (Przynęta) — Impostor Support
 
-**Idea:** podkłada fałszywe ciało wyglądające jak żywy gracz. Kto je zgłosi, zwołuje spotkanie, na którym „zmarły” siedzi przy stole.
+**Idea:** podkłada fałszywe ciało wyglądające jak wybrany gracz. Jeśli ten gracz żyje, zgłoszenie zwołuje spotkanie, na którym „zmarły” siedzi przy stole.
 
-**Mechanika** *(dwuetapowo, wzorem Morphlinga — decyzja autora projektu)*
-1. **„Sample”**: wskazuje gracza w zasięgu → zapamiętuje jego wygląd (kolor, kapelusz, skórka, nazwa).
-2. **„Plant”**: kładzie fałszywe ciało z tym wyglądem w swoim miejscu. Jedno aktywne ciało naraz.
+**Mechanika**
+- **„Plant”**: wybiera z listy dowolnego gracza, który nie był martwy już na początku rundy, i kładzie w swoim miejscu fałszywe ciało o jego wyglądzie. Jedno aktywne ciało naraz.
 - Fałszywe ciało wygląda dla wszystkich jak prawdziwe ciało tego gracza (synchronizacja RPC).
 - **Zgłoszenie**: zwołuje spotkanie jak przy normalnym ciele, z „ofiarą” = żywym graczem. Na spotkaniu żaden komunikat nie zdradza, że ciało było fałszywe (chaos jest celem).
 - Ciało znika na początku spotkania (każdego) lub po czasie z opcji.
 - **Wymaganie techniczne (krytyczne):** fałszywe ciało musi być oznaczone (np. komponent/flaga lub osobna lista), a cały kod, który używa `FindObjectsOfType<DeadBody>()` lub `ParentId` do sprawdzania „czy gracz nie żyje” (Glitch Mimic, Mirrorcaster, Medium, Forensic, Freeplay, Undertaker, Janitor, Chef, Scavenger, Altruist, itd.), musi je **ignorować**. Jedyna dozwolona interakcja z fałszywym ciałem to zgłoszenie. **Decyzje właściciela:** (1) zdjęcia Fotografa pokazują fałszywe ciało tak jak prawdziwe; (2) po zgłoszeniu fałszywego ciała Medic i Forensic dostają zmyślony raport.
-- *Decyzja autora (po recenzji):* jeśli gracz, którego wygląd ma fałszywe ciało, naprawdę zginie, zanim ktoś je zgłosi, fałszywe ciało od razu znika.
+- *Decyzja autora (po testach):* jeśli gracz, którego wygląd ma fałszywe ciało, naprawdę zginie, fałszywe ciało zostaje.
 - Wbudowane zachowanie gry przy zgłaszaniu ciała żywego gracza musi zostać zweryfikowane (`ReportBodyEvent`, `MeetingHud` — ikona „zgłoszonego”, ekran rozpoczęcia spotkania). Jeśli vanilla nie pozwala zgłosić żywego gracza, budujący przechwytuje zgłoszenie i zwołuje spotkanie ręcznie z tym graczem jako celem.
 
 **Opcje**
 | Opcja | Zakres | Domyślnie |
 |---|---|---|
-| Sample Cooldown | 5–60 s | 15 |
 | Plant Cooldown | 10–90 s | 35 |
 | Decoys Per Game | 1–5 | 2 |
 | Decoy Lifetime | 0–120 s (0 = do spotkania) | 0 |

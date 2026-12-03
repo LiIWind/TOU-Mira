@@ -88,7 +88,7 @@ public sealed class DealerBetPrompt(IntPtr cppPtr) : MonoBehaviour(cppPtr)
         _timeLeft = options.ChoiceTimeout;
 
         // The panel is a button without an action, so clicks do not reach the vote areas behind it.
-        DealerUi.CreateButton(meeting, transform, "Panel", Vector3.zero, DealerUi.PromptSize, DealerAssets.Tablet.LoadAsset(), Color.white);
+        DealerUi.CreateButton(meeting, transform, "Panel", Vector3.zero, DealerUi.PromptSize, DealerAssets.Tablet.LoadAsset(), Color.white, out _);
 
         DealerUi.CreateText(transform, "Title", new Vector3(0f, 1.2f, -2f), new Vector2(6f, 0.5f), 3f,
             $"<b>{Color.Lerp(TownOfUsColors.Dealer, Color.white, 0.5f).ToTextColor()}{MiraLocaleManager.Get("TownOfUsMira.Role.DealerPromptTitle")}</color></b>");
@@ -111,8 +111,7 @@ public sealed class DealerBetPrompt(IntPtr cppPtr) : MonoBehaviour(cppPtr)
     private void CreateChoice(MeetingHud meeting, DealerColor choice, float x)
     {
         var color = DealerUi.GetColor(choice);
-        var button = DealerUi.CreateButton(meeting, transform, choice.ToString(), new Vector3(x, -0.3f, -1f), DealerUi.ChoiceSize, DealerUi.GetChoice(), color);
-        var spriteRenderer = button.GetComponent<SpriteRenderer>();
+        var button = DealerUi.CreateButton(meeting, transform, choice.ToString(), new Vector3(x, -0.3f, -1f), DealerUi.ChoiceSize, DealerUi.GetChoice(), color, out var spriteRenderer);
         button.OverrideOnClickListeners(() => Choose(choice));
         button.OverrideOnMouseOverListeners(() =>
         {

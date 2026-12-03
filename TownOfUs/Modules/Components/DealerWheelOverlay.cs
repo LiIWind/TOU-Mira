@@ -110,9 +110,8 @@ public sealed class DealerWheelOverlay(IntPtr cppPtr) : MonoBehaviour(cppPtr)
         _wheelTurn = 360f * 3f + bet.Pocket * 360f / DealerWheel.PocketCount;
 
         // Covers the whole screen and takes every click, so nobody votes while the wheel spins.
-        var dim = DealerUi.CreateButton(meeting, transform, "Dim", new Vector3(0f, 0f, 1f), Vector2.one, DealerUi.GetWhite(), Color.clear);
+        var dim = DealerUi.CreateButton(meeting, transform, "Dim", new Vector3(0f, 0f, 1f), Vector2.one, DealerUi.GetWhite(), Color.clear, out _dim);
         dim.transform.localScale = new Vector3(30f, 20f, 1f);
-        _dim = dim.GetComponent<SpriteRenderer>();
 
         var board = new GameObject("Board") { layer = DealerUi.UiLayer };
         board.transform.SetParent(transform, false);

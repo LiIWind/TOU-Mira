@@ -83,7 +83,11 @@ public static class DealerUi
         return GetOrCreate("Wheel", () => CreateSprite(WheelPixels, WheelPixels, WheelPixels, ShadeWheel));
     }
 
-    public static PassiveButton CreateButton(MeetingHud meeting, Transform parent, string objectName, Vector3 position, Vector2 size, Sprite sprite, Color color)
+    /// <summary>
+    /// Creates a button. Its image has its own renderer: the one of the template uses the mask of the player list, so it
+    /// would be invisible anywhere else.
+    /// </summary>
+    public static PassiveButton CreateButton(MeetingHud meeting, Transform parent, string objectName, Vector3 position, Vector2 size, Sprite sprite, Color color, out SpriteRenderer renderer)
     {
         // Same source object as MeetingMenu, so it comes with a configured PassiveButton and collider.
         var template = meeting.playerStates[0].Buttons.transform.Find("CancelButton").gameObject;
@@ -98,17 +102,16 @@ public static class DealerUi
         buttonObject.transform.localPosition = position;
         buttonObject.transform.localScale = Vector3.one;
 
-        var spriteRenderer = buttonObject.GetComponent<SpriteRenderer>();
-        spriteRenderer.drawMode = SpriteDrawMode.Simple;
-        spriteRenderer.maskInteraction = SpriteMaskInteraction.None;
-        spriteRenderer.sprite = sprite;
-        spriteRenderer.color = color;
+        buttonObject.GetComponent<SpriteRenderer>().enabled = false;
+        renderer = CreateRenderer(buttonObject.transform, "Image", Vector3.zero, sprite, color);
 
         var boxCollider = buttonObject.GetComponent<BoxCollider2D>();
         boxCollider.size = size;
         boxCollider.offset = Vector2.zero;
 
+        // Clicks would be limited to the player list as well.
         var button = buttonObject.GetComponent<PassiveButton>();
+        button.ClickMask = null;
         button.OverrideOnClickListeners(() => { });
         button.OverrideOnMouseOverListeners(() => { });
         button.OverrideOnMouseOutListeners(() => { });
@@ -161,7 +164,7 @@ public static class DealerUi
 
     private static Color GetWheelColor(float x, float y, float radius)
     {
-                // Clockwise from 12 o'clock, in pockets.
+        // Clockwise from 12 o'clock, in pockets.
         var pockets = (0.25f - Mathf.Atan2(y, x) / (2f * Mathf.PI) + 1f) * DealerWheel.PocketCount;
         var offset = pockets - Mathf.Round(pockets);
         if ((0.5f - Mathf.Abs(offset)) * radius * 2f * Mathf.PI / DealerWheel.PocketCount < 0.007f)

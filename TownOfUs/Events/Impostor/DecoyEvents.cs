@@ -31,17 +31,11 @@ public static class DecoyEvents
         DecoyRole.RemoveAllDecoys();
     }
 
-    [RegisterEvent(-100)]
-    public static void PlayerDeathEventHandler(PlayerDeathEvent @event)
-    {
-        DecoyRole.RemoveDecoysImitating(@event.Player.PlayerId);
-    }
-
     [RegisterEvent]
     public static void PlayerLeaveEventHandler(PlayerLeaveEvent @event)
     {
         var player = @event.ClientData?.Character;
-        if (player != null)
+        if (player != null && !player.HasDied())
         {
             DecoyRole.RemoveDecoysImitating(player.PlayerId);
         }
@@ -98,9 +92,13 @@ public static class DecoyDetectivePatch
             return;
         }
 
+        var realBodies = DeadBodyUtils.RealBodies().Select(x => x.ParentId).ToHashSet();
         for (var i = controller.DeadBodyInfos.Count - 1; i >= 0; i--)
         {
-            if (DeadBodyUtils.HasFake(controller.DeadBodyInfos[i].victimID))
+            // With a real body of the same player on the map, one entry stays.
+            var victimId = controller.DeadBodyInfos[i].victimID;
+            if (DeadBodyUtils.HasFake(victimId) &&
+                (!realBodies.Contains(victimId) || controller.DeadBodyInfos.ToArray().Count(x => x.victimID == victimId) > 1))
             {
                 controller.DeadBodyInfos.RemoveAt(i);
             }
