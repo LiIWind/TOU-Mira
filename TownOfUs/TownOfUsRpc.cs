@@ -183,6 +183,9 @@ public enum TownOfUsRpc : uint
 
     // Alert
     SendAlert,
+
+    // Second names in meetings
+    SetMeetingNicknames,
 }
 
 internal enum TownOfUsInternalRpc : uint

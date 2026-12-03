@@ -15,6 +15,7 @@ using Reactor.Networking;
 using Reactor.Networking.Attributes;
 using Reactor.Utilities;
 using TownOfUs.Achievements;
+using TownOfUs.Modules;
 using TownOfUs.Patches;
 using TownOfUs.Patches.Misc;
 using TownOfUs.Patches.WinConditions;
@@ -98,6 +99,7 @@ public partial class TownOfUsPlugin : BasePlugin, IMiraPlugin
         MiraLocaleManager.Register("auavengers.tou.mira", "TownOfUs", TouAssembly);
 
         TouAssets.Initialize();
+        MeetingNicknames.CreateFile();
         AchievementsAPIHelper.RegisterTouAchievements();
 
         IL2CPPChainloader.Instance.Finished +=

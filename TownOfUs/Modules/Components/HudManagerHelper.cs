@@ -711,6 +711,12 @@ public sealed class HudManagerHelper(nint cppPtr) : MonoBehaviour(cppPtr)
             playerName += addedPlayerNameText.ExtraNameText;
         }
 
+        // The end game summary also counts as a meeting, but it removes the cause of death.
+        if (inMeeting && !removeCod)
+        {
+            playerName += MeetingNicknames.GetSuffix(player.PlayerId);
+        }
+
         var diedR1Text = GetDiedR1ExtraNameTextForDisplayedIdentity(player, true);
         if (!string.IsNullOrEmpty(diedR1Text))
         {
