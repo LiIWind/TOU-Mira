@@ -4116,12 +4116,14 @@ No one can interact with you.</string>
 
   <!-- Drug Dealer - Crewmate Support -->
   <string name="TownOfUsMira.Role.DrugDealer">Drug Dealer</string>
-  <string name="TownOfUsMira.Role.DrugDealer.IntroBlurb">Spin the drug roulette</string>
-  <string name="TownOfUsMira.Role.DrugDealer.MedDescription">Give players a random substance from anywhere on the map.</string>
-  <string name="TownOfUsMira.Role.DrugDealer.TabDescription">Choose any player to give them a random substance, no matter where they are.</string>
-  <string name="TownOfUsMira.Role.DrugDealer.WikiDescription">The Drug Dealer is a Crewmate Support role that can give any player a random substance from anywhere on the map: Speed, Slowness, Confusion or Blindness. The player is told what they took, but not who gave it to them. A new substance replaces the old one, and the effect ends when a meeting starts.</string>
+  <string name="TownOfUsMira.Role.DrugDealer.IntroBlurb">Pick a substance and a customer</string>
+  <string name="TownOfUsMira.Role.DrugDealer.MedDescription">Give players the substance of your choice from anywhere on the map.</string>
+  <string name="TownOfUsMira.Role.DrugDealer.TabDescription">Choose a substance and give it to any player, no matter where they are.</string>
+  <string name="TownOfUsMira.Role.DrugDealer.WikiDescription">The Drug Dealer is a Crewmate Support role that can give any player a chosen substance from anywhere on the map: Speed, Slowness, Confusion or Blindness. The player is told what they took, but not who gave it to them. A new substance replaces the old one, and the effect ends when a meeting starts.</string>
   <string name="TownOfUsMira.Role.DrugDealerDrug">Drug</string>
-  <string name="TownOfUsMira.Role.DrugDealerDrug.WikiDescription">Choose a player from the list. They get one of four random substances. Players who died this round stay on the list, but nothing happens to them.</string>
+  <string name="TownOfUsMira.Role.DrugDealerDrug.WikiDescription">Choose a player from the list. They get the selected substance. Players who died this round stay on the list, but nothing happens to them.</string>
+  <string name="TownOfUsMira.Role.DrugDealerSwap">Change Substance</string>
+  <string name="TownOfUsMira.Role.DrugDealerSwap.WikiDescription">The button shows the selected substance. Click it to change to the next one: Speed, Slowness, Confusion, Blindness.</string>
   <string name="TownOfUsMira.Role.DrugDealerSpeed">Speed</string>
   <string name="TownOfUsMira.Role.DrugDealerSpeedDescription">You move faster.</string>
   <string name="TownOfUsMira.Role.DrugDealerSlowness">Slowness</string>

@@ -1418,12 +1418,14 @@ Nie można z tobą wchodzić w interakcję.</string>
 
   <!-- Drug Dealer - Crewmate Support -->
   <string name="TownOfUsMira.Role.DrugDealer">Diler</string>
-  <string name="TownOfUsMira.Role.DrugDealer.IntroBlurb">Zakręć narkotykową ruletką</string>
-  <string name="TownOfUsMira.Role.DrugDealer.MedDescription">Podawaj graczom losowe substancje z dowolnego miejsca na mapie.</string>
-  <string name="TownOfUsMira.Role.DrugDealer.TabDescription">Wybierz dowolnego gracza i podaj mu losową substancję, gdziekolwiek jest.</string>
-  <string name="TownOfUsMira.Role.DrugDealer.WikiDescription">Diler to Załogant Wsparcia, który z dowolnego miejsca na mapie może podać każdemu graczowi losową substancję: Speed, Spowolnienie, Dezorientację albo Ślepotę. Gracz wie, co dostał, ale nie wie od kogo. Nowa substancja zastępuje poprzednią, a efekt kończy się z początkiem spotkania.</string>
+  <string name="TownOfUsMira.Role.DrugDealer.IntroBlurb">Wybierz substancję i klienta</string>
+  <string name="TownOfUsMira.Role.DrugDealer.MedDescription">Podawaj graczom wybrane substancje z dowolnego miejsca na mapie.</string>
+  <string name="TownOfUsMira.Role.DrugDealer.TabDescription">Wybierz substancję i podaj ją dowolnemu graczowi, gdziekolwiek jest.</string>
+  <string name="TownOfUsMira.Role.DrugDealer.WikiDescription">Diler to Załogant Wsparcia, który z dowolnego miejsca na mapie może podać każdemu graczowi wybraną substancję: Speed, Spowolnienie, Dezorientację albo Ślepotę. Gracz wie, co dostał, ale nie wie od kogo. Nowa substancja zastępuje poprzednią, a efekt kończy się z początkiem spotkania.</string>
   <string name="TownOfUsMira.Role.DrugDealerDrug">Podaj</string>
-  <string name="TownOfUsMira.Role.DrugDealerDrug.WikiDescription">Wybierz gracza z listy. Dostanie jedną z czterech losowych substancji. Gracze, którzy zginęli w tej rundzie, zostają na liście, ale nic im się nie dzieje.</string>
+  <string name="TownOfUsMira.Role.DrugDealerDrug.WikiDescription">Wybierz gracza z listy. Dostanie wybraną substancję. Gracze, którzy zginęli w tej rundzie, zostają na liście, ale nic im się nie dzieje.</string>
+  <string name="TownOfUsMira.Role.DrugDealerSwap">Zmień Substancję</string>
+  <string name="TownOfUsMira.Role.DrugDealerSwap.WikiDescription">Przycisk pokazuje wybraną substancję. Kliknij, aby zmienić ją na następną: Speed, Spowolnienie, Dezorientacja, Ślepota.</string>
   <string name="TownOfUsMira.Role.DrugDealerSpeed">Speed</string>
   <string name="TownOfUsMira.Role.DrugDealerSpeedDescription">Poruszasz się szybciej.</string>
   <string name="TownOfUsMira.Role.DrugDealerSlowness">Spowolnienie</string>

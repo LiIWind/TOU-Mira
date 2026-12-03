@@ -39,7 +39,11 @@ public sealed class DrugDealerRole(IntPtr cppPtr) : CrewmateRole(cppPtr), ITownO
         new(MiraLocaleManager.Get("TownOfUsMira.Role.DrugDealerDrug", "Drug"),
             MiraLocaleManager.Get("MiraApi.AbilityType.Basic"),
             MiraLocaleManager.Get("TownOfUsMira.Role.DrugDealerDrug.WikiDescription"),
-            TouCrewAssets.RoleblockSprite)
+            TouCrewAssets.RoleblockSprite),
+        new(MiraLocaleManager.Get("TownOfUsMira.Role.DrugDealerSwap", "Change Substance"),
+            MiraLocaleManager.Get("MiraApi.AbilityType.Basic"),
+            MiraLocaleManager.Get("TownOfUsMira.Role.DrugDealerSwap.WikiDescription"),
+            TouCrewAssets.SpillSprite)
     ];
 
     /// <summary>
@@ -49,6 +53,11 @@ public sealed class DrugDealerRole(IntPtr cppPtr) : CrewmateRole(cppPtr), ITownO
     {
         return player && player.Data && !player.Data.Disconnected && !player.DiedOtherRound() &&
                player.Data.Role is not SpectatorRole;
+    }
+
+    public static string GetDrugName(DrugType drug)
+    {
+        return MiraLocaleManager.Get($"TownOfUsMira.Role.DrugDealer{drug}");
     }
 
     [MethodRpc((uint)TownOfUsRpc.GiveDrug)]
@@ -67,7 +76,7 @@ public sealed class DrugDealerRole(IntPtr cppPtr) : CrewmateRole(cppPtr), ITownO
             return;
         }
 
-        var drugName = MiraLocaleManager.Get($"TownOfUsMira.Role.DrugDealer{drug}");
+        var drugName = GetDrugName(drug);
         if (dealer.AmOwner)
         {
             ShowNotification(MiraLocaleManager.Get("TownOfUsMira.Role.DrugDealerGiven")

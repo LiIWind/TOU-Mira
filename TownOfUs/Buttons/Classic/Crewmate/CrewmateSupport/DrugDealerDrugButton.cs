@@ -1,9 +1,7 @@
 using MiraAPI.GameOptions;
 using MiraAPI.Hud;
 using MiraAPI.Modifiers;
-using Reactor.Utilities.Extensions;
 using TownOfUs.Modifiers;
-using TownOfUs.Modifiers.Crewmate;
 using TownOfUs.Options.Roles.Crewmate;
 using TownOfUs.Roles.Crewmate;
 using UnityEngine;
@@ -64,7 +62,7 @@ public sealed class DrugDealerDrugButton : TownOfUsRoleButton<DrugDealerRole>
             return;
         }
 
-        DrugDealerRole.RpcGiveDrug(local, player.PlayerId, (int)Enum.GetValues<DrugType>().Random());
+        DrugDealerRole.RpcGiveDrug(local, player.PlayerId, (int)CustomButtonSingleton<DrugDealerSwapButton>.Instance.SelectedDrug);
         SetTimer(Cooldown);
         if (LimitedUses)
         {

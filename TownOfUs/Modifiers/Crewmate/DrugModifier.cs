@@ -1,6 +1,7 @@
 using MiraAPI.GameOptions;
 using MiraAPI.Modifiers.Types;
 using TownOfUs.Options.Roles.Crewmate;
+using TownOfUs.Roles.Crewmate;
 using UnityEngine;
 
 namespace TownOfUs.Modifiers.Crewmate;
@@ -18,7 +19,7 @@ public enum DrugType
 /// </summary>
 public sealed class DrugModifier(DrugType drug) : TimedModifier
 {
-    public override string ModifierName => MiraLocaleManager.Get($"TownOfUsMira.Role.DrugDealer{Drug}");
+    public override string ModifierName => DrugDealerRole.GetDrugName(Drug);
     public override LoadableAsset<Sprite>? ModifierIcon => TouRoleIcons.Poisoner;
     public override float Duration => OptionGroupSingleton<DrugDealerOptions>.Instance.DrugDuration;
 
