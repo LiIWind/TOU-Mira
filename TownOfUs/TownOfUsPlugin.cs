@@ -60,6 +60,16 @@ public partial class TownOfUsPlugin : BasePlugin, IMiraPlugin
     /// </summary>
     public static bool IsWipBuild => Version.Contains("dev", StringComparison.OrdinalIgnoreCase) || Version.Contains("ci", StringComparison.OrdinalIgnoreCase);
 
+    /// <summary>
+    ///     The name of this version of the mod, shown in the menu and on Discord.
+    /// </summary>
+    public const string LilWindName = "Lil Wind";
+
+    /// <summary>
+    ///     Raised with every release on GitHub. <see cref="Version"/> stays the one of Town of Us, which the code checks.
+    /// </summary>
+    public const string LilWindVersion = "1.0.0";
+
     /// <inheritdoc />
     public string OptionsTitleText => "TOU Mira";
 
@@ -94,7 +104,7 @@ public partial class TownOfUsPlugin : BasePlugin, IMiraPlugin
             "If enabled, assets will appear like they did in TOU Reactivated / Polus.gg / Town of Us.");
         AutoDownloadCosmetics = Config.Bind("LocalSettings", "AutoDownloadCosmetics", true,
             "If enabled, cosmetics will automatically be downloaded for Corsac Cosmetics.");
-        ReactorCredits.Register("Town Of Us: Mira", Version, IsDevBuild, ReactorCredits.AlwaysShow);
+        ReactorCredits.Register(LilWindName, LilWindVersion, false, ReactorCredits.AlwaysShow);
         LocalizationManager.Register(new TaskProvider());
         MiraLocaleManager.Register("auavengers.tou.mira", "TownOfUs", TouAssembly);
 
