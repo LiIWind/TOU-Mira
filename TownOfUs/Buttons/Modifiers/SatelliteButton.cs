@@ -7,6 +7,7 @@ using MiraAPI.Utilities;
 using TownOfUs.Modifiers.Game.Universal;
 using TownOfUs.Options.Modifiers.Universal;
 using UnityEngine;
+using Object = UnityEngine.Object;
 
 namespace TownOfUs.Buttons.Modifiers;
 
@@ -44,7 +45,7 @@ public sealed class SatelliteButton : TownOfUsButton, ILegacyCapable
 
     protected override void OnClick()
     {
-        var deadBodies = DeadBodyUtils.RealBodies().ToList();
+        var deadBodies = Object.FindObjectsOfType<DeadBody>().ToList();
 
         deadBodies.Do(x => PlayerControl.LocalPlayer.AddModifier<SatelliteArrowModifier>(x, Color.white));
         var text = MiraLocaleManager.Get("TownOfUsMira.Modifier.SatelliteFailedNotif");

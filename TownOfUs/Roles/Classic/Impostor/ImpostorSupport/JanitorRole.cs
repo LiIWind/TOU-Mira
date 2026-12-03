@@ -94,7 +94,7 @@ public sealed class JanitorRole(IntPtr cppPtr)
         }
 
         var body = TimeLordBodyManager.FindDeadBodyIncludingInactive(bodyId)
-                ?? DeadBodyUtils.RealBodies().FirstOrDefault(x => x.ParentId == bodyId);
+                ?? FindObjectsOfType<DeadBody>().FirstOrDefault(x => x.ParentId == bodyId);
         TimeLordBodyManager.BodyLogger?.LogError($"[JanitorRPC] Body found: body={body != null}, active={body?.gameObject.activeSelf ?? false}, position={body?.transform?.position}");
 
         if (body != null)

@@ -13,8 +13,7 @@ public static class SleuthEvents
         var player = @event.Reporter;
         var target = @event.Target;
 
-        if (player == null || target == null || !player.TryGetModifier<SleuthModifier>(out var mod) ||
-            DeadBodyUtils.IsFakeReport(@event))
+        if (player == null || target == null || !player.TryGetModifier<SleuthModifier>(out var mod))
         {
             return;
         }

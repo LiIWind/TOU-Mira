@@ -1237,7 +1237,7 @@ public static class TouAchievementEvents
         }
 
         // Justice Served: record who killed the reported body.
-        if (@event.Target != null && !DeadBodyUtils.IsFakeReport(@event))
+        if (@event.Target != null)
         {
             var killer = GameHistory.KilledPlayers.LastOrDefault(x => x.VictimId == @event.Target.PlayerId);
             _reportedKillerId = killer?.KillerId ?? byte.MaxValue;

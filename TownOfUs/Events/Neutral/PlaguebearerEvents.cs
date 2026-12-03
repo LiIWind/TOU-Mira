@@ -13,7 +13,7 @@ public static class PlaguebearerEvents
     [RegisterEvent]
     public static void ReportBodyEventHandler(ReportBodyEvent @event)
     {
-        if (@event.Target == null || DeadBodyUtils.IsFakeReport(@event))
+        if (@event.Target == null)
         {
             return;
         }

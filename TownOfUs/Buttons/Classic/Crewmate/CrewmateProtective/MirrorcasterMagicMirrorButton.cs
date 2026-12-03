@@ -5,6 +5,7 @@ using Reactor.Utilities.Extensions;
 using TownOfUs.Options.Roles.Crewmate;
 using TownOfUs.Roles.Crewmate;
 using UnityEngine;
+using Object = UnityEngine.Object;
 
 namespace TownOfUs.Buttons.Crewmate;
 
@@ -70,7 +71,7 @@ public sealed class MirrorcasterMagicMirrorButton : TownOfUsRoleButton<Mirrorcas
             PlayerControl.LocalPlayer.cosmetics.currentBodySprite.BodySprite.material;
         playerMenu.Begin(
             plr => (!plr.HasDied() ||
-                    DeadBodyUtils.RealBodies().FirstOrDefault(x => x.ParentId == plr.PlayerId) ||
+                    Object.FindObjectsOfType<DeadBody>().FirstOrDefault(x => x.ParentId == plr.PlayerId) ||
                     MiscUtils.GetFakePlayer(plr)
                         ?.body) && !plr.AmOwner,
             plr =>

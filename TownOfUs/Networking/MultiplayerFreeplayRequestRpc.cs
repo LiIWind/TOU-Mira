@@ -113,7 +113,7 @@ internal sealed class MultiplayerFreeplayRequestRpc(TownOfUsPlugin plugin, uint 
             return;
         }
 
-        var body = DeadBodyUtils.RealBodies().FirstOrDefault(b => b.ParentId == plr.PlayerId);
+        var body = UnityEngine.Object.FindObjectsOfType<DeadBody>().FirstOrDefault(b => b.ParentId == plr.PlayerId);
         if (body != null)
         {
             try { UnityEngine.Object.Destroy(body.gameObject); } catch { /* ignored */ }

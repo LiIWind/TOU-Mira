@@ -174,13 +174,6 @@ public enum TownOfUsRpc : uint
     DealerSpinWheel,
     DealerFinishBet,
 
-    // Decoy
-    PlantDecoy,
-    RemoveDecoy,
-
-    // Drug Dealer
-    GiveDrug,
-
     // Alert
     SendAlert,
 

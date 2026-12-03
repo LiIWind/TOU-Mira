@@ -47,7 +47,7 @@ public sealed class HerbalistProtectionModifier(PlayerControl herbalist) : BaseS
 
         var showBarrierSelf = PlayerControl.LocalPlayer.PlayerId == Player.PlayerId && OptionGroupSingleton<HerbalistOptions>.Instance.ShowBarrier;
 
-        var body = DeadBodyUtils.RealBodies().FirstOrDefault(x =>
+        var body = UnityEngine.Object.FindObjectsOfType<DeadBody>().FirstOrDefault(x =>
             x.ParentId == PlayerControl.LocalPlayer.PlayerId && !TutorialManager.InstanceExists);
         var fakePlayer = !TutorialManager.InstanceExists ? MiscUtils.GetFakePlayer(PlayerControl.LocalPlayer.PlayerId) : null;
 
