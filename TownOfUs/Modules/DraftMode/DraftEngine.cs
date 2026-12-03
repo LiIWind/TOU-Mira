@@ -583,6 +583,8 @@ public static class DraftEngine
             }
         }
 
+        MiscUtils.LogInfo(Events.TownOfUsEventHandlers.LogLevel.Info,
+            $"[DraftEngine] Slot {slot} gets {DraftRolePool.GetRoleNameFromId(state.ChosenRoleId)}{(timedOut ? " (picked by the host)" : string.Empty)}");
         DraftNetworkHelper.BroadcastPickConfirmed(slot, state.ChosenRoleId, timedOut);
         Revalidate();
     }

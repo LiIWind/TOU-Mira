@@ -913,6 +913,10 @@ namespace TownOfUs.Modules.DraftMode
             if (localState.PendingPickTurnNumber != DraftManager.CurrentTurnNumber)
                 return;
 
+            // Too late: the host may already be choosing at random, and the player would get another role than the clicked one.
+            if (localState.TimeLeft <= 0f)
+                return;
+
             var localSlot = DraftManager.GetSlotForPlayer(localPlayer.PlayerId);
             if (localSlot < 0)
                 return;
@@ -927,6 +931,8 @@ namespace TownOfUs.Modules.DraftMode
 
             // The role card is shown once the host has confirmed the pick, so it is always the role the player really gets.
             ushort roleId = randomPick ? (ushort)0 : _offeredRoleIds[index];
+            MiscUtils.LogInfo(Events.TownOfUsEventHandlers.LogLevel.Info,
+                $"[DraftScreenController] Clicked card {index}: {(randomPick ? "Random" : DraftRolePool.GetRoleNameFromId(roleId))}, {localState.TimeLeft:0.0}s left");
             DraftNetworkHelper.SendPickToHost(index, roleId, TargetPickerId);
         }
 
