@@ -16,7 +16,7 @@ public sealed class TrapperRole(IntPtr cppPtr) : CrewmateRole(cppPtr), ITownOfUs
 {
     public override bool IsAffectedByComms => false;
 
-    [HideFromIl2Cpp] public List<RoleBehaviour> TrappedPlayers { get; set; } = [];
+    [HideFromIl2Cpp] public Dictionary<byte, RoleBehaviour> TrappedPlayers { get; } = [];
 
     public DoomableType DoomHintType => DoomableType.Insight;
     public string IdPart => "Trapper";
@@ -94,9 +94,10 @@ public sealed class TrapperRole(IntPtr cppPtr) : CrewmateRole(cppPtr), ITownOfUs
         {
             var message = new StringBuilder($"{MiraLocaleManager.Get("TownOfUsMira.Role.TrapperRolesCaught")}\n");
 
-            TrappedPlayers.Shuffle();
+            var roles = TrappedPlayers.Values.ToList();
+            roles.Shuffle();
 
-            foreach (var role in TrappedPlayers)
+            foreach (var role in roles)
             {
                 message.Append(TownOfUsPlugin.Culture, $"{MiscUtils.GetReliableHyperlinkText(role)}, ");
             }
@@ -115,7 +116,7 @@ public sealed class TrapperRole(IntPtr cppPtr) : CrewmateRole(cppPtr), ITownOfUs
 
         var title = $"<color=#{TownOfUsColors.Trapper.ToHtmlStringRGBA()}>{MiraLocaleManager.Get("TownOfUsMira.Role.TrapperMessageTitle")}</color>";
         MiscUtils.AddFakeChat(Player.Data, title, msg, false, true);
-        TouAchievementEvents.OnTrapperFeedback(Player, TrappedPlayers.Select(x => x.GetType()).Distinct().Count());
+        TouAchievementEvents.OnTrapperFeedback(Player, TrappedPlayers.Values.Select(x => x.GetType()).Distinct().Count());
         TrappedPlayers.Clear();
     }
 }

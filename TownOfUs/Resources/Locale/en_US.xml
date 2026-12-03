@@ -1720,17 +1720,16 @@ at the cost of your ability.</string>
   <string name="TownOfUsMira.Role.Trapper.IntroBlurb">Identify what roles are in play</string>
   <string name="TownOfUsMira.Role.Trapper.MedDescription">Place traps to find out what roles are in play.</string>
   <string name="TownOfUsMira.Role.Trapper.TabDescription">Place traps around the map, revealing roles within them</string>
-  <string name="TownOfUsMira.Role.Trapper.WikiDescription">The Trapper is a Crewmate Investigative role that can place traps around the map. If someone stays in it for enough time and enough players go through, they will get a list of their roles in the next meeting in random order.</string>
+  <string name="TownOfUsMira.Role.Trapper.WikiDescription">The Trapper is a Crewmate Investigative role that can place traps around the map. If enough players walk through them, they will get a list of their roles in the next meeting in random order.</string>
   <string name="TownOfUsMira.Role.TrapperTrap">Trap</string>
   <string name="TownOfUsMira.Role.TrapperTrap.WikiDescription">Places a trap. Depending on settings they may stay the entire game or reset after meetings.</string>
   <!-- Trapper Options -->
     <string name="TouOptionTrapperTrapCooldown">Trap Cooldown</string>
-  <string name="TouOptionTrapperMinAmountOfTimeInTrap">Min Amount Of Time In Trap To Register</string>
   <string name="TouOptionTrapperMaxNumberOfTraps">Initial Number Of Traps</string>
   <string name="TouOptionTrapperTrapSize">Trap Size</string>
   <string name="TouOptionTrapperTrapsRemovedAfterRound">Traps Reset After Each Round</string>
   <string name="TouOptionTrapperGetUsesFromTasks">Get More Uses From Completing Tasks</string>
-  <string name="TouOptionTrapperMinimumNumberOfRoles">Minimum Number Of Roles Required To Trigger Trap</string>
+  <string name="TouOptionTrapperMinimumNumberOfRoles">Minimum Number Of Players Required To Trigger Trap</string>
   <!-- Trapper Feedback -->
     <string name="TownOfUsMira.Role.TrapperMessageTitle">Trapper Report</string>
   <string name="TownOfUsMira.Role.TrapperNoPlayers">No players entered any of your traps</string>

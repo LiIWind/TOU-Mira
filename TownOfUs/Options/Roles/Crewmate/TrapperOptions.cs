@@ -13,9 +13,6 @@ public sealed class TrapperOptions : AbstractRoleOptionGroup<TrapperRole>
     [ModdedNumberOption("TouOptionTrapperTrapCooldown", 1f, 30f, 1f, MiraNumberSuffixes.Seconds)]
     public float TrapCooldown { get; set; } = 20f;
 
-    [ModdedNumberOption("TouOptionTrapperMinAmountOfTimeInTrap", 0f, 15f, 0.5f, MiraNumberSuffixes.Seconds)]
-    public float MinAmountOfTimeInTrap { get; set; } = 5f;
-
     [ModdedNumberOption("TouOptionTrapperMaxNumberOfTraps", 1f, 15f, 1f, MiraNumberSuffixes.None, "0")]
     public float MaxTraps { get; set; } = 5f;
 

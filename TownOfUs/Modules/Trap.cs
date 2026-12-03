@@ -17,11 +17,9 @@ public sealed class Trap : IDisposable
 {
     public static readonly List<Trap> _traps = [];
 
-    public readonly Dictionary<byte, float> _players = [];
     public TrapperRole? _owner;
     public Transform? _transform;
     private static float TrapSize => OptionGroupSingleton<TrapperOptions>.Instance.TrapSize;
-    private static float MinAmountOfTimeInTrap => OptionGroupSingleton<TrapperOptions>.Instance.MinAmountOfTimeInTrap;
 
     public void Dispose()
     {
@@ -40,7 +38,7 @@ public sealed class Trap : IDisposable
 
     public void Update()
     {
-        if (_transform == null ||
+        if (_transform == null || !_owner ||
             !PlayerControl.LocalPlayer ||
             !PlayerControl.LocalPlayer.Data ||
             PlayerControl.LocalPlayer.Data.Role == null ||
@@ -50,38 +48,27 @@ public sealed class Trap : IDisposable
             return;
         }
 
+        // Being moved to the table for a meeting is not walking through the trap.
+        if (MeetingHud.Instance || ExileController.Instance)
+        {
+            return;
+        }
+
         foreach (var player in Helpers.GetAlivePlayers())
         {
             // PluginSingleton<TownOfUs>.Instance.Log.LogMessage($"player with byte {player.PlayerId} is {Vector2.Distance(transform.position, player.GetTruePosition())} away");
             if (Vector2.Distance(_transform.position, player.GetTruePosition()) <
-                (TrapSize + 0.01f) * ShipStatus.Instance.MaxLightRadius)
+                (TrapSize + 0.01f) * ShipStatus.Instance.MaxLightRadius && player != _owner!.Player)
             {
-                _players.TryAdd(player.PlayerId, 0f);
-            }
-            else
-            {
-                _players.Remove(player.PlayerId);
-            }
+                var role = player.Data.Role;
 
-            var entry = player;
-            if (_players.ContainsKey(entry.PlayerId))
-            {
-                _players[entry.PlayerId] += Time.deltaTime;
-
-                var role = entry.Data.Role;
-
-                if (entry.TryGetModifierOfType<ICachedRole>(out var cachedMod))
+                if (player.TryGetModifierOfType<ICachedRole>(out var cachedMod))
                 {
                     role = cachedMod.CachedRole;
                 }
 
-                // Error($"player with byte {entry.PlayerId} is logged with time {_players[entry.PlayerId]}");
-                if (_players[entry.PlayerId] > MinAmountOfTimeInTrap && !_owner!.TrappedPlayers.Contains(role) &&
-                    entry != _owner.Player)
-                // Error($"Trap.Updated add role: {role.GetRoleName()}");
-                {
-                    _owner.TrappedPlayers.Add(role);
-                }
+                // Walking through is enough. Everyone counts once, with their latest role.
+                _owner.TrappedPlayers[player.PlayerId] = role;
             }
         }
     }
