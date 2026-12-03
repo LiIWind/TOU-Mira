@@ -88,11 +88,6 @@ public sealed class DrugDealerRole(IntPtr cppPtr) : CrewmateRole(cppPtr), ITownO
             return;
         }
 
-        foreach (var old in target.GetModifiers<DrugModifier>().ToArray())
-        {
-            target.RemoveModifier(old);
-        }
-
         target.AddModifier<DrugModifier>(drug);
 
         if (target.AmOwner)

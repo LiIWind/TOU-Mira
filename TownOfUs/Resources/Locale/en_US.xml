@@ -4151,6 +4151,8 @@ No one can interact with you.</string>
   <string name="TownOfUsMira.Role.AlertSend.WikiDescription">Type a short message and send it to everyone. You cannot move while typing. Closing the window without sending does not use up the ability.</string>
   <string name="TownOfUsMira.Role.AlertWindowTitle">Message to everyone</string>
   <string name="TownOfUsMira.Role.AlertWindowInfo">Enter - send, Esc - cancel</string>
+  <string name="TownOfUsMira.Role.AlertWindowSend">Send</string>
+  <string name="TownOfUsMira.Role.AlertWindowCancel">Cancel</string>
   <string name="TownOfUsMira.Role.AlertBannerTitle">ALERT</string>
   <string name="TouOptionAlertMaxCharacters">Max Characters Per Message</string>
   <string name="TouOptionAlertDuration">Message Duration</string>

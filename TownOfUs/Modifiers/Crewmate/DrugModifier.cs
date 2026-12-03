@@ -1,4 +1,5 @@
 using MiraAPI.GameOptions;
+using MiraAPI.Modifiers;
 using MiraAPI.Modifiers.Types;
 using TownOfUs.Options.Roles.Crewmate;
 using TownOfUs.Roles.Crewmate;
@@ -23,7 +24,7 @@ public sealed class DrugModifier(DrugType drug) : TimedModifier
     public override LoadableAsset<Sprite>? ModifierIcon => TouRoleIcons.Poisoner;
     public override float Duration => OptionGroupSingleton<DrugDealerOptions>.Instance.DrugDuration;
 
-    // A new drug replaces the old one, which is only removed on the next update.
+    // A new drug replaces the old one, see FixedUpdate.
     public override bool Unique => false;
 
     public DrugType Drug { get; } = drug;
@@ -42,6 +43,18 @@ public sealed class DrugModifier(DrugType drug) : TimedModifier
     public override string GetDescription()
     {
         return MiraLocaleManager.Get($"TownOfUsMira.Role.DrugDealer{Drug}Description");
+    }
+
+    public override void FixedUpdate()
+    {
+        // Only the newest drug works. Checked here, as drugs added at the same time cannot see each other any earlier.
+        if (Player.GetModifiers<DrugModifier>().Last() != this)
+        {
+            RemoveSelf();
+            return;
+        }
+
+        base.FixedUpdate();
     }
 
     public override void OnDeath(DeathReason reason)

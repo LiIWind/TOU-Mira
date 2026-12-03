@@ -1453,6 +1453,8 @@ Nie można z tobą wchodzić w interakcję.</string>
   <string name="TownOfUsMira.Role.AlertSend.WikiDescription">Wpisz krótki komunikat i wyślij go do wszystkich. Podczas pisania nie możesz się ruszać. Zamknięcie okna bez wysłania nie zużywa zdolności.</string>
   <string name="TownOfUsMira.Role.AlertWindowTitle">Komunikat do wszystkich</string>
   <string name="TownOfUsMira.Role.AlertWindowInfo">Enter - wyślij, Esc - anuluj</string>
+  <string name="TownOfUsMira.Role.AlertWindowSend">Wyślij</string>
+  <string name="TownOfUsMira.Role.AlertWindowCancel">Anuluj</string>
   <string name="TownOfUsMira.Role.AlertBannerTitle">ALERT</string>
   <string name="TouOptionAlertMaxCharacters">Maks. Znaków w Komunikacie</string>
   <string name="TouOptionAlertDuration">Czas Wyświetlania Komunikatu</string>

@@ -42,13 +42,19 @@ public sealed class AlertRole(IntPtr cppPtr) : CrewmateRole(cppPtr), ITownOfUsRo
     ];
 
     /// <summary>
-    /// Keeps only what may be shown to everyone: no text tags, no line breaks and not too long.
+    /// Keeps only what may be shown to everyone: no text tags (a backslash can hide them), no line breaks and not too long.
     /// </summary>
     public static string CleanMessage(string message)
     {
         var limit = (int)OptionGroupSingleton<AlertOptions>.Instance.MaxCharacters;
-        var text = new string(message.Where(x => !char.IsControl(x) && x is not ('<' or '>')).ToArray());
-        return text.Length > limit ? text[..limit] : text;
+        var text = new string(message.Where(x => !char.IsControl(x) && x is not ('<' or '>' or '\\')).ToArray());
+        if (text.Length <= limit)
+        {
+            return text;
+        }
+
+        // Emojis take two characters, half of one cannot be shown.
+        return text[..(char.IsHighSurrogate(text[limit - 1]) ? limit - 1 : limit)];
     }
 
     [MethodRpc((uint)TownOfUsRpc.SendAlert)]

@@ -13,6 +13,7 @@ using TownOfUs.Achievements;
 using TownOfUs.Events.Modifiers;
 using TownOfUs.GameOver;
 using TownOfUs.Modules;
+using TownOfUs.Modules.Components;
 using TownOfUs.Options;
 using TownOfUs.Roles;
 using UnityEngine;
@@ -202,7 +203,7 @@ public static class Bindings
             //      Random Impostor Role (F3)
             //      Random Neutral Killer Role (F4)
             //      CTRL to pass through objects in lobby ONLY
-            if (isHost) // Disable all keybinds except CTRL in lobby if not host (NOTE: Might want a toggle in settings for these binds?)
+            if (isHost && !AlertWindow.BlocksShortcuts()) // Disable all keybinds except CTRL in lobby if not host (NOTE: Might want a toggle in settings for these binds?)
             {
                 if (AmongUsClient.Instance.GameState != InnerNet.InnerNetClient.GameStates.Joined || freeplay)
                 {

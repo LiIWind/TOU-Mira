@@ -6,6 +6,7 @@ using TMPro;
 using TownOfUs.Options.Roles.Crewmate;
 using TownOfUs.Roles.Crewmate;
 using UnityEngine;
+using UnityEngine.Events;
 
 namespace TownOfUs.Modules.Components;
 
@@ -16,6 +17,7 @@ namespace TownOfUs.Modules.Components;
 public sealed class AlertWindow(IntPtr cppPtr) : Minigame(cppPtr)
 {
     private static AlertWindow _active;
+    private static bool _enterMayBeHeld;
 
     private Action<string> _onSend;
     private TextMeshPro _messageText;
@@ -25,6 +27,16 @@ public sealed class AlertWindow(IntPtr cppPtr) : Minigame(cppPtr)
     private bool _closed;
 
     public static bool IsOpen => _active;
+
+    /// <summary>
+    /// The host's shortcuts are Enter, Shift and a letter, so they stay off until the Enter that sent the message is released.
+    /// </summary>
+    [HideFromIl2Cpp]
+    public static bool BlocksShortcuts()
+    {
+        _enterMayBeHeld = _enterMayBeHeld && Input.GetKey(KeyCode.Return);
+        return _active || _enterMayBeHeld;
+    }
 
     [HideFromIl2Cpp]
     public static void Open(Action<string> onSend)
@@ -71,15 +83,14 @@ public sealed class AlertWindow(IntPtr cppPtr) : Minigame(cppPtr)
             {
                 if (_message.Length > 0)
                 {
-                    _message = _message[..^1];
+                    _message = _message[..^(char.IsLowSurrogate(_message[^1]) ? 2 : 1)];
                 }
             }
             else if (character is '\n' or '\r')
             {
-                if (!string.IsNullOrWhiteSpace(_message))
+                Send();
+                if (_closed)
                 {
-                    Close();
-                    _onSend(_message.Trim());
                     return;
                 }
             }
@@ -102,31 +113,65 @@ public sealed class AlertWindow(IntPtr cppPtr) : Minigame(cppPtr)
         }
 
         _closed = true;
+        _enterMayBeHeld = true;
         gameObject.Destroy();
+    }
+
+    [HideFromIl2Cpp]
+    private void Send()
+    {
+        if (!_closed && !string.IsNullOrWhiteSpace(_message))
+        {
+            Close();
+            _onSend(_message.Trim());
+        }
     }
 
     [HideFromIl2Cpp]
     private void Build()
     {
-        CreateBox("Border", new Vector3(0f, 0f, 0f), new Vector2(5.1f, 2.1f), TownOfUsColors.Alert);
-        CreateBox("Background", new Vector3(0f, 0f, -0.1f), new Vector2(5f, 2f), new Color(0.1f, 0.1f, 0.13f, 1f));
-        CreateBox("Field", new Vector3(0f, 0f, -0.2f), new Vector2(4.5f, 0.6f), new Color(0.22f, 0.22f, 0.27f, 1f));
+        CreateBox("Border", new Vector3(0f, 0f, 0f), new Vector2(5.1f, 2.9f), TownOfUsColors.Alert);
 
-        DealerUi.CreateText(transform, "Title", new Vector3(0f, 0.66f, -0.3f), new Vector2(4.6f, 0.5f), 2.5f,
+        // A button without an action, so clicks do not reach anything behind the window.
+        CreateButton("Background", new Vector3(0f, 0f, -0.1f), new Vector2(5f, 2.8f), new Color(0.1f, 0.1f, 0.13f, 1f), () => { });
+        CreateBox("Field", new Vector3(0f, 0.35f, -0.2f), new Vector2(4.5f, 0.6f), new Color(0.22f, 0.22f, 0.27f, 1f));
+
+        DealerUi.CreateText(transform, "Title", new Vector3(0f, 1.02f, -0.3f), new Vector2(4.6f, 0.5f), 2.5f,
             $"<b>{MiraLocaleManager.Get("TownOfUsMira.Role.AlertWindowTitle")}</b>");
-        _messageText = DealerUi.CreateText(transform, "Message", new Vector3(0f, 0f, -0.3f), new Vector2(4.3f, 0.5f), 2.5f, string.Empty);
+        _messageText = DealerUi.CreateText(transform, "Message", new Vector3(0f, 0.35f, -0.3f), new Vector2(4.3f, 0.5f), 2.5f, string.Empty);
         _messageText.enableWordWrapping = false;
-        DealerUi.CreateText(transform, "Info", new Vector3(-0.4f, -0.66f, -0.3f), new Vector2(3.6f, 0.4f), 1.6f,
+        DealerUi.CreateText(transform, "Info", new Vector3(-0.4f, -0.22f, -0.3f), new Vector2(3.6f, 0.4f), 1.6f,
             MiraLocaleManager.Get("TownOfUsMira.Role.AlertWindowInfo"));
-        _countText = DealerUi.CreateText(transform, "Count", new Vector3(1.95f, -0.66f, -0.3f), new Vector2(0.9f, 0.4f), 1.6f, string.Empty);
+        _countText = DealerUi.CreateText(transform, "Count", new Vector3(1.95f, -0.22f, -0.3f), new Vector2(0.9f, 0.4f), 1.6f, string.Empty);
+
+        CreateButton("Send", new Vector3(-1.15f, -0.9f, -0.3f), new Vector2(2f, 0.55f), new Color(0.15f, 0.5f, 0.2f, 1f), Send);
+        CreateButton("Cancel", new Vector3(1.15f, -0.9f, -0.3f), new Vector2(2f, 0.55f), new Color(0.55f, 0.15f, 0.15f, 1f), Close);
+        DealerUi.CreateText(transform, "SendText", new Vector3(-1.15f, -0.9f, -0.4f), new Vector2(1.9f, 0.45f), 2f,
+            MiraLocaleManager.Get("TownOfUsMira.Role.AlertWindowSend"));
+        DealerUi.CreateText(transform, "CancelText", new Vector3(1.15f, -0.9f, -0.4f), new Vector2(1.9f, 0.45f), 2f,
+            MiraLocaleManager.Get("TownOfUsMira.Role.AlertWindowCancel"));
         Refresh();
     }
 
     [HideFromIl2Cpp]
-    private void CreateBox(string boxName, Vector3 position, Vector2 size, Color color)
+    private void CreateButton(string buttonName, Vector3 position, Vector2 size, Color color, Action onClick)
     {
-        DealerUi.CreateRenderer(transform, boxName, position, DealerUi.GetWhite(), color).transform.localScale =
-            new Vector3(size.x, size.y, 1f);
+        var box = CreateBox(buttonName, position, size, color);
+
+        // The box is scaled, so the collider is one unit wide. The button looks for it when it starts.
+        box.AddComponent<BoxCollider2D>().size = Vector2.one;
+        var button = box.AddComponent<PassiveButton>();
+        button.OnMouseOver = new UnityEvent();
+        button.OnMouseOut = new UnityEvent();
+        button.OnClick.AddListener((UnityAction)onClick);
+    }
+
+    [HideFromIl2Cpp]
+    private GameObject CreateBox(string boxName, Vector3 position, Vector2 size, Color color)
+    {
+        var box = DealerUi.CreateRenderer(transform, boxName, position, DealerUi.GetWhite(), color).gameObject;
+        box.transform.localScale = new Vector3(size.x, size.y, 1f);
+        return box;
     }
 
     [HideFromIl2Cpp]

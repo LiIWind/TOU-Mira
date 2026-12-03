@@ -237,7 +237,7 @@ public static class TownOfUsEventHandlers
             foreach (var button in
                      CustomButtonManager.Buttons.Where(x => x.Enabled(PlayerControl.LocalPlayer.Data.Role)))
             {
-                if (button is FakeVentButton)
+                if (button is FakeVentButton or DrugDealerSwapButton)
                 {
                     continue;
                 }

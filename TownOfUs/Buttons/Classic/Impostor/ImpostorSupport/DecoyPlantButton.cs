@@ -60,6 +60,9 @@ public sealed class DecoyPlantButton : TownOfUsRoleButton<DecoyRole>, ILegacyCap
         foreach (var panel in playerMenu.potentialVictims)
         {
             panel.PlayerIcon.cosmetics.SetPhantomRoleAlpha(1f);
+
+            // By default, players whose role has the same colour as the own one stand out.
+            panel.NameText.color = Color.white;
         }
     }
 

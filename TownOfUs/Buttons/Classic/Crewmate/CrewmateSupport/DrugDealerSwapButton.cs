@@ -18,6 +18,13 @@ public sealed class DrugDealerSwapButton : TownOfUsRoleButton<DrugDealerRole>
 
     public DrugType SelectedDrug { get; private set; }
 
+    public override void CreateButton(Transform parent)
+    {
+        // Not the choice from the last game.
+        SelectedDrug = default;
+        base.CreateButton(parent);
+    }
+
     protected override void OnClick()
     {
         SelectedDrug = (DrugType)(((int)SelectedDrug + 1) % Enum.GetValues<DrugType>().Length);
