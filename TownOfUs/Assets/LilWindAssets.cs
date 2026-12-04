@@ -34,6 +34,25 @@ public static class LilWindAssets
     public static LoadableAsset<Sprite> IcenbergBlizzardButton { get; } = Button("IcenbergBlizzardButton");
     public static LoadableAsset<Sprite> KamikazeDetonateButton { get; } = Button("KamikazeDetonateButton");
 
+    private static LoadableAsset<Sprite> KillButton(string role) =>
+        new LoadableResourceAsset($"{Path}.Kill.{role}KillButton.png", TownOfUsPlugin.TouAssembly, ButtonPpu);
+
+    public static LoadableAsset<Sprite> ScavengerKillButton { get; } = KillButton("Scavenger");
+    public static LoadableAsset<Sprite> WarlockKillButton { get; } = KillButton("Warlock");
+    public static LoadableAsset<Sprite> HerbalistKillButton { get; } = KillButton("Herbalist");
+    public static LoadableAsset<Sprite> PuppeteerKillButton { get; } = KillButton("Puppeteer");
+
+    /// <summary>
+    /// Kill buttons for the impostor roles that use the game's own kill button, by role name.
+    /// </summary>
+    public static IReadOnlyDictionary<string, LoadableAsset<Sprite>> VanillaKillButtons { get; } =
+        new[]
+        {
+            "Eclipsal", "Escapist", "Grenadier", "Morphling", "Swooper", "Venerer", "Ambusher", "Bomber",
+            "Kamikaze", "Ambassador", "Spellslinger", "Traitor", "Blackmailer", "Bootlegger", "Hypnotist",
+            "Janitor", "Miner", "Undertaker",
+        }.ToDictionary(x => x + "Role", KillButton);
+
     private static LoadableAsset<AudioClip> Sound(string name) =>
         new LoadableAudioResourceAsset($"{Path}.Sounds.{name}.wav", TownOfUsPlugin.TouAssembly);
 

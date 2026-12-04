@@ -13,7 +13,7 @@ public sealed class ScavengerKillButton : TownOfUsKillRoleButton<ScavengerRole, 
     public override float Cooldown => PlayerControl.LocalPlayer.GetKillCooldown();
 
     public override LoadableAsset<Sprite> Sprite =>
-        LegacyAssets.IsLegacy ? LegacyVanillaAssets.KillSprite : TouAssets.KillSprite;
+        LilWindAssets.ScavengerKillButton;
 
     public override bool ZeroIsInfinite { get; set; } = true;
 

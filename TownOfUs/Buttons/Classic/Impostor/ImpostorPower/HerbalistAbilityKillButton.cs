@@ -15,7 +15,7 @@ public sealed class HerbalistAbilityKillButton : TownOfUsRoleButton<HerbalistRol
     public override BaseKeybind Keybind => Keybinds.PrimaryAction;
     public override Color TextOutlineColor => TownOfUsColors.Impostor;
     public override float Cooldown => PlayerControl.LocalPlayer.GetKillCooldown();
-    public override LoadableAsset<Sprite> Sprite => LegacyAssets.IsLegacy ? LegacyVanillaAssets.KillSprite : TouAssets.KillSprite;
+    public override LoadableAsset<Sprite> Sprite => LilWindAssets.HerbalistKillButton;
     public static HerbalistAbilityHerbButton OtherHerbButton => CustomButtonSingleton<HerbalistAbilityHerbButton>.Instance;
 
     public void SetDiseasedTimer(float multiplier)

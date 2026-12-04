@@ -100,7 +100,7 @@ public sealed class HerbalistAbilityHerbButton : TownOfUsRoleButton<HerbalistRol
 
     public static List<LoadableAsset<Sprite>> HerbButtons { get; set; } =
     [
-        TouAssets.KillSprite,
+        LilWindAssets.HerbalistKillButton,
         TouImpAssets.HerbExposeSprite,
         TouImpAssets.HerbConfuseSprite,
         TouImpAssets.HerbProtectSprite,

@@ -15,7 +15,7 @@ public sealed class PuppeteerKillButton : TownOfUsKillRoleButton<PuppeteerRole, 
     public override BaseKeybind Keybind => Keybinds.PrimaryAction;
     public override Color TextOutlineColor => TownOfUsColors.Impostor;
     public override float Cooldown => PlayerControl.LocalPlayer.GetKillCooldown();
-    public override LoadableAsset<Sprite> Sprite => LegacyAssets.IsLegacy ? LegacyVanillaAssets.KillSprite : TouAssets.KillSprite;
+    public override LoadableAsset<Sprite> Sprite => LilWindAssets.PuppeteerKillButton;
     private static PuppeteerControlButton ControlButton => CustomButtonSingleton<PuppeteerControlButton>.Instance;
 
     public override bool ZeroIsInfinite { get; set; } = true;
