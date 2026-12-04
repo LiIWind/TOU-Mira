@@ -855,6 +855,8 @@ zobaczyć czy byli przy zabójstwie.</string>
   <string name="TouDraftMultiLabel">WIELE GRACZY</string>
   <string name="TouDraftNotEnoughRolesNotif">Za mało włączonych ról, żeby zrobić draft dla [players] graczy. Włącz więcej ról albo zmień limity draftu.</string>
   <string name="TouDraftImpostorsLeftNotif">Wszyscy wybrani w drafcie Impostorzy wyszli. Zacznij nowy draft!</string>
+  <string name="TouDraftPlayerLeftNotif">&lt;player&gt; wyszedł z draftu. Draft został przerwany.</string>
+  <string name="TouDraftSomeoneLeftNotif">Ktoś wyszedł z draftu. Draft został przerwany.</string>
   <string name="DraftAudioCue">Kiedy Słychać Dźwięk Draftu</string>
   <string name="DraftAudioStart">Start Draftu</string>
   <string name="DraftAudioYourTurn">Twoja Kolej</string>

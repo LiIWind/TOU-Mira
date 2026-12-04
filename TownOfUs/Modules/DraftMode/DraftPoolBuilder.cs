@@ -122,9 +122,10 @@ public sealed class DraftPlan
         var offers = Enumerable.Repeat<DraftSpreadOffer?>(null, activePicks).ToList();
         for (var i = 0; i < activePicks; i++)
         {
-            // Every remaining pick is equally likely to be hostile. Otherwise the first players would always be.
+            // Players choose their side from mixed hands. A side is only forced once every remaining pick is needed for
+            // the Impostors and Neutrals still missing.
             var deficit = deficits.Values.Sum();
-            if (Random.RandomRangeInt(0, Math.Max(1, remainingPicks - i)) >= deficit)
+            if (deficit < Math.Max(1, remainingPicks - i))
             {
                 continue;
             }
@@ -154,14 +155,6 @@ public sealed class DraftPlan
             .Where(copy => IsFaction(copy.Alignment, faction))
             .Sum(copy => copy.Weight);
         return Math.Max(0, RequiredSeats(faction) - pickedWeight);
-    }
-
-    /// <summary>
-    /// Whether some seat takes this faction as well as others, so that more of it may be picked than required.
-    /// </summary>
-    public bool HasMixedSeat(DraftFaction faction)
-    {
-        return _seats.Exists(seat => seat.Any(x => IsFaction(x, faction)) && !seat.All(x => IsFaction(x, faction)));
     }
 
     private int RequiredSeats(DraftFaction faction)

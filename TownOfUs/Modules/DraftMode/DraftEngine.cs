@@ -18,7 +18,8 @@ public static class DraftEngine
 
     // The cards need about this long to appear. The player gets the full time after that.
     private const float CardRevealTime = 1f;
-    private const float OptionalHostileOfferChance = 0.5f;
+    private const float HostileOfferChance = 0.45f;
+    private const int MaxHostileCards = 4;
     private const float DiversityPenalty = 0.3f;
 
     private static readonly Dictionary<int, DraftCopy> Picked = [];
@@ -195,7 +196,7 @@ public static class DraftEngine
         var concurrency = Math.Clamp(Opts.ConcurrentPicks, 1, 2);
         while (Active(session))
         {
-            PruneGone();
+            if (CancelIfSomeoneLeft()) yield break;
             var pending = DraftManager.States.Where(s => !s.HasPicked).Select(s => s.SlotNumber).OrderBy(x => x).ToList();
             if (pending.Count == 0) break;
 
@@ -249,7 +250,7 @@ public static class DraftEngine
     {
         while (Active(session) && batch.Any(IsOpen))
         {
-            PruneGone();
+            if (CancelIfSomeoneLeft()) yield break;
             foreach (var slot in batch.Where(IsOpen).ToList())
             {
                 var state = DraftManager.GetStateForSlot(slot);
@@ -277,39 +278,34 @@ public static class DraftEngine
 
     private static bool IsOpen(int slot) => DraftManager.GetStateForSlot(slot) is { HasPicked: false };
 
-    private static void PruneGone()
+    /// <summary>
+    /// A player who leaves in the middle of the draft cancels it for everyone, and the host starts a new one.
+    /// </summary>
+    /// <returns>True if the draft was cancelled.</returns>
+    private static bool CancelIfSomeoneLeft()
     {
-        foreach (var state in DraftManager.States.Where(s => DraftManager.IsPlayerGone(s.PlayerId)).ToList())
+        var gone = DraftManager.States.FirstOrDefault(s => DraftManager.IsPlayerGone(s.PlayerId));
+        if (gone == null)
         {
-            Drop(state.SlotNumber);
-        }
-    }
-
-    private static void Drop(int slot)
-    {
-        if (Picked.Remove(slot, out var pickedCopy) && pickedCopy.Weight > 1)
-        {
-            var extraSeats = pickedCopy.Weight - 1;
-            _plan.RemoveCrewSeats(extraSeats);
-            _doubleDraftCrewSlotsRemaining = Math.Max(0, _doubleDraftCrewSlotsRemaining - extraSeats);
+            return false;
         }
 
-        Offers.Remove(slot);
-        SpreadOffers.Remove(slot);
-        DraftManager.Remove(slot);
-        DraftNetworkHelper.BroadcastRemoveSlot(slot);
-        _plan.DropSeat([.. Picked.Values]);
-        RebuildPool();
-        Revalidate();
-    }
-
-    private static void RebuildPool()
-    {
-        _pool = [.. _basePool];
-        foreach (var copy in Picked.Values)
+        var name = MiscUtils.PlayerById(gone.PlayerId)?.Data?.PlayerName;
+        if (string.IsNullOrWhiteSpace(name))
         {
-            Take(copy);
+            name = GameData.Instance ? GameData.Instance.GetPlayerById(gone.PlayerId)?.PlayerName : null;
         }
+
+        MiscUtils.LogInfo(Events.TownOfUsEventHandlers.LogLevel.Info,
+            $"[DraftEngine] Player {gone.PlayerId} ({name}) left, cancelling the draft");
+
+        Cancel();
+        var message = string.IsNullOrWhiteSpace(name)
+            ? MiraLocaleManager.Get("TouDraftSomeoneLeftNotif", "A player left the draft. The draft was cancelled.")
+            : MiraLocaleManager.Get("TouDraftPlayerLeftNotif", "<player> left the draft. The draft was cancelled.")
+                .Replace("<player>", name);
+        DraftRpcs.RpcCreateNotif(PlayerControl.LocalPlayer, $"<b>{message}</b>");
+        return true;
     }
 
     private static void Take(DraftCopy copy)
@@ -386,29 +382,27 @@ public static class DraftEngine
             return Choose(factionChoices, Math.Min(Opts.OfferedRolesCount, maxOptions));
         }
 
-        var candidates = legal.Where(copy =>
-            !DraftPlan.IsFaction(copy.Alignment, DraftFaction.Impostor) &&
-            !DraftPlan.IsFaction(copy.Alignment, DraftFaction.Neutral)).ToList();
-        if (Random.value < OptionalHostileOfferChance)
-        {
-            var optionalFactionChoices = legal.Where(copy =>
-            {
-                var faction = DraftPlan.IsFaction(copy.Alignment, DraftFaction.Impostor)
-                    ? DraftFaction.Impostor
-                    : DraftFaction.Neutral;
-                return DraftPlan.IsFaction(copy.Alignment, faction) &&
-                       (_plan.RemainingSpreadNeed(picks, faction) == 0 || _plan.HasMixedSeat(faction));
-            }).ToList();
-            var nudge = Choose(optionalFactionChoices, 1).FirstOrDefault();
-            if (nudge != null)
-            {
-                candidates.Add(nudge);
-            }
-        }
-
+        // A mixed hand: Crewmate roles, and each hostile card (Impostor or Neutral) comes with its own chance,
+        // so the player chooses which side to be on. Only roles that still fit the plan are legal.
+        var candidates = legal.Where(copy => !IsHostile(copy)).ToList();
         if (candidates.Count > 0)
         {
-            return candidates;
+            var seen = Seen.GetValueOrDefault(slot) ?? [];
+            var count = Math.Max(1, Opts.OfferedRolesCount);
+            var hostile = legal.Where(copy => IsHostile(copy) && !seen.Contains(copy.RoleId)).ToList();
+            var maxHostile = Math.Min(hostile.Count, Math.Min(count, MaxHostileCards));
+            var hostileCount = maxHostile > 0 && Random.value < HostileOfferChance ? 1 : 0;
+            for (var i = 1; hostileCount > 0 && i < maxHostile; i++)
+            {
+                if (Random.value < HostileOfferChance)
+                {
+                    hostileCount++;
+                }
+            }
+
+            var hand = Choose(hostile, hostileCount);
+            hand.AddRange(Choose(candidates.Where(copy => !seen.Contains(copy.RoleId)).ToList(), count - hand.Count));
+            return hand.Count > 0 ? hand : candidates;
         }
 
         if (legal.Count == 0)
@@ -449,6 +443,10 @@ public static class DraftEngine
 
         return chosen;
     }
+
+    private static bool IsHostile(DraftCopy copy) =>
+        DraftPlan.IsFaction(copy.Alignment, DraftFaction.Impostor) ||
+        DraftPlan.IsFaction(copy.Alignment, DraftFaction.Neutral);
 
     private static void TopUp(List<DraftCopy> chosen, List<DraftCopy> source, int count)
     {
@@ -492,6 +490,13 @@ public static class DraftEngine
             {
                 DraftNetworkHelper.NotifyShuffleLimited(state.PlayerId);
             }
+        }
+
+        // The hostile cards must not always sit in the same place.
+        for (var i = chosen.Count - 1; i > 0; i--)
+        {
+            var j = Random.RandomRangeInt(0, i + 1);
+            (chosen[i], chosen[j]) = (chosen[j], chosen[i]);
         }
 
         seen.UnionWith(chosen.Select(x => x.RoleId));

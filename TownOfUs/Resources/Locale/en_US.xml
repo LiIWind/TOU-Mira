@@ -3902,6 +3902,8 @@ This change is permanent.</string>
   <string name="TouDraftRecapEnabled">Draft Mode Recap will display [recap].</string>
   <string name="TouDraftNotEnoughRolesNotif">There are not enough enabled roles to draft for [players] players. Enable more roles or change the draft limits.</string>
   <string name="TouDraftImpostorsLeftNotif">Every drafted Impostor has left. Start a new draft!</string>
+  <string name="TouDraftPlayerLeftNotif">&lt;player&gt; left the draft. The draft was cancelled.</string>
+  <string name="TouDraftSomeoneLeftNotif">A player left the draft. The draft was cancelled.</string>
   <string name="TouMultiplayerFreeplayWarning">Warning: Multiplayer Freeplay is enabled. The game will not end automatically.</string>
   <string name="TouNoGameEndWarning">Warning: No Game End is enabled. The game will not end automatically.</string>
   <string name="TownOfUsMira.Role.ProsecutorHasSpoken">The Prosecutor has spoken.</string>
