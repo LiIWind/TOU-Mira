@@ -15,8 +15,8 @@ public sealed class IcenbergOptions : AbstractRoleOptionGroup<IcenbergRole>
     [ModdedNumberOption("TouOptionIcenbergFreezeCooldown", 10f, 60f, 2.5f, MiraNumberSuffixes.Seconds)]
     public float FreezeCooldown { get; set; } = 25f;
 
-    [ModdedNumberOption("TouOptionIcenbergFreezeDuration", 1f, 8f, 0.5f, MiraNumberSuffixes.Seconds)]
-    public float FreezeDuration { get; set; } = 4f;
+    [ModdedNumberOption("TouOptionIcenbergFreezeDuration", 1f, 15f, 0.5f, MiraNumberSuffixes.Seconds)]
+    public float FreezeDuration { get; set; } = 7f;
 
     [ModdedToggleOption("TouOptionIcenbergBlizzard")]
     public bool BlizzardEnabled { get; set; } = true;

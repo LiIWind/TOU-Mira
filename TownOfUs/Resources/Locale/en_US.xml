@@ -4121,9 +4121,9 @@ No one can interact with you.</string>
   <string name="TownOfUsMira.Role.Icenberg.IntroBlurb">So cold... Yes?</string>
   <string name="TownOfUsMira.Role.Icenberg.MedDescription">Freeze players in place and kill everyone to win.</string>
   <string name="TownOfUsMira.Role.Icenberg.TabDescription">Freeze any player from anywhere on the map, and once per game freeze everyone at once. Be the last killer standing to win.</string>
-  <string name="TownOfUsMira.Role.Icenberg.WikiDescription">The Icenberg is a Neutral Killing role that wins by being the last killer alive. It can freeze any player from anywhere on the map: a frozen player cannot move, use abilities, vents, tasks or report bodies. Once per game it can call a Blizzard that freezes every other living player. Freezing ends when a meeting starts.</string>
+  <string name="TownOfUsMira.Role.Icenberg.WikiDescription">The Icenberg is a Neutral Killing role that wins by being the last killer alive. It can freeze any player from anywhere on the map: a frozen player slides on in the direction they were walking and cannot steer, use abilities, vents, tasks or report bodies. Once per game it can call a Blizzard that freezes every other living player. Freezing ends when a meeting starts.</string>
   <string name="TownOfUsMira.Role.IcenbergFreeze">Freeze</string>
-  <string name="TownOfUsMira.Role.IcenbergFreeze.WikiDescription">Choose a player from the list. They cannot move or do anything for a few seconds. Players who died this round stay on the list, but nothing happens to them. Closing the list without choosing does not start the cooldown.</string>
+  <string name="TownOfUsMira.Role.IcenbergFreeze.WikiDescription">Choose a player from the list. For a few seconds they slide on in the direction they were walking, cannot steer and cannot do anything. A player standing still stays in place. Players who died this round stay on the list, but nothing happens to them. Closing the list without choosing does not start the cooldown.</string>
   <string name="TownOfUsMira.Role.IcenbergBlizzard">Blizzard</string>
   <string name="TownOfUsMira.Role.IcenbergBlizzard.WikiDescription">Once per game, freeze every other living player at the same time. Shares its cooldown with Freeze.</string>
   <string name="TownOfUsMira.Role.IcenbergFreezeNotif">You froze [player]!</string>

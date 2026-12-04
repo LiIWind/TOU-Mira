@@ -29,7 +29,7 @@ public sealed class IcenbergFrozenModifier : DisabledModifier
     public override void OnActivate()
     {
         base.OnActivate();
-        StopInPlace(Player);
+        CaptureSlide();
 
         if (!Player.AmOwner)
         {
@@ -101,27 +101,27 @@ public sealed class IcenbergFrozenModifier : DisabledModifier
         return player && player!.HasModifier<IcenbergFrozenModifier>();
     }
 
-    public static void StopInPlace(PlayerControl player)
+    /// <summary>
+    /// The player slides on in the direction and at the speed they were moving when frozen.
+    /// Someone standing still stays where they are.
+    /// </summary>
+    public Vector2 SlideVelocity { get; private set; }
+
+    private void CaptureSlide()
     {
-        if (!player || player.MyPhysics == null)
+        var body = Player.MyPhysics?.body;
+        if (body == null || !CanBeHeld(Player) || body.velocity.sqrMagnitude < 0.01f)
         {
+            SlideVelocity = Vector2.zero;
             return;
         }
 
-        if (player.AmOwner && player.NetTransform)
-        {
-            player.NetTransform.Halt();
-        }
-
-        if (player.MyPhysics.body != null && CanBeHeld(player))
-        {
-            player.MyPhysics.body.velocity = Vector2.zero;
-        }
+        SlideVelocity = body.velocity;
     }
 
     /// <summary>
     /// Vents, ladders and moving platforms run their own movement; stopping them half way would leave the
-    /// player stuck in a wall or in the air, so those finish normally.
+    /// player stuck in a wall or in the air, so those finish normally and the slide does not touch them.
     /// </summary>
     public static bool CanBeHeld(PlayerControl player)
     {

@@ -1,4 +1,5 @@
 using HarmonyLib;
+using MiraAPI.Modifiers;
 using TownOfUs.Modifiers.Neutral;
 using TownOfUs.Modules;
 using TownOfUs.Modules.ControlSystem;
@@ -47,10 +48,11 @@ public static class IcenbergPatches
         // Other clients follow the owner's position, so only the client that moves this player holds it.
         var movedHere = player.AmOwner || ParasiteControlState.IsControlled(player.PlayerId, out _) ||
                         PuppeteerControlState.IsControlled(player.PlayerId, out _);
-        if (movedHere && IcenbergFrozenModifier.IsFrozen(player) && IcenbergFrozenModifier.CanBeHeld(player) &&
-            __instance.body != null)
+        if (movedHere && IcenbergFrozenModifier.CanBeHeld(player) && __instance.body != null &&
+            player.TryGetModifier<IcenbergFrozenModifier>(out var frozen))
         {
-            __instance.body.velocity = UnityEngine.Vector2.zero;
+            // Walls still stop the slide, because the physics step handles the collision.
+            __instance.body.velocity = frozen.SlideVelocity;
         }
     }
 }
