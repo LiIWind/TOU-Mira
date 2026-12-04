@@ -1,4 +1,6 @@
 ﻿using MiraAPI.GameOptions;
+using MiraAPI.Modifiers;
+using TownOfUs.Modifiers.Impostor;
 using TownOfUs.Modules;
 using TownOfUs.Options.Modifiers;
 using UnityEngine;
@@ -51,7 +53,7 @@ public sealed class ImmovableModifier : UniversalGameModifier, IWikiDiscoverable
     {
         base.FixedUpdate();
 
-        if (Player.HasDied() || !Player.CanMove)
+        if (Player.HasDied() || !Player.CanMove || Player.HasModifier<NoclipModifier>())
         {
             return;
         }

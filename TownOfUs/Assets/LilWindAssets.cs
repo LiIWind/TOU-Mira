@@ -26,6 +26,8 @@ public static class LilWindAssets
     public static LoadableAsset<Sprite> RouletteIcon { get; } = Icon("RouletteIcon");
     public static LoadableAsset<Sprite> IcenbergIcon { get; } = Icon("IcenbergIcon");
     public static LoadableAsset<Sprite> KamikazeIcon { get; } = Icon("KamikazeIcon");
+    public static LoadableAsset<Sprite> FalconIcon { get; } = Icon("Falcon");
+    public static LoadableAsset<Sprite> NoclipIcon { get; } = Icon("Noclip");
 
     public static LoadableAsset<Sprite> AlertSendButton { get; } = Button("AlertSendButton");
     public static LoadableAsset<Sprite> RoulettePullButton { get; } = Button("RoulettePullButton");
@@ -33,6 +35,8 @@ public static class LilWindAssets
     public static LoadableAsset<Sprite> IcenbergFreezeButton { get; } = Button("IcenbergFreezeButton");
     public static LoadableAsset<Sprite> IcenbergBlizzardButton { get; } = Button("IcenbergBlizzardButton");
     public static LoadableAsset<Sprite> KamikazeDetonateButton { get; } = Button("KamikazeDetonateButton");
+    public static LoadableAsset<Sprite> FalconWingmanButton { get; } = Button("Falcon");
+    public static LoadableAsset<Sprite> NoclipButton { get; } = Button("Noclip");
 
     private static LoadableAsset<Sprite> KillButton(string role) =>
         new LoadableResourceAsset($"{Path}.Kill.{role}KillButton.png", TownOfUsPlugin.TouAssembly, ButtonPpu);

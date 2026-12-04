@@ -574,7 +574,8 @@ public static class TimeLordRewindSystem
         var lp = PlayerControl.LocalPlayer;
 
         // Only record snapshots when player is alive (not dead/ghost)
-        if (lp.Data.IsDead || lp.Data.Role is IRewindImmune { IgnoredByRecording: true })
+        // and not walking through walls, as a rewind could end inside one
+        if (lp.Data.IsDead || lp.Data.Role is IRewindImmune { IgnoredByRecording: true } || lp.HasModifier<NoclipModifier>())
         {
             return;
         }

@@ -4150,4 +4150,29 @@ No one can interact with you.</string>
   <string name="TouOptionKamikazeDetonateRadius">Blast Radius</string>
   <string name="TouOptionKamikazeMaxKills">Max Kills In Blast</string>
   <string name="TouOptionKamikazeCanVent">Kamikaze Can Vent</string>
+
+  <!-- Falcon - Crewmate Investigative -->
+  <string name="TownOfUsMira.Role.Falcon">Falcon</string>
+  <string name="TownOfUsMira.Role.Falcon.IntroBlurb">See more!</string>
+  <string name="TownOfUsMira.Role.Falcon.MedDescription">Use your friend to get more information.</string>
+  <string name="TownOfUsMira.Role.Falcon.TabDescription">Send out your Wingman to see a larger part of the map for a short time.</string>
+  <string name="TownOfUsMira.Role.Falcon.WikiDescription">The Falcon is a Crewmate Investigative role that can zoom out for a few seconds and see everything around it, even through walls.</string>
+  <string name="TownOfUsMira.Role.FalconWingman">Wingman</string>
+  <string name="TownOfUsMira.Role.FalconWingman.WikiDescription">Zoom out and see through walls for a few seconds. Cannot be used while the lights are sabotaged, and a lights sabotage ends it early.</string>
+  <string name="TouOptionFalconWingmanCooldown">Wingman Cooldown</string>
+  <string name="TouOptionFalconWingmanDuration">Wingman Duration</string>
+  <string name="TouOptionFalconMaxWingmans">Max Wingman Uses</string>
+  <string name="TouOptionFalconWingmanRange">Wingman Range</string>
+
+  <!-- Noclip - Impostor Concealing -->
+  <string name="TownOfUsMira.Role.Noclip">Noclip</string>
+  <string name="TownOfUsMira.Role.Noclip.IntroBlurb">Walk through walls and kill your enemies</string>
+  <string name="TownOfUsMira.Role.Noclip.MedDescription">Use your power to surprise your enemies.</string>
+  <string name="TownOfUsMira.Role.Noclip.TabDescription">Walk through walls for a short time to surprise your enemies.</string>
+  <string name="TownOfUsMira.Role.Noclip.WikiDescription">The Noclip is an Impostor Concealing role that can walk through walls for a short time.</string>
+  <string name="TownOfUsMira.Role.NoclipAbility">Noclip</string>
+  <string name="TownOfUsMira.Role.NoclipAbility.WikiDescription">Walk through walls for a few seconds. If you are still inside a wall or outside the map when it ends, you go back to where you used it.</string>
+  <string name="TouOptionNoclipCooldown">Noclip Cooldown</string>
+  <string name="TouOptionNoclipDuration">Noclip Duration</string>
+  <string name="TouOptionNoclipCanVent">Noclip Can Vent</string>
 </resources>
