@@ -18,8 +18,7 @@ public static class DraftEngine
 
     // The cards need about this long to appear. The player gets the full time after that.
     private const float CardRevealTime = 1f;
-    private const float HostileOfferChance = 0.45f;
-    private const int MaxHostileCards = 4;
+    private const float OptionalHostileOfferChance = 0.5f;
     private const float DiversityPenalty = 0.3f;
 
     private static readonly Dictionary<int, DraftCopy> Picked = [];
@@ -382,27 +381,29 @@ public static class DraftEngine
             return Choose(factionChoices, Math.Min(Opts.OfferedRolesCount, maxOptions));
         }
 
-        // A mixed hand: Crewmate roles, and each hostile card (Impostor or Neutral) comes with its own chance,
-        // so the player chooses which side to be on. Only roles that still fit the plan are legal.
-        var candidates = legal.Where(copy => !IsHostile(copy)).ToList();
+        var candidates = legal.Where(copy =>
+            !DraftPlan.IsFaction(copy.Alignment, DraftFaction.Impostor) &&
+            !DraftPlan.IsFaction(copy.Alignment, DraftFaction.Neutral)).ToList();
+        if (Random.value < OptionalHostileOfferChance)
+        {
+            var optionalFactionChoices = legal.Where(copy =>
+            {
+                var faction = DraftPlan.IsFaction(copy.Alignment, DraftFaction.Impostor)
+                    ? DraftFaction.Impostor
+                    : DraftFaction.Neutral;
+                return DraftPlan.IsFaction(copy.Alignment, faction) &&
+                       (_plan.RemainingSpreadNeed(picks, faction) == 0 || _plan.HasMixedSeat(faction));
+            }).ToList();
+            var nudge = Choose(optionalFactionChoices, 1).FirstOrDefault();
+            if (nudge != null)
+            {
+                candidates.Add(nudge);
+            }
+        }
+
         if (candidates.Count > 0)
         {
-            var seen = Seen.GetValueOrDefault(slot) ?? [];
-            var count = Math.Max(1, Opts.OfferedRolesCount);
-            var hostile = legal.Where(copy => IsHostile(copy) && !seen.Contains(copy.RoleId)).ToList();
-            var maxHostile = Math.Min(hostile.Count, Math.Min(count, MaxHostileCards));
-            var hostileCount = maxHostile > 0 && Random.value < HostileOfferChance ? 1 : 0;
-            for (var i = 1; hostileCount > 0 && i < maxHostile; i++)
-            {
-                if (Random.value < HostileOfferChance)
-                {
-                    hostileCount++;
-                }
-            }
-
-            var hand = Choose(hostile, hostileCount);
-            hand.AddRange(Choose(candidates.Where(copy => !seen.Contains(copy.RoleId)).ToList(), count - hand.Count));
-            return hand.Count > 0 ? hand : candidates;
+            return candidates;
         }
 
         if (legal.Count == 0)
@@ -443,10 +444,6 @@ public static class DraftEngine
 
         return chosen;
     }
-
-    private static bool IsHostile(DraftCopy copy) =>
-        DraftPlan.IsFaction(copy.Alignment, DraftFaction.Impostor) ||
-        DraftPlan.IsFaction(copy.Alignment, DraftFaction.Neutral);
 
     private static void TopUp(List<DraftCopy> chosen, List<DraftCopy> source, int count)
     {
@@ -490,13 +487,6 @@ public static class DraftEngine
             {
                 DraftNetworkHelper.NotifyShuffleLimited(state.PlayerId);
             }
-        }
-
-        // The hostile cards must not always sit in the same place.
-        for (var i = chosen.Count - 1; i > 0; i--)
-        {
-            var j = Random.RandomRangeInt(0, i + 1);
-            (chosen[i], chosen[j]) = (chosen[j], chosen[i]);
         }
 
         seen.UnionWith(chosen.Select(x => x.RoleId));
