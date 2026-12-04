@@ -102,6 +102,7 @@ public static class TownOfUsColors
     public static Color Plaguebearer => new Color32(230, 255, 179, 255);
     public static Color Pestilence => new Color32(77, 77, 77, 255);
     public static Color Medusa => new Color32(120, 62, 220, 255);
+    public static Color Icenberg => new Color32(0, 120, 255, 255);
     public static Color Vampire => new Color32(163, 41, 41, 255);
     public static Color Werewolf => new Color32(168, 102, 41, 255);
 

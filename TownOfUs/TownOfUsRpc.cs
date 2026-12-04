@@ -182,6 +182,13 @@ public enum TownOfUsRpc : uint
 
     // Draft Mode, added later
     DraftRemoveSlot,
+
+    // Icenberg
+    IcenbergFreeze,
+    IcenbergBlizzard,
+
+    // Kamikaze
+    KamikazeBlast,
 }
 
 internal enum TownOfUsInternalRpc : uint

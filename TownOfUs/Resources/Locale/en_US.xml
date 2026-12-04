@@ -4115,4 +4115,39 @@ No one can interact with you.</string>
   <string name="TownOfUsMira.Role.AlertBannerTitle">ALERT</string>
   <string name="TouOptionAlertMaxCharacters">Max Characters Per Message</string>
   <string name="TouOptionAlertDuration">Message Duration</string>
+
+  <!-- Icenberg - Neutral Killing -->
+  <string name="TownOfUsMira.Role.Icenberg">Icenberg</string>
+  <string name="TownOfUsMira.Role.Icenberg.IntroBlurb">So cold... Yes?</string>
+  <string name="TownOfUsMira.Role.Icenberg.MedDescription">Freeze players in place and kill everyone to win.</string>
+  <string name="TownOfUsMira.Role.Icenberg.TabDescription">Freeze any player from anywhere on the map, and once per game freeze everyone at once. Be the last killer standing to win.</string>
+  <string name="TownOfUsMira.Role.Icenberg.WikiDescription">The Icenberg is a Neutral Killing role that wins by being the last killer alive. It can freeze any player from anywhere on the map: a frozen player cannot move, use abilities, vents, tasks or report bodies. Once per game it can call a Blizzard that freezes every other living player. Freezing ends when a meeting starts.</string>
+  <string name="TownOfUsMira.Role.IcenbergFreeze">Freeze</string>
+  <string name="TownOfUsMira.Role.IcenbergFreeze.WikiDescription">Choose a player from the list. They cannot move or do anything for a few seconds. Players who died this round stay on the list, but nothing happens to them. Closing the list without choosing does not start the cooldown.</string>
+  <string name="TownOfUsMira.Role.IcenbergBlizzard">Blizzard</string>
+  <string name="TownOfUsMira.Role.IcenbergBlizzard.WikiDescription">Once per game, freeze every other living player at the same time. Shares its cooldown with Freeze.</string>
+  <string name="TownOfUsMira.Role.IcenbergFreezeNotif">You froze [player]!</string>
+  <string name="TownOfUsMira.Role.IcenbergBlizzardNotif">Blizzard! Everyone is frozen.</string>
+  <string name="TownOfUsMira.Role.IcenbergFrozen">Frozen</string>
+  <string name="TownOfUsMira.Role.IcenbergFrozenDescription">You are frozen!</string>
+  <string name="TouOptionIcenbergKillCooldown">Kill Cooldown</string>
+  <string name="TouOptionIcenbergFreezeCooldown">Freeze Cooldown</string>
+  <string name="TouOptionIcenbergFreezeDuration">Freeze Duration</string>
+  <string name="TouOptionIcenbergBlizzard">Blizzard (Freeze Everyone Once)</string>
+  <string name="TouOptionIcenbergCanVent">Icenberg Can Vent</string>
+  <string name="TouOptionIcenbergImpostorVision">Icenberg Has Impostor Vision</string>
+
+  <!-- Kamikaze - Impostor Killing -->
+  <string name="TownOfUsMira.Role.Kamikaze">Kamikaze</string>
+  <string name="TownOfUsMira.Role.Kamikaze.IntroBlurb">Sacrifice yourself for a greater purpose</string>
+  <string name="TownOfUsMira.Role.Kamikaze.MedDescription">Kill normally, or blow yourself up to take nearby players with you.</string>
+  <string name="TownOfUsMira.Role.Kamikaze.TabDescription">Kill Crewmates and blow yourself up at the right moment, killing the players around you.</string>
+  <string name="TownOfUsMira.Role.Kamikaze.WikiDescription">The Kamikaze is an Impostor Killing role that kills like a normal Impostor, but can also blow itself up. The blast kills players around it, Impostors included, and the Kamikaze always dies with it.</string>
+  <string name="TownOfUsMira.Role.KamikazeDetonate">Detonate</string>
+  <string name="TownOfUsMira.Role.KamikazeDetonate.WikiDescription">Blow yourself up on the spot. Up to [maxKills] random players in the blast radius die with you. Shields and protections still save players, but not the Kamikaze.</string>
+  <string name="DiedToKamikazeBlast">Blown Up By A Kamikaze</string>
+  <string name="TouOptionKamikazeDetonateCooldown">Detonate Cooldown</string>
+  <string name="TouOptionKamikazeDetonateRadius">Blast Radius</string>
+  <string name="TouOptionKamikazeMaxKills">Max Kills In Blast</string>
+  <string name="TouOptionKamikazeCanVent">Kamikaze Can Vent</string>
 </resources>
