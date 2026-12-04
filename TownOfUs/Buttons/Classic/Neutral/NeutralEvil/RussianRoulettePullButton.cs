@@ -144,10 +144,9 @@ public sealed class RussianRoulettePullButton : TownOfUsRoleButton<RussianRoulet
             return;
         }
 
-        // The cylinder spins for a while: a target who got out of reach, or a Russian Roulette who was hacked or
-        // went into a vent in the meantime, turns the shot into a blank.
-        var cannotShoot = local.inVent || local.HasModifier<DisabledModifier>(x => !x.CanUseAbilities);
-        if (outcome is RouletteOutcome.KillTarget && (cannotShoot || !CanStillHit(local, target)))
+        // The shot was fired at the click, so a target who walked away still dies. Only a target who cannot be killed
+        // any more (dead, gone, hidden in a vent) turns it into a blank.
+        if (outcome is RouletteOutcome.KillTarget && !CanStillHit(target))
         {
             outcome = RouletteOutcome.Blank;
         }
@@ -188,9 +187,8 @@ public sealed class RussianRoulettePullButton : TownOfUsRoleButton<RussianRoulet
         }
     }
 
-    private bool CanStillHit(PlayerControl shooter, PlayerControl target)
+    private static bool CanStillHit(PlayerControl target)
     {
-        return target != null && target && !target.HasDied() && !target.Data.Disconnected && !target.inVent &&
-               Helpers.GetClosestPlayers(shooter, Distance, false).Contains(target);
+        return target != null && target && !target.HasDied() && !target.Data.Disconnected && !target.inVent;
     }
 }
