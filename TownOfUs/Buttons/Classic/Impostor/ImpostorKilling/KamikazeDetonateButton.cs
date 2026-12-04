@@ -12,7 +12,7 @@ public sealed class KamikazeDetonateButton : TownOfUsRoleButton<KamikazeRole>
     public override Color TextOutlineColor => TownOfUsColors.Impostor;
     public override float Cooldown => Math.Max(OptionGroupSingleton<KamikazeOptions>.Instance.DetonateCooldown, 0.01f);
     public override float InitialCooldown => Cooldown;
-    public override LoadableAsset<Sprite> Sprite => TouImpAssets.DetonatingSprite;
+    public override LoadableAsset<Sprite> Sprite => LilWindAssets.KamikazeDetonateButton;
 
     public override bool CanUse()
     {

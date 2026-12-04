@@ -15,7 +15,7 @@ public sealed class IcenbergFreezeButton : TownOfUsRoleButton<IcenbergRole>
     public override BaseKeybind Keybind => Keybinds.SecondaryAction;
     public override Color TextOutlineColor => TownOfUsColors.Icenberg;
     public override float Cooldown => Math.Clamp(OptionGroupSingleton<IcenbergOptions>.Instance.FreezeCooldown + MapCooldown, 5f, 120f);
-    public override LoadableAsset<Sprite> Sprite => TouImpAssets.FreezeSprite;
+    public override LoadableAsset<Sprite> Sprite => LilWindAssets.IcenbergFreezeButton;
     public override ButtonLocation Location => ButtonLocation.BottomRight;
     public override bool ShouldPauseInVent => false;
 

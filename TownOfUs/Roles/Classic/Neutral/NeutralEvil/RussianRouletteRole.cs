@@ -36,11 +36,11 @@ public sealed class RussianRouletteRole(IntPtr cppPtr)
 
     public CustomRoleConfiguration Configuration => new(this)
     {
-        IconTmp = TmpSpriteUtils.CreateSpriteAsset(TouRoleIcons.Sheriff, "TouMira.Role.Neutral.RussianRoulette", 1.45f),
+        IconTmp = TmpSpriteUtils.CreateSpriteAsset(LilWindAssets.RouletteIcon, "TouMira.Role.Neutral.RussianRoulette", 1.45f),
         CanUseVent = OptionGroupSingleton<RussianRouletteOptions>.Instance.CanVent,
         IntroSound = TouAudio.SheriffIntroSound,
         OptionsScreenshot = TouBanners.NeutralRoleBanner,
-        Icon = TouRoleIcons.Sheriff,
+        Icon = LilWindAssets.RouletteIcon,
         GhostRole = (RoleTypes)RoleId.Get<NeutralGhostRole>()
     };
 
@@ -60,7 +60,7 @@ public sealed class RussianRouletteRole(IntPtr cppPtr)
         new(MiraLocaleManager.Get("TownOfUsMira.Role.RussianRoulettePull", "Pull Trigger"),
             MiraLocaleManager.Get("MiraApi.AbilityType.Interaction"),
             MiraLocaleManager.Get("TownOfUsMira.Role.RussianRoulettePull.WikiDescription"),
-            TouCrewAssets.SheriffShootSprite)
+            LilWindAssets.RoulettePullButton)
     ];
 
     public bool ProgressOnName(bool localDead, bool inMeeting, bool amOwner, out string progress)
@@ -195,7 +195,7 @@ public sealed class RussianRouletteRole(IntPtr cppPtr)
 
         var notif = Helpers.CreateAndShowNotification(
             $"<b>{TownOfUsColors.RussianRoulette.ToTextColor()}{MiraLocaleManager.Get("TownOfUsMira.Role.RussianRouletteTargetClick")}</color></b>",
-            Color.white, new Vector3(0f, 1f, -20f), spr: TouRoleIcons.Sheriff);
+            Color.white, new Vector3(0f, 1f, -20f), spr: LilWindAssets.RouletteIcon);
         notif.AdjustNotification();
     }
 

@@ -13,7 +13,7 @@ public sealed class IcenbergKillButton : TownOfUsKillRoleButton<IcenbergRole, Pl
     public override BaseKeybind Keybind => Keybinds.PrimaryAction;
     public override Color TextOutlineColor => TownOfUsColors.Icenberg;
     public override float Cooldown => Math.Clamp(OptionGroupSingleton<IcenbergOptions>.Instance.KillCooldown + MapCooldown, 5f, 120f);
-    public override LoadableAsset<Sprite> Sprite => TouNeutAssets.JuggKillSprite;
+    public override LoadableAsset<Sprite> Sprite => LilWindAssets.IcenbergKillButton;
     public override bool ShouldPauseInVent => false;
 
     public void SetDiseasedTimer(float multiplier)

@@ -27,8 +27,8 @@ public sealed class AlertRole(IntPtr cppPtr) : CrewmateRole(cppPtr), ITownOfUsRo
 
     public CustomRoleConfiguration Configuration => new(this)
     {
-        IconTmp = TmpSpriteUtils.CreateSpriteAsset(TouRoleIcons.Noisemaker, "TouMira.Role.Crewmate.Alert", 1.45f),
-        Icon = TouRoleIcons.Noisemaker,
+        IconTmp = TmpSpriteUtils.CreateSpriteAsset(LilWindAssets.AlertIcon, "TouMira.Role.Crewmate.Alert", 1.45f),
+        Icon = LilWindAssets.AlertIcon,
         OptionsScreenshot = TouBanners.CrewmateRoleBanner,
         IntroSound = TouAudio.NoisemakerIntroSound
     };
@@ -39,7 +39,7 @@ public sealed class AlertRole(IntPtr cppPtr) : CrewmateRole(cppPtr), ITownOfUsRo
         new(MiraLocaleManager.Get("TownOfUsMira.Role.AlertSend", "Announce"),
             MiraLocaleManager.Get("MiraApi.AbilityType.Basic"),
             MiraLocaleManager.Get("TownOfUsMira.Role.AlertSend.WikiDescription"),
-            TouCrewAssets.AlertSprite)
+            LilWindAssets.AlertSendButton)
     ];
 
     /// <summary>

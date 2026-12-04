@@ -32,8 +32,8 @@ public sealed class KamikazeRole(IntPtr cppPtr)
 
     public CustomRoleConfiguration Configuration => new(this)
     {
-        IconTmp = TmpSpriteUtils.CreateSpriteAsset(TouRoleIcons.Bomber, "TouMira.Role.Impostor.Kamikaze", 1.45f),
-        Icon = TouRoleIcons.Bomber,
+        IconTmp = TmpSpriteUtils.CreateSpriteAsset(LilWindAssets.KamikazeIcon, "TouMira.Role.Impostor.Kamikaze", 1.45f),
+        Icon = LilWindAssets.KamikazeIcon,
         IntroSound = TouAudio.ExplodeIntro,
         OptionsScreenshot = TouBanners.ImpostorRoleBanner,
         CanUseVent = OptionGroupSingleton<KamikazeOptions>.Instance.CanVent
@@ -50,7 +50,7 @@ public sealed class KamikazeRole(IntPtr cppPtr)
                     MiraLocaleManager.Get("MiraApi.AbilityType.Radius"),
                     MiraLocaleManager.Get($"TownOfUsMira.Role.{IdPart}Detonate.WikiDescription").Replace("<maxKills>",
                         $"{(int)OptionGroupSingleton<KamikazeOptions>.Instance.MaxKills}"),
-                    TouImpAssets.DetonatingSprite)
+                    LilWindAssets.KamikazeDetonateButton)
             ];
         }
     }

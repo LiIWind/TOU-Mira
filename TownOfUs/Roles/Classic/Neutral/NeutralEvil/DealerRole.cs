@@ -47,9 +47,9 @@ public sealed class DealerRole(IntPtr cppPtr)
 
     public CustomRoleConfiguration Configuration => new(this)
     {
-        IconTmp = TmpSpriteUtils.CreateSpriteAsset(TouRoleIcons.Mercenary, "TouMira.Role.Neutral.Dealer", 1.45f),
+        IconTmp = TmpSpriteUtils.CreateSpriteAsset(LilWindAssets.DealerIcon, "TouMira.Role.Neutral.Dealer", 1.45f),
         IntroSound = TouAudio.ToppatIntroSound,
-        Icon = TouRoleIcons.Mercenary,
+        Icon = LilWindAssets.DealerIcon,
         OptionsScreenshot = TouBanners.NeutralRoleBanner,
         GhostRole = (RoleTypes)RoleId.Get<NeutralGhostRole>()
     };
@@ -64,7 +64,7 @@ public sealed class DealerRole(IntPtr cppPtr)
                 new(MiraLocaleManager.Get($"TownOfUsMira.Role.{IdPart}Bet", "Bet"),
                     MiraLocaleManager.Get("MiraApi.AbilityType.SelectiveMeeting"),
                     MiraLocaleManager.Get($"TownOfUsMira.Role.{IdPart}Bet.WikiDescription"),
-                    TouNeutAssets.BribeSprite)
+                    LilWindAssets.DealerIcon)
             ];
         }
     }
@@ -506,7 +506,7 @@ public sealed class DealerRole(IntPtr cppPtr)
     private static void ShowNotification(string message)
     {
         var notif = Helpers.CreateAndShowNotification(
-            $"<b>{message}</b>", Color.white, new Vector3(0f, 1f, -20f), spr: TouRoleIcons.Mercenary);
+            $"<b>{message}</b>", Color.white, new Vector3(0f, 1f, -20f), spr: LilWindAssets.DealerIcon);
         notif.AdjustNotification();
     }
 }

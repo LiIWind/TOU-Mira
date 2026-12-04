@@ -44,7 +44,7 @@ public sealed class IcenbergFrozenModifier : DisabledModifier
         SetOverlay(true);
         var notif = Helpers.CreateAndShowNotification(
             $"<b>{FrostColor.ToTextColor()}{GetDescription()}</color></b>", Color.white,
-            new Vector3(0f, 1f, -20f), spr: TouRoleIcons.Juggernaut);
+            new Vector3(0f, 1f, -20f), spr: LilWindAssets.IcenbergIcon);
         notif.AdjustNotification();
     }
 

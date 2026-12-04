@@ -22,7 +22,7 @@ public sealed class RussianRoulettePullButton : TownOfUsRoleButton<RussianRoulet
     public override BaseKeybind Keybind => Keybinds.PrimaryAction;
     public override Color TextOutlineColor => TownOfUsColors.RussianRoulette;
     public override float Cooldown => Math.Clamp(OptionGroupSingleton<RussianRouletteOptions>.Instance.PullCooldown + MapCooldown, 5f, 120f);
-    public override LoadableAsset<Sprite> Sprite => LegacyAssets.IsLegacy ? LegacyVanillaAssets.KillSprite : TouCrewAssets.SheriffShootSprite;
+    public override LoadableAsset<Sprite> Sprite => LegacyAssets.IsLegacy ? LegacyVanillaAssets.KillSprite : LilWindAssets.RoulettePullButton;
 
     private bool _animating;
 
@@ -175,7 +175,7 @@ public sealed class RussianRoulettePullButton : TownOfUsRoleButton<RussianRoulet
             default:
                 var notif = Helpers.CreateAndShowNotification(
                     $"<b>{TownOfUsColors.RussianRoulette.ToTextColor()}{MiraLocaleManager.Get("TownOfUsMira.Role.RussianRouletteBlank")}</color></b>",
-                    Color.white, new Vector3(0f, 1f, -20f), spr: TouRoleIcons.Sheriff);
+                    Color.white, new Vector3(0f, 1f, -20f), spr: LilWindAssets.RouletteIcon);
                 notif.AdjustNotification();
 
                 if (target != null && target)

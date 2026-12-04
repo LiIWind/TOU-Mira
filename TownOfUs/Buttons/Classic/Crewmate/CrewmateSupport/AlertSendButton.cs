@@ -16,7 +16,7 @@ public sealed class AlertSendButton : TownOfUsRoleButton<AlertRole>
     public override Color TextOutlineColor => TownOfUsColors.Alert;
     public override float Cooldown => 10f;
     public override int MaxUses => 1;
-    public override LoadableAsset<Sprite> Sprite => TouCrewAssets.AlertSprite;
+    public override LoadableAsset<Sprite> Sprite => LilWindAssets.AlertSendButton;
 
     // The use is only spent once the message has been sent, not when the window opens.
     public override void ClickHandler()

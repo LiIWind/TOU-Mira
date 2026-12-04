@@ -52,14 +52,14 @@ public sealed class IcenbergRole(IntPtr cppPtr)
                 new(MiraLocaleManager.Get($"TownOfUsMira.Role.{IdPart}Freeze", "Freeze"),
                     MiraLocaleManager.Get("MiraApi.AbilityType.Menu"),
                     MiraLocaleManager.Get($"TownOfUsMira.Role.{IdPart}Freeze.WikiDescription"),
-                    TouImpAssets.FreezeSprite)
+                    LilWindAssets.IcenbergFreezeButton)
             ];
             if (OptionGroupSingleton<IcenbergOptions>.Instance.BlizzardEnabled)
             {
                 list.Add(new(MiraLocaleManager.Get($"TownOfUsMira.Role.{IdPart}Blizzard", "Blizzard"),
                     MiraLocaleManager.Get("MiraApi.AbilityType.Basic"),
                     MiraLocaleManager.Get($"TownOfUsMira.Role.{IdPart}Blizzard.WikiDescription"),
-                    TouImpAssets.FreezeSprite));
+                    LilWindAssets.IcenbergBlizzardButton));
             }
             return list;
         }
@@ -71,10 +71,10 @@ public sealed class IcenbergRole(IntPtr cppPtr)
 
     public CustomRoleConfiguration Configuration => new(this)
     {
-        IconTmp = TmpSpriteUtils.CreateSpriteAsset(TouRoleIcons.Juggernaut, "TouMira.Role.Neutral.Icenberg", 1.45f),
+        IconTmp = TmpSpriteUtils.CreateSpriteAsset(LilWindAssets.IcenbergIcon, "TouMira.Role.Neutral.Icenberg", 1.45f),
         CanUseVent = OptionGroupSingleton<IcenbergOptions>.Instance.CanVent,
         IntroSound = TouAudio.PhantomIntroSound,
-        Icon = TouRoleIcons.Juggernaut,
+        Icon = LilWindAssets.IcenbergIcon,
         OptionsScreenshot = TouBanners.NeutralRoleBanner,
         GhostRole = (RoleTypes)RoleId.Get<NeutralGhostRole>()
     };
@@ -209,7 +209,7 @@ public sealed class IcenbergRole(IntPtr cppPtr)
     private static void ShowNotification(string message)
     {
         var notif = Helpers.CreateAndShowNotification($"<b>{message}</b>", Color.white, new Vector3(0f, 1f, -20f),
-            spr: TouRoleIcons.Juggernaut);
+            spr: LilWindAssets.IcenbergIcon);
         notif.AdjustNotification();
     }
 }
