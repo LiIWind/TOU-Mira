@@ -85,7 +85,10 @@ public sealed class CrewpostorModifier : AllianceGameModifier, IWikiDiscoverable
             var randomTarget = filtered[rnd.Next(0, filtered.Count)];
 
             var imps = Helpers.GetAlivePlayers().Where(x => x.IsImpostor());
-            if (OptionGroupSingleton<CrewpostorOptions>.Instance.CrewpostorReplacesImpostor.Value && imps.Count() > 1)
+            // In the draft the impostors picked their roles themselves, so none of them is replaced.
+            var drafted = OptionGroupSingleton<RoleOptions>.Instance.CurrentRoleDistribution() is RoleDistribution.Draft;
+            if (OptionGroupSingleton<CrewpostorOptions>.Instance.CrewpostorReplacesImpostor.Value && imps.Count() > 1 &&
+                !drafted)
             {
                 var textlognotfound = $"Replacing an impostor with a crewmate. Impostors: {imps.Count()}.";
                 MiscUtils.LogInfo(TownOfUsEventHandlers.LogLevel.Error, textlognotfound);

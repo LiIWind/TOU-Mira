@@ -72,6 +72,17 @@ public static class DraftRpcs
         DraftSidebarManager.Deactivate();
     }
 
+    /// <summary>
+    /// Removes the seat of a player who left. The host has already done it.
+    /// </summary>
+    [MethodRpc((uint)TownOfUsRpc.DraftRemoveSlot)]
+    public static void RpcRemoveSlot(PlayerControl sender, int slot)
+    {
+        if (!FromHost(sender) || AmongUsClient.Instance.AmHost || !DraftManager.IsDraftActive) return;
+
+        DraftManager.Remove(slot);
+    }
+
     [MethodRpc((uint)TownOfUsRpc.DraftCreateNotif)]
     public static void RpcCreateNotif(PlayerControl sender, string message)
     {
@@ -117,7 +128,16 @@ public static class DraftRpcs
         }
 
         DraftStatusOverlay.SetState(OverlayState.BackgroundOnly);
-        DraftRecapScreen.Show(entries, mode, onComplete: () => DraftManager.Reset(cancelledBeforeCompletion: false));
+
+        // A lagging client can still be on this recap when the host has already started the next draft.
+        var generation = DraftManager.Generation;
+        DraftRecapScreen.Show(entries, mode, onComplete: () =>
+        {
+            if (DraftManager.Generation == generation)
+            {
+                DraftManager.Reset(cancelledBeforeCompletion: false);
+            }
+        });
     }
 }
 
@@ -371,6 +391,11 @@ public static class DraftNetworkHelper
     public static void BroadcastCancelDraft()
     {
         DraftRpcs.RpcCancelDraft(PlayerControl.LocalPlayer);
+    }
+
+    public static void BroadcastRemoveSlot(int slot)
+    {
+        DraftRpcs.RpcRemoveSlot(PlayerControl.LocalPlayer, slot);
     }
 
     public static void BroadcastRecap(List<RecapEntry> entries, DraftRecapMode mode)

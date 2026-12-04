@@ -55,7 +55,7 @@ public sealed class DraftShuffleButton : TownOfUsButton
     public override bool CanUse()
     {
         var state = DraftManager.GetStateForPlayer(PlayerControl.LocalPlayer.PlayerId);
-        return state != null && state.IsPickingNow && DraftManager.IsDraftActive && !Disabled && MaxUses > 0 && UsesLeft > 0 &&
+        return state != null && state.IsPickingNow && state.TimeLeft > 0f && DraftManager.IsDraftActive && !Disabled && MaxUses > 0 && UsesLeft > 0 &&
                DraftScreenController.CanShuffle;
     }
 

@@ -179,6 +179,9 @@ public enum TownOfUsRpc : uint
 
     // Second names in meetings
     SetMeetingNicknames,
+
+    // Draft Mode, added later
+    DraftRemoveSlot,
 }
 
 internal enum TownOfUsInternalRpc : uint

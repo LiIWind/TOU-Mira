@@ -155,6 +155,9 @@ public static class DraftEngine
         var state = DraftManager.GetStateForPlayer(playerId);
         if (state is not { IsPickingNow: true, HasPicked: false }) return;
 
+        // Like a late card click: once the time is up only the auto-pick is left, and a shuffle must not restart the turn.
+        if (state.TimeLeft <= 0f) return;
+
         var slot = state.SlotNumber;
         if (ShufflesUsed.GetValueOrDefault(slot) >= Opts.ShufflesPerPlayer)
         {
@@ -294,6 +297,7 @@ public static class DraftEngine
         Offers.Remove(slot);
         SpreadOffers.Remove(slot);
         DraftManager.Remove(slot);
+        DraftNetworkHelper.BroadcastRemoveSlot(slot);
         _plan.DropSeat([.. Picked.Values]);
         RebuildPool();
         Revalidate();

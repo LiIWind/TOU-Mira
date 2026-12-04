@@ -20,6 +20,11 @@ public static class DraftManager
     /// </summary>
     public static bool IsRecap { get; set; }
 
+    /// <summary>
+    /// Gets a number that changes with every draft, so a late callback of an earlier draft can tell it is stale.
+    /// </summary>
+    public static int Generation { get; private set; }
+
     public static int CurrentTurnNumber => _currentTurn;
     public static int CurrentTurnSlot { get; private set; } = -1;
     public static int TotalSlots { get; private set; }
@@ -37,6 +42,7 @@ public static class DraftManager
             SlotStates.Add(new DraftSlotState { PlayerId = playerId, SlotNumber = slot });
         }
 
+        Generation++;
         IsDraftActive = true;
         IsRecap = false;
         TotalSlots = playerSlots.Count;
@@ -74,7 +80,14 @@ public static class DraftManager
         if (target != null)
         {
             target.IsPickingNow = true;
-            target.TimeLeft = timeLeft;
+
+            // The host's timer belongs to the draft engine. Taking it back from an announcement would restart the
+            // grace period of an overdue turn on every re-announce.
+            if (!AmongUsClient.Instance.AmHost)
+            {
+                target.TimeLeft = timeLeft;
+            }
+
             target.PendingPickIndex = 255;
             target.PendingPickRoleId = 0;
             target.PendingPickTurnNumber = turnNumber;
