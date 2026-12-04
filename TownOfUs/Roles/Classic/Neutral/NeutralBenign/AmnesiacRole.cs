@@ -221,7 +221,9 @@ public sealed class AmnesiacRole(IntPtr cppPtr)
             notif1.AdjustNotification();
         }
 
-        if (roleWhenAlive is not VampireRole && (roleWhenAlive.MaxCount <= 1 || (roleWhenAlive.MaxCount <= PlayerControl
+        // A Russian Roulette that already reached the goal keeps its role, so it still wins with the winners.
+        if (roleWhenAlive is not VampireRole && roleWhenAlive is not RussianRouletteRole { ReachedGoal: true } &&
+            (roleWhenAlive.MaxCount <= 1 || (roleWhenAlive.MaxCount <= PlayerControl
                 .AllPlayerControls
                 .Count(x => x.Data.Role.Role == roleWhenAlive.Role))))
         {

@@ -49,7 +49,8 @@ public sealed class RouletteCylinderOverlay(nint cppPtr) : MonoBehaviour(cppPtr)
     /// runs instead.
     /// </summary>
     [HideFromIl2Cpp]
-    public static void Play(int killBullets, RouletteOutcome outcome, Action onFinished, Action? onDiscarded = null)
+    public static void Play(int killBullets, int suicideBullets, RouletteOutcome outcome, Action onFinished,
+        Action? onDiscarded = null)
     {
         if (!HudManager.Instance || IsPlaying)
         {
@@ -68,7 +69,7 @@ public sealed class RouletteCylinderOverlay(nint cppPtr) : MonoBehaviour(cppPtr)
         {
             overlay = go.AddComponent<RouletteCylinderOverlay>();
             _current = overlay;
-            resultIndex = overlay.Build(killBullets, outcome);
+            resultIndex = overlay.Build(killBullets, suicideBullets, outcome);
         }
         catch (Exception e)
         {
@@ -101,10 +102,12 @@ public sealed class RouletteCylinderOverlay(nint cppPtr) : MonoBehaviour(cppPtr)
     /// Builds the cylinder and returns the index of the chamber that must stop at 12 o'clock.
     /// </summary>
     [HideFromIl2Cpp]
-    private int Build(int killBullets, RouletteOutcome outcome)
+    private int Build(int killBullets, int suicideBullets, RouletteOutcome outcome)
     {
-        // A blank result needs an empty chamber, so 5 kills + 1 suicide is impossible for it.
-        var kills = Math.Clamp(killBullets, 1, outcome == RouletteOutcome.Blank ? ChamberCount - 2 : ChamberCount - 1);
+        // The landing chamber must hold the outcome, and a blank needs an empty chamber.
+        var suicides = Math.Clamp(suicideBullets, outcome == RouletteOutcome.Suicide ? 1 : 0, ChamberCount - 1);
+        var kills = Math.Clamp(killBullets, outcome == RouletteOutcome.KillTarget ? 1 : 0,
+            ChamberCount - suicides - (outcome == RouletteOutcome.Blank ? 1 : 0));
 
         var chambers = new Chamber[ChamberCount];
         var resultIndex = Random.Range(0, ChamberCount);
@@ -124,7 +127,7 @@ public sealed class RouletteCylinderOverlay(nint cppPtr) : MonoBehaviour(cppPtr)
         }
 
         var remainingKills = kills;
-        var needSuicide = true;
+        var remainingSuicides = suicides;
         switch (outcome)
         {
             case RouletteOutcome.KillTarget:
@@ -133,16 +136,16 @@ public sealed class RouletteCylinderOverlay(nint cppPtr) : MonoBehaviour(cppPtr)
                 break;
             case RouletteOutcome.Suicide:
                 chambers[resultIndex] = Chamber.Suicide;
-                needSuicide = false;
+                remainingSuicides--;
                 break;
         }
 
         foreach (var idx in others)
         {
-            if (needSuicide)
+            if (remainingSuicides > 0)
             {
                 chambers[idx] = Chamber.Suicide;
-                needSuicide = false;
+                remainingSuicides--;
             }
             else if (remainingKills > 0)
             {

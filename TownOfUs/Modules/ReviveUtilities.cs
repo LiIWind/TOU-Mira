@@ -6,6 +6,7 @@ using Reactor.Utilities;
 using TownOfUs.Modifiers.Game.Alliance;
 using TownOfUs.Modules.Anims;
 using TownOfUs.Modules.TimeLord;
+using TownOfUs.Roles.Neutral;
 using UnityEngine;
 
 namespace TownOfUs.Modules;
@@ -123,6 +124,14 @@ public static class ReviveUtilities
         }
 
         revived.ChangeRole((ushort)roleWhenAlive.Role, recordRole: false);
+
+        if (roleWhenAlive is RussianRouletteRole oldRoulette && revived.Data.Role is RussianRouletteRole roulette)
+        {
+            // The role is a new object: keep the pulls, and let the pulls after the revive decide a later death too.
+            roulette.PullsSurvived = oldRoulette.PullsSurvived;
+            roulette.ReachedGoal = oldRoulette.ReachedGoal;
+            GameHistory.RoleWhenAlive[revived.PlayerId] = roulette;
+        }
 
         if (revived.Data.Role is IAnimated animatedRole)
         {

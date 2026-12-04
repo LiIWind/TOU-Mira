@@ -54,6 +54,14 @@ public static class RouletteOdds
     }
 
     /// <summary>
+    /// Number of suicide bullets shown in the cylinder (visual only): none at 0%, two at 33%.
+    /// </summary>
+    public static int SuicideBullets()
+    {
+        return Math.Clamp((int)Math.Round(SelfChance() * 6f, MidpointRounding.AwayFromZero), 0, 5);
+    }
+
+    /// <summary>
     /// Number of killing bullets shown in the cylinder (visual only).
     /// </summary>
     public static int KillBullets(int pullNumber)

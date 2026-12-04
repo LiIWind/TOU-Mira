@@ -127,7 +127,8 @@ public sealed class RussianRouletteRole(IntPtr cppPtr)
 
     public override bool DidWin(GameOverReason gameOverReason)
     {
-        return ReachedGoal;
+        // With "Win Ends Game" the win is ending the game alive; a Russian Roulette that died first does not win later.
+        return ReachedGoal && (!OptionGroupSingleton<RussianRouletteOptions>.Instance.WinEndsGame || !Player.HasDied());
     }
 
     /// <summary>
@@ -143,7 +144,10 @@ public sealed class RussianRouletteRole(IntPtr cppPtr)
             return;
         }
 
-        if (roulette.Data.Role is not RussianRouletteRole role)
+        // The pull was made alive. A death confirmed before this arrives must not drop it on some clients only.
+        var role = roulette.Data.Role as RussianRouletteRole ??
+                   (roulette.HasDied() ? roulette.GetRoleWhenAlive() as RussianRouletteRole : null);
+        if (role == null)
         {
             Error("RpcRecordPull - Invalid Russian Roulette");
             return;
@@ -156,6 +160,12 @@ public sealed class RussianRouletteRole(IntPtr cppPtr)
             if (role.PullsSurvived >= PullsRequired)
             {
                 role.ReachedGoal = true;
+
+                // Same as Deinitialize, for a goal that arrived after the death.
+                if (roulette.HasDied() && !roulette.HasModifier<BasicGhostModifier>())
+                {
+                    roulette.AddModifier<BasicGhostModifier>();
+                }
             }
         }
 

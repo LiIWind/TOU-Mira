@@ -1,7 +1,13 @@
 using MiraAPI.GameOptions;
+using MiraAPI.Modifiers;
 using MiraAPI.Networking;
 using MiraAPI.Utilities;
 using Reactor.Utilities;
+using TownOfUs.Events;
+using TownOfUs.Events.Crewmate;
+using TownOfUs.Modifiers;
+using TownOfUs.Modifiers.Crewmate;
+using TownOfUs.Modifiers.Other;
 using TownOfUs.Modules;
 using TownOfUs.Modules.Components;
 using TownOfUs.Options.Roles.Neutral;
@@ -30,7 +36,7 @@ public sealed class RussianRoulettePullButton : TownOfUsRoleButton<RussianRoulet
 
     public override bool CanUse()
     {
-        return !_animating && base.CanUse();
+        return !_animating && !PlayerControl.LocalPlayer.inVent && base.CanUse();
     }
 
     public override PlayerControl? GetTarget()
@@ -46,9 +52,44 @@ public sealed class RussianRoulettePullButton : TownOfUsRoleButton<RussianRoulet
             return;
         }
 
+        // Pestilence and a Veteran on alert kill whoever pulls the trigger at them. That death needs the host,
+        // so it lands after this click: the pull must not count as survived.
+        if (TargetKillsShooter(Target))
+        {
+            return;
+        }
+
+        Pull(Target, false);
+    }
+
+    /// <summary>
+    /// Pulls the trigger at a target whose protection (Cleric barrier, Warden fortify, Survivor vest) cancelled the
+    /// click. Like a shot at a shielded player, it is a blank that counts; only the suicide chance stays.
+    /// </summary>
+    public void PullAtProtectedTarget(PlayerControl target)
+    {
+        if (Role == null || _animating || TargetKillsShooter(target) ||
+            PlayerControl.LocalPlayer.HasModifier<RoleblockedModifier>())
+        {
+            return;
+        }
+
+        Pull(target, true);
+        if (!_animating)
+        {
+            // The click was cancelled, so nothing else starts the cooldown.
+            ResetCooldownAndOrEffect();
+        }
+    }
+
+    private void Pull(PlayerControl target, bool protectedTarget)
+    {
         // The owner rolls the outcome now, and the target (range check) is captured at click time.
-        var outcome = RouletteOdds.Roll(Role.PullsSurvived + 1);
-        var target = Target;
+        var outcome = RouletteOdds.Roll(Role!.PullsSurvived + 1);
+        if (protectedTarget && outcome is RouletteOutcome.KillTarget)
+        {
+            outcome = RouletteOutcome.Blank;
+        }
 
         if (!OptionGroupSingleton<RussianRouletteOptions>.Instance.ShowCylinderAnimation)
         {
@@ -58,7 +99,8 @@ public sealed class RussianRoulettePullButton : TownOfUsRoleButton<RussianRoulet
 
         // Only the owner sees the cylinder. The button stays locked until it stops (or a meeting discards it).
         _animating = true;
-        RouletteCylinderOverlay.Play(RouletteOdds.KillBullets(Role.PullsSurvived + 1), outcome,
+        RouletteCylinderOverlay.Play(RouletteOdds.KillBullets(Role.PullsSurvived + 1), RouletteOdds.SuicideBullets(),
+            outcome,
             () =>
             {
                 _animating = false;
@@ -66,6 +108,28 @@ public sealed class RussianRoulettePullButton : TownOfUsRoleButton<RussianRoulet
                 ResetCooldownAndOrEffect();
             },
             () => _animating = false);
+    }
+
+    /// <summary>
+    /// Mirrors <see cref="InvulnerabilityEvents" /> and <see cref="VeteranEvents" />: true when the click makes the
+    /// target kill the Russian Roulette.
+    /// </summary>
+    private static bool TargetKillsShooter(PlayerControl target)
+    {
+        var shooter = PlayerControl.LocalPlayer;
+        if (target == shooter || shooter.HasModifier<IndirectAttackerModifier>())
+        {
+            return false;
+        }
+
+        if (target.HasModifier<VeteranAlertModifier>() &&
+            !shooter.HasModifier<InvulnerabilityModifier>() && !shooter.HasModifier<VeteranAlertModifier>())
+        {
+            return true;
+        }
+
+        return target.TryGetModifier<InvulnerabilityModifier>(out var invulnerability) &&
+               invulnerability.AttackAllInteractions && !shooter.HasModifier<IgnoreInvulnerabilityModifier>();
     }
 
     /// <summary>
@@ -80,17 +144,27 @@ public sealed class RussianRoulettePullButton : TownOfUsRoleButton<RussianRoulet
             return;
         }
 
+        // The cylinder spins for a while: a target who got out of reach, or a Russian Roulette who was hacked or
+        // went into a vent in the meantime, turns the shot into a blank.
+        var cannotShoot = local.inVent || local.HasModifier<DisabledModifier>(x => !x.CanUseAbilities);
+        if (outcome is RouletteOutcome.KillTarget && (cannotShoot || !CanStillHit(local, target)))
+        {
+            outcome = RouletteOutcome.Blank;
+        }
+
+        if (local.inVent)
+        {
+            local.MyPhysics.ExitAllVents();
+        }
+
         RussianRouletteRole.RpcRecordPull(local, (byte)outcome);
 
         switch (outcome)
         {
             case RouletteOutcome.KillTarget:
-                if (target != null && target && !target.HasDied())
-                {
-                    // Shields, Fairy, Cleric, Veteran alert etc. are handled by the murder pipeline.
-                    local.RpcCustomMurder(target, MeetingCheck.OutsideMeeting);
-                }
-
+                // Shields, Fairy, Cleric, Veteran alert etc. are handled by the murder pipeline. The Russian
+                // Roulette stays where they are: the target may have moved during the spin.
+                local.RpcCustomMurder(target, MeetingCheck.OutsideMeeting, teleportMurderer: false);
                 break;
 
             case RouletteOutcome.Suicide:
@@ -112,5 +186,11 @@ public sealed class RussianRoulettePullButton : TownOfUsRoleButton<RussianRoulet
 
                 break;
         }
+    }
+
+    private bool CanStillHit(PlayerControl shooter, PlayerControl target)
+    {
+        return target != null && target && !target.HasDied() && !target.Data.Disconnected && !target.inVent &&
+               Helpers.GetClosestPlayers(shooter, Distance, false).Contains(target);
     }
 }
