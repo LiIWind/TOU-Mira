@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text;
 using BepInEx;
 using MiraAPI.Events;
+using MiraAPI.Events.Vanilla.Gameplay;
 using MiraAPI.Events.Vanilla.Meeting;
 using MiraAPI.Utilities;
 using Reactor.Networking.Attributes;
@@ -86,6 +87,18 @@ public static class MeetingNicknames
         }
 
         return result.ToString();
+    }
+
+    /// <summary>
+    /// Forgets the names of the last game. Player ids are reused, and the host's names only arrive after a meeting starts.
+    /// </summary>
+    [RegisterEvent]
+    public static void RoundStartEventHandler(RoundStartEvent @event)
+    {
+        if (@event.TriggeredByIntro)
+        {
+            Nicknames.Clear();
+        }
     }
 
     [RegisterEvent]

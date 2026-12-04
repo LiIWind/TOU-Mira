@@ -179,6 +179,9 @@ public static class DealerBets
         {
             Cancel(target.PlayerId);
             HostCastHeldVote(target);
+
+            // The bet may have been the last thing the meeting was waiting for, as in CoWatchBet.
+            MeetingHud.Instance.CheckForEndVoting();
             return;
         }
 

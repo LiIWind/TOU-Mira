@@ -67,6 +67,10 @@ public static class Bindings
             return;
         }
 
+        // The host ends the meeting now: an open Dealer bet would otherwise hold back the end of voting, and with it
+        // a Prosecutor's prosecution.
+        DealerBets.CancelAllOpen();
+
         if (host.AmOwner)
         {
             var hud = MeetingHud.Instance;

@@ -2,6 +2,7 @@ using Il2CppInterop.Runtime.Attributes;
 using MiraAPI.GameOptions;
 using MiraAPI.Roles;
 using Reactor.Networking.Attributes;
+using TownOfUs.Modules;
 using TownOfUs.Modules.Components;
 using TownOfUs.Options.Roles.Crewmate;
 using UnityEngine;
@@ -60,7 +61,8 @@ public sealed class AlertRole(IntPtr cppPtr) : CrewmateRole(cppPtr), ITownOfUsRo
     [MethodRpc((uint)TownOfUsRpc.SendAlert)]
     public static void RpcSendAlert(PlayerControl sender, string message)
     {
-        if (sender.Data.Role is not AlertRole)
+        // An Alert killed while the message was on its way still sent it alive.
+        if (sender.Data.Role is not AlertRole && !(sender.HasDied() && sender.GetRoleWhenAlive() is AlertRole))
         {
             MiscUtils.RunAnticheatWarning(sender);
             return;

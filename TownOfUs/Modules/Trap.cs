@@ -20,7 +20,17 @@ public sealed class Trap : IDisposable
     // Long enough to ignore a teleport through the trap, short enough to catch everyone who walks through.
     private const float MinSecondsInTrap = 0.25f;
 
+    // How far a player has to move from where a meeting put them before the trap counts them again.
+    private const float MovedAwayDistance = 0.1f;
+
+    // A bigger jump is a spawn choice (Airship) or another teleport, not walking.
+    private const float TeleportDistance = 1f;
+
     private readonly Dictionary<byte, float> _secondsInTrap = [];
+
+    // Where each player stood when play resumed after a meeting. Null until the first frame after it.
+    private Dictionary<byte, Vector2>? _placedByMeeting;
+    private bool _meetingSeen;
     public TrapperRole? _owner;
     public Transform? _transform;
     private static float TrapSize => OptionGroupSingleton<TrapperOptions>.Instance.TrapSize;
@@ -56,11 +66,32 @@ public sealed class Trap : IDisposable
         if (MeetingHud.Instance || ExileController.Instance)
         {
             _secondsInTrap.Clear();
+            _meetingSeen = true;
             return;
+        }
+
+        // Neither is standing where the meeting left a player: they count only once they have walked away from it.
+        if (_meetingSeen)
+        {
+            _meetingSeen = false;
+            _placedByMeeting = Helpers.GetAlivePlayers().ToDictionary(x => x.PlayerId, x => x.GetTruePosition());
         }
 
         foreach (var player in Helpers.GetAlivePlayers())
         {
+            if (_placedByMeeting != null && _placedByMeeting.TryGetValue(player.PlayerId, out var placedAt))
+            {
+                var moved = Vector2.Distance(placedAt, player.GetTruePosition());
+                if (moved < MovedAwayDistance || moved > TeleportDistance)
+                {
+                    _placedByMeeting[player.PlayerId] = player.GetTruePosition();
+                    _secondsInTrap.Remove(player.PlayerId);
+                    continue;
+                }
+
+                _placedByMeeting.Remove(player.PlayerId);
+            }
+
             // PluginSingleton<TownOfUs>.Instance.Log.LogMessage($"player with byte {player.PlayerId} is {Vector2.Distance(transform.position, player.GetTruePosition())} away");
             if (Vector2.Distance(_transform.position, player.GetTruePosition()) <
                 (TrapSize + 0.01f) * ShipStatus.Instance.MaxLightRadius && player != _owner!.Player)
