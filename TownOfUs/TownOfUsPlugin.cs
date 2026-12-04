@@ -110,6 +110,7 @@ public partial class TownOfUsPlugin : BasePlugin, IMiraPlugin
 
         TouAssets.Initialize();
         MeetingNicknames.CreateFile();
+        CustomHats.Install();
         AchievementsAPIHelper.RegisterTouAchievements();
 
         IL2CPPChainloader.Instance.Finished +=
