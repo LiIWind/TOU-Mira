@@ -1,9 +1,9 @@
 using MiraAPI.GameOptions;
 using MiraAPI.Modifiers;
 using MiraAPI.Utilities;
-using Reactor.Utilities;
 using TownOfUs.Options.Roles.Neutral;
 using UnityEngine;
+using Object = UnityEngine.Object;
 
 namespace TownOfUs.Modifiers.Neutral;
 
@@ -41,16 +41,59 @@ public sealed class IcenbergFrozenModifier : DisabledModifier
             Minigame.Instance.Close();
         }
 
-        Coroutines.Start(MiscUtils.CoFlash(FrostColor, 0.75f, 0.4f));
+        SetOverlay(true);
         var notif = Helpers.CreateAndShowNotification(
             $"<b>{FrostColor.ToTextColor()}{GetDescription()}</color></b>", Color.white,
             new Vector3(0f, 1f, -20f), spr: TouRoleIcons.Juggernaut);
         notif.AdjustNotification();
     }
 
+    public override void OnDeactivate()
+    {
+        base.OnDeactivate();
+        if (Player.AmOwner)
+        {
+            SetOverlay(false);
+        }
+    }
+
     public override void OnMeetingStart()
     {
         RemoveSelf();
+    }
+
+    // A separate overlay from the shared flash, so a Grenadier flash ending does not clear the frost.
+    private static SpriteRenderer? _overlay;
+
+    private static void SetOverlay(bool show)
+    {
+        if (!show)
+        {
+            if (_overlay)
+            {
+                _overlay!.enabled = false;
+            }
+
+            return;
+        }
+
+        if (!HudManager.InstanceExists || !HudManager.Instance.FullScreen)
+        {
+            return;
+        }
+
+        if (!_overlay)
+        {
+            _overlay = Object.Instantiate(HudManager.Instance.FullScreen, HudManager.Instance.FullScreen.transform.parent);
+            _overlay.name = "IcenbergFrostOverlay";
+            _overlay.transform.localScale *= 10f;
+        }
+
+        var color = FrostColor;
+        color.a = 0.35f;
+        _overlay!.color = color;
+        _overlay.gameObject.SetActive(true);
+        _overlay.enabled = true;
     }
 
     public static bool IsFrozen(PlayerControl? player)
