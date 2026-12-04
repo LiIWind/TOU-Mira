@@ -37,7 +37,7 @@ public sealed class AlertBanner(IntPtr cppPtr) : MonoBehaviour(cppPtr)
         _active._duration = OptionGroupSingleton<AlertOptions>.Instance.AlertDuration;
         _active.Build(message);
 
-        TouAudio.PlaySound(TouAudio.TrackerActivateSound);
+        TouAudio.PlaySound(LilWindAssets.AlertSendSound);
     }
 
     public void Update()

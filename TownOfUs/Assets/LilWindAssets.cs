@@ -33,4 +33,16 @@ public static class LilWindAssets
     public static LoadableAsset<Sprite> IcenbergFreezeButton { get; } = Button("IcenbergFreezeButton");
     public static LoadableAsset<Sprite> IcenbergBlizzardButton { get; } = Button("IcenbergBlizzardButton");
     public static LoadableAsset<Sprite> KamikazeDetonateButton { get; } = Button("KamikazeDetonateButton");
+
+    private static LoadableAsset<AudioClip> Sound(string name) =>
+        new LoadableAudioResourceAsset($"{Path}.Sounds.{name}.wav", TownOfUsPlugin.TouAssembly);
+
+    public static LoadableAsset<AudioClip> AlertIntroSound { get; } = Sound("AlertIntro");
+    public static LoadableAsset<AudioClip> AlertSendSound { get; } = Sound("AlertSend");
+    public static LoadableAsset<AudioClip> DealerIntroSound { get; } = Sound("DealerIntro");
+    public static LoadableAsset<AudioClip> RouletteSpinSound { get; } = Sound("RouletteSpin");
+    public static LoadableAsset<AudioClip> IcenbergIntroSound { get; } = Sound("IcenbergIntro");
+    public static LoadableAsset<AudioClip> IcenbergFreezeSound { get; } = Sound("IcenbergFreeze");
+    public static LoadableAsset<AudioClip> IcenbergBlizzardSound { get; } = Sound("IcenbergBlizzard");
+    public static LoadableAsset<AudioClip> KamikazeIntroSound { get; } = Sound("KamikazeIntro");
 }

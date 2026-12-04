@@ -30,7 +30,7 @@ public sealed class AlertRole(IntPtr cppPtr) : CrewmateRole(cppPtr), ITownOfUsRo
         IconTmp = TmpSpriteUtils.CreateSpriteAsset(LilWindAssets.AlertIcon, "TouMira.Role.Crewmate.Alert", 1.45f),
         Icon = LilWindAssets.AlertIcon,
         OptionsScreenshot = TouBanners.CrewmateRoleBanner,
-        IntroSound = TouAudio.NoisemakerIntroSound
+        IntroSound = LilWindAssets.AlertIntroSound
     };
 
     [HideFromIl2Cpp]

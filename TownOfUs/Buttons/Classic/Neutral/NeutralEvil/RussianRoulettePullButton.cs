@@ -52,6 +52,8 @@ public sealed class RussianRoulettePullButton : TownOfUsRoleButton<RussianRoulet
             return;
         }
 
+        TouAudio.PlaySound(LilWindAssets.RouletteSpinSound);
+
         // Pestilence and a Veteran on alert kill whoever pulls the trigger at them. That death needs the host,
         // so it lands after this click: the pull must not count as survived.
         if (TargetKillsShooter(Target))

@@ -34,7 +34,7 @@ public sealed class KamikazeRole(IntPtr cppPtr)
     {
         IconTmp = TmpSpriteUtils.CreateSpriteAsset(LilWindAssets.KamikazeIcon, "TouMira.Role.Impostor.Kamikaze", 1.45f),
         Icon = LilWindAssets.KamikazeIcon,
-        IntroSound = TouAudio.ExplodeIntro,
+        IntroSound = LilWindAssets.KamikazeIntroSound,
         OptionsScreenshot = TouBanners.ImpostorRoleBanner,
         CanUseVent = OptionGroupSingleton<KamikazeOptions>.Instance.CanVent
     };

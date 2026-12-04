@@ -48,7 +48,7 @@ public sealed class DealerRole(IntPtr cppPtr)
     public CustomRoleConfiguration Configuration => new(this)
     {
         IconTmp = TmpSpriteUtils.CreateSpriteAsset(LilWindAssets.DealerIcon, "TouMira.Role.Neutral.Dealer", 1.45f),
-        IntroSound = TouAudio.ToppatIntroSound,
+        IntroSound = LilWindAssets.DealerIntroSound,
         Icon = LilWindAssets.DealerIcon,
         OptionsScreenshot = TouBanners.NeutralRoleBanner,
         GhostRole = (RoleTypes)RoleId.Get<NeutralGhostRole>()

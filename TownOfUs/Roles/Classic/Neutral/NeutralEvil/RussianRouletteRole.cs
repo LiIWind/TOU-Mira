@@ -38,7 +38,7 @@ public sealed class RussianRouletteRole(IntPtr cppPtr)
     {
         IconTmp = TmpSpriteUtils.CreateSpriteAsset(LilWindAssets.RouletteIcon, "TouMira.Role.Neutral.RussianRoulette", 1.45f),
         CanUseVent = OptionGroupSingleton<RussianRouletteOptions>.Instance.CanVent,
-        IntroSound = TouAudio.SheriffIntroSound,
+        IntroSound = LilWindAssets.RouletteSpinSound,
         OptionsScreenshot = TouBanners.NeutralRoleBanner,
         Icon = LilWindAssets.RouletteIcon,
         GhostRole = (RoleTypes)RoleId.Get<NeutralGhostRole>()

@@ -73,7 +73,7 @@ public sealed class IcenbergRole(IntPtr cppPtr)
     {
         IconTmp = TmpSpriteUtils.CreateSpriteAsset(LilWindAssets.IcenbergIcon, "TouMira.Role.Neutral.Icenberg", 1.45f),
         CanUseVent = OptionGroupSingleton<IcenbergOptions>.Instance.CanVent,
-        IntroSound = TouAudio.PhantomIntroSound,
+        IntroSound = LilWindAssets.IcenbergIntroSound,
         Icon = LilWindAssets.IcenbergIcon,
         OptionsScreenshot = TouBanners.NeutralRoleBanner,
         GhostRole = (RoleTypes)RoleId.Get<NeutralGhostRole>()
@@ -168,6 +168,11 @@ public sealed class IcenbergRole(IntPtr cppPtr)
 
         Freeze(target);
 
+        if (icenberg.AmOwner || target.AmOwner)
+        {
+            TouAudio.PlaySound(LilWindAssets.IcenbergFreezeSound);
+        }
+
         if (icenberg.AmOwner)
         {
             ShowNotification(MiraLocaleManager.Get("TownOfUsMira.Role.IcenbergFreezeNotif")
@@ -191,6 +196,7 @@ public sealed class IcenbergRole(IntPtr cppPtr)
         }
 
         role.BlizzardUsed = true;
+        TouAudio.PlaySound(LilWindAssets.IcenbergBlizzardSound);
 
         foreach (var player in PlayerControl.AllPlayerControls.ToArray())
         {
