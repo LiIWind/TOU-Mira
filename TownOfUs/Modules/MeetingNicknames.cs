@@ -18,6 +18,12 @@ public static class MeetingNicknames
     private const int MaxLength = 25;
 
     private const string DefaultColor = "#C8C8C8";
+
+    // Always there, also without the file. A line of the host's file for the same player replaces it.
+    private static readonly string[] BuiltIn =
+    [
+        "MACZETA = Kocham LGBT | rainbow"
+    ];
     private const string Rainbow = "rainbow";
 
     private static readonly Dictionary<byte, (string Text, string Color)> Nicknames = [];
@@ -148,7 +154,7 @@ public static class MeetingNicknames
         var result = new Dictionary<string, (string Text, string Color)>(StringComparer.OrdinalIgnoreCase);
         try
         {
-            foreach (var line in File.Exists(FilePath) ? File.ReadAllLines(FilePath) : [])
+            foreach (var line in BuiltIn.Concat(File.Exists(FilePath) ? File.ReadAllLines(FilePath) : []))
             {
                 var parts = line.Split('=', 2);
                 if (line.StartsWith('#') || parts.Length != 2)
