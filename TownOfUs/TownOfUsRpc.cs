@@ -189,6 +189,10 @@ public enum TownOfUsRpc : uint
 
     // Kamikaze
     KamikazeBlast,
+
+    // Emotes
+    LilWindEmote,
+    LilWindEmoteStop,
 }
 
 internal enum TownOfUsInternalRpc : uint
