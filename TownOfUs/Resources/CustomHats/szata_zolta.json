@@ -1,0 +1,7 @@
+{
+  "Name": "Szata żółta",
+  "MatchPlayerColor": false,
+  "BlocksVisors": false,
+  "InFront": true,
+  "NoBounce": false
+}
