@@ -57,11 +57,11 @@ public static class LilWindEmotes
     private static readonly LoadableAsset<Sprite> LegRight =
         new LoadableResourceAsset($"{Path}.EmoteLegRight.png", TownOfUsPlugin.TouAssembly, Ppu);
 
-    private static readonly LoadableAsset<Sprite> FistLeft =
-        new LoadableResourceAsset($"{Path}.EmoteFistLeft.png", TownOfUsPlugin.TouAssembly, Ppu);
+    private static readonly LoadableAsset<Sprite> ThumbFistLeft =
+        new LoadableResourceAsset($"{Path}.EmoteThumbFistLeft.png", TownOfUsPlugin.TouAssembly, Ppu);
 
-    private static readonly LoadableAsset<Sprite> FistRight =
-        new LoadableResourceAsset($"{Path}.EmoteFistRight.png", TownOfUsPlugin.TouAssembly, Ppu);
+    private static readonly LoadableAsset<Sprite> ThumbFistRight =
+        new LoadableResourceAsset($"{Path}.EmoteThumbFistRight.png", TownOfUsPlugin.TouAssembly, Ppu);
 
     private static readonly LoadableAsset<Sprite> OkLeft =
         new LoadableResourceAsset($"{Path}.EmoteOkLeft.png", TownOfUsPlugin.TouAssembly, Ppu);
@@ -72,8 +72,10 @@ public static class LilWindEmotes
     // Griddy: where the "goggles" hands sit so the finger rings land on the visor.
     private static readonly Vector2 GoggleLeft = new(-0.494f, 0.536f);
     private static readonly Vector2 GoggleRight = new(0.434f, 0.536f);
-    private const float GriddyBeat = 0.4f;
-    private const float GriddyGoggleTime = 1.8f;
+    private const float GriddyBeat = 0.5f;
+
+    // One trip of the hands: down, up to the visor, and down again.
+    private const float GriddyHandCycle = 1f;
 
     private static readonly HashSet<byte> Running = [];
     private static readonly HashSet<byte> StopRequested = [];
@@ -205,13 +207,21 @@ public static class LilWindEmotes
         var griddy = emote == LilWindEmote.Griddy;
         var body = NewRenderer("Body", root.transform, (griddy ? Torso : FrontBody).LoadAsset(), 0f);
         var highlight = NewRenderer("Highlight", root.transform, FrontHighlight.LoadAsset(), -0.0005f);
-        var leftArm = NewRenderer("LeftHand", root.transform, (griddy ? FistLeft : HandLeft).LoadAsset(), -0.001f);
-        var rightArm = NewRenderer("RightHand", root.transform, (griddy ? FistRight : HandRight).LoadAsset(), -0.001f);
+        var leftArm = NewRenderer("LeftHand", root.transform, (griddy ? ThumbFistLeft : HandLeft).LoadAsset(), -0.001f);
+        var rightArm = NewRenderer("RightHand", root.transform, (griddy ? ThumbFistRight : HandRight).LoadAsset(), -0.001f);
         var parts = new List<SpriteRenderer> { body, leftArm, rightArm };
         SpriteRenderer? leftLeg = null;
         SpriteRenderer? rightLeg = null;
+        SpriteRenderer? leftGoggle = null;
+        SpriteRenderer? rightGoggle = null;
         if (griddy)
         {
+            // The goggles hands fade in over the fists while the hands travel up.
+            leftGoggle = NewRenderer("LeftGoggle", root.transform, OkLeft.LoadAsset(), -0.0011f);
+            rightGoggle = NewRenderer("RightGoggle", root.transform, OkRight.LoadAsset(), -0.0011f);
+            parts.Add(leftGoggle);
+            parts.Add(rightGoggle);
+
             // The legs go behind the body, so a raised leg slides up under it.
             leftLeg = NewRenderer("LeftLeg", root.transform, LegLeft.LoadAsset(), 0.0005f);
             rightLeg = NewRenderer("RightLeg", root.transform, LegRight.LoadAsset(), 0.0005f);
@@ -234,7 +244,7 @@ public static class LilWindEmotes
             renderer.maskInteraction = bodySprite.maskInteraction;
         }
 
-        var limbs = new EmoteLimbs(leftArm, rightArm, leftLeg, rightLeg);
+        var limbs = new EmoteLimbs(leftArm, rightArm, leftLeg, rightLeg, leftGoggle, rightGoggle);
 
         var hidden = new List<Renderer> { bodySprite };
         if (cosmetics.skin && cosmetics.skin.layer)
@@ -309,7 +319,7 @@ public static class LilWindEmotes
 
             foreach (var renderer in renderers)
             {
-                renderer.color = renderer.color.SetAlpha(alpha);
+                renderer.color = renderer.color.SetAlpha(alpha * limbs.Fade.GetValueOrDefault(renderer, 1f));
             }
 
             time += Time.deltaTime;
@@ -346,7 +356,13 @@ public static class LilWindEmotes
         SpriteRenderer Left,
         SpriteRenderer Right,
         SpriteRenderer? LeftLeg,
-        SpriteRenderer? RightLeg);
+        SpriteRenderer? RightLeg,
+        SpriteRenderer? LeftGoggle,
+        SpriteRenderer? RightGoggle)
+    {
+        // How visible each part is on top of the player's own visibility.
+        public Dictionary<SpriteRenderer, float> Fade { get; } = new();
+    }
 
     private static void Animate(LilWindEmote emote, float time, float duration, Transform root, EmoteLimbs limbs)
     {
@@ -356,7 +372,8 @@ public static class LilWindEmotes
         {
             case LilWindEmote.Griddy:
             {
-                // Heel taps on alternating legs, fists pumping, then the finger goggles on the visor.
+                // Heel taps on alternating legs. The hands make finger goggles on the visor, then drop without
+                // turning the wrist, so they hang upside down and close into a fist (seen from the thumb).
                 var beat = time / GriddyBeat;
                 var step = Mathf.FloorToInt(beat);
                 var hop = Mathf.Sin((beat - step) * Mathf.PI);
@@ -371,44 +388,60 @@ public static class LilWindEmotes
                     limbs.RightLeg!.transform.localPosition = new Vector3(rightLift * 0.3f, rightLift, 0.0005f);
                 }
 
-                // Hands pop in at the start, swap from fists to goggles, and pop out at the end.
+                // Hands go up to the visor and back down, again and again, sliding smoothly.
                 const float popTime = 0.12f;
                 var pop = Mathf.Clamp01(Mathf.Min(time, duration - time) / popTime);
-                var swap = Mathf.Clamp01(Mathf.Abs(time - GriddyGoggleTime) / popTime);
-                var goggles = time >= GriddyGoggleTime;
-                var leftSprite = (goggles ? OkLeft : FistLeft).LoadAsset();
-                var rightSprite = (goggles ? OkRight : FistRight).LoadAsset();
-                if (limbs.Left.sprite != leftSprite)
+                var wave = 0.5f - (0.5f * Mathf.Cos(time / GriddyHandCycle * Mathf.PI * 2f));
+                var up = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.15f, 0.85f, wave));
+                var goggleFade = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.2f, 0.8f, up));
+
+                // Down at the sides, close to the body, pumping with the legs.
+                var swing = Mathf.Sin(beat * Mathf.PI) * (1f - up);
+                const float pump = 0.18f;
+                const float sideX = 0.95f;
+                var downLeft = new Vector2(-sideX, HandOffset.y - 0.08f + (swing * pump));
+                var downRight = new Vector2(sideX, HandOffset.y - 0.08f - (swing * pump));
+                var shake = hop * 0.03f * up;
+                var leftPos = Vector2.Lerp(downLeft, GoggleLeft, up) + new Vector2(0f, -shake);
+                var rightPos = Vector2.Lerp(downRight, GoggleRight, up) + new Vector2(0f, -shake);
+
+                // A small arc outwards on the way, so the hands don't slide in a straight line.
+                var arc = Mathf.Sin(up * Mathf.PI) * 0.12f;
+                leftPos.x -= arc;
+                rightPos.x += arc;
+
+                // The fist is drawn on a slant; at the bottom it is turned to point straight down.
+                const float fistDown = 17f;
+                var leftRot = Quaternion.Euler(0f, 0f, -fistDown * (1f - up));
+                var rightRot = Quaternion.Euler(0f, 0f, fistDown * (1f - up));
+
+                // Upright at the visor, flipped top to bottom at the sides (the ring still faces the body).
+                var scale = new Vector3(pop, pop * Mathf.Cos((1f - up) * Mathf.PI), 1f);
+
+                foreach (var (hand, pos, rot, z) in new[]
+                         {
+                             (limbs.Left, leftPos, leftRot, -0.001f), (limbs.Right, rightPos, rightRot, -0.001f),
+                             (limbs.LeftGoggle, leftPos, leftRot, -0.0011f),
+                             (limbs.RightGoggle, rightPos, rightRot, -0.0011f),
+                         })
                 {
-                    limbs.Left.sprite = leftSprite;
+                    if (!hand)
+                    {
+                        continue;
+                    }
+
+                    hand!.transform.localPosition = new Vector3(pos.x, pos.y, z);
+                    hand.transform.localRotation = rot;
+                    hand.transform.localScale = scale;
                 }
 
-                if (limbs.Right.sprite != rightSprite)
+                limbs.Fade[limbs.Left] = 1f - goggleFade;
+                limbs.Fade[limbs.Right] = 1f - goggleFade;
+                if (limbs.LeftGoggle && limbs.RightGoggle)
                 {
-                    limbs.Right.sprite = rightSprite;
+                    limbs.Fade[limbs.LeftGoggle!] = goggleFade;
+                    limbs.Fade[limbs.RightGoggle!] = goggleFade;
                 }
-
-                if (goggles)
-                {
-                    var shake = hop * 0.03f;
-                    left.localPosition = new Vector3(GoggleLeft.x, GoggleLeft.y - shake, -0.001f);
-                    right.localPosition = new Vector3(GoggleRight.x, GoggleRight.y - shake, -0.001f);
-                    left.localRotation = Quaternion.identity;
-                    right.localRotation = Quaternion.identity;
-                }
-                else
-                {
-                    // Arms pump in turn with the legs.
-                    var swing = Mathf.Sin(beat * Mathf.PI);
-                    const float lift = 0.22f;
-                    left.localPosition = new Vector3(-HandOffset.x, HandOffset.y - 0.08f + (swing * lift), -0.001f);
-                    right.localPosition = new Vector3(HandOffset.x, HandOffset.y - 0.08f - (swing * lift), -0.001f);
-                    left.localRotation = Quaternion.Euler(0f, 0f, -swing * 15f);
-                    right.localRotation = Quaternion.Euler(0f, 0f, -swing * 15f);
-                }
-
-                left.localScale = Vector3.one * (pop * swap);
-                right.localScale = Vector3.one * (pop * swap);
 
                 // The body dips on every tap.
                 root.localPosition += new Vector3(0f, -hop * 0.035f, 0f);

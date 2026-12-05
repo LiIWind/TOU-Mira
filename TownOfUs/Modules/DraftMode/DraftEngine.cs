@@ -3,6 +3,7 @@ using AmongUs.GameOptions;
 using MiraAPI.GameOptions;
 using Reactor.Utilities;
 using TownOfUs.Options;
+using TownOfUs.Roles;
 using TownOfUs.Roles.Other;
 using UnityEngine;
 using Random = UnityEngine.Random;
@@ -123,12 +124,7 @@ public static class DraftEngine
         var slot = state.SlotNumber;
         if (roleId == 0 && index == offer.Count && Opts.ShowRandomOption)
         {
-            var offeredRoles = offer
-                .Select(id => _pool.FirstOrDefault(copy => copy.RoleId == id))
-                .Where(copy => copy != null)
-                .Cast<DraftCopy>()
-                .ToList();
-            Commit(slot, Choose(offeredRoles, 1).FirstOrDefault(), false);
+            Commit(slot, RandomPick(slot, offer), false);
             return;
         }
 
@@ -146,6 +142,41 @@ public static class DraftEngine
         }
 
         Commit(slot, copy, false);
+    }
+
+    /// <summary>
+    /// The Random card: any enabled role of the factions on the player's cards, not just the cards themselves.
+    /// Crew cards give any Crewmate role, Impostor cards any Impostor role, and Crewmate and Neutral cards either.
+    /// Only roles that keep the draft possible count, so a faction that is full (like the last allowed Neutral
+    /// taken) cannot come up.
+    /// </summary>
+    private static DraftCopy? RandomPick(int slot, List<ushort> offer)
+    {
+        var factions = offer
+            .Select(id => _pool.FirstOrDefault(copy => copy.RoleId == id))
+            .Where(copy => copy != null)
+            .Select(copy => FactionOf(copy!.Alignment))
+            .ToHashSet();
+
+        // Roles on another player's cards at the same time stay theirs, unless nothing else is left.
+        foreach (var respectReserved in new[] { true, false })
+        {
+            var choices = Legal(slot, respectReserved)
+                .Where(copy => factions.Count == 0 || factions.Contains(FactionOf(copy.Alignment)))
+                .ToList();
+            if (choices.Count > 0)
+            {
+                return choices[Random.RandomRangeInt(0, choices.Count)];
+            }
+        }
+
+        return Choose(Offerable(slot), 1).FirstOrDefault() ?? GetFallback();
+    }
+
+    private static DraftFaction FactionOf(RoleAlignment alignment)
+    {
+        if (DraftPlan.IsFaction(alignment, DraftFaction.Impostor)) return DraftFaction.Impostor;
+        return DraftPlan.IsFaction(alignment, DraftFaction.Neutral) ? DraftFaction.Neutral : DraftFaction.Crewmate;
     }
 
     public static void RequestShuffle(byte playerId)
