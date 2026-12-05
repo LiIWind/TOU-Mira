@@ -18,7 +18,9 @@ internal static class Updater
     public const string Repo = "LiIWind/TOU-Mira";
     public const string ModDll = "TownOfUsMira.dll";
 
-    private static readonly string[] Dlls = [ModDll, "MiraAPI.dll", "AchievementsAPI.dll", "TouMiraUpdater.dll"];
+    // AleLuduMod (MIT, townofus-pl/AleLuduMod) lets more than 15 players fit in meetings, vitals and the Shapeshifter menu.
+    private static readonly string[] Dlls =
+        [ModDll, "MiraAPI.dll", "AchievementsAPI.dll", "TouMiraUpdater.dll", "AleLuduMod.dll"];
 
     private static readonly HttpClient Http = new()
     {
@@ -34,27 +36,62 @@ internal static class Updater
 
     public static Task? Install { get; private set; }
 
-    private static string? _installedHash;
+    // Hashes of the DLLs on disk at startup, by file name (missing files are left out).
+    private static readonly Dictionary<string, string> InstalledHashes = new(StringComparer.OrdinalIgnoreCase);
 
     public static void Start()
     {
         CleanUp();
-        try
+        foreach (var dll in Dlls)
         {
-            var mod = LocalPath(ModDll);
-            _installedHash = File.Exists(mod) ? Hash(File.ReadAllBytes(mod)) : null;
-        }
-        catch (Exception e)
-        {
-            UpdaterPlugin.Logger.LogWarning($"Could not read {ModDll}: {e.Message}");
+            try
+            {
+                var path = LocalPath(dll);
+                if (File.Exists(path))
+                {
+                    InstalledHashes[dll] = Hash(File.ReadAllBytes(path));
+                }
+            }
+            catch (Exception e)
+            {
+                UpdaterPlugin.Logger.LogWarning($"Could not read {dll}: {e.Message}");
+            }
         }
 
         Releases = Task.Run(GetReleases);
     }
 
-    public static bool IsInstalled(ModRelease release) => PendingTag != null
-        ? release.Tag == PendingTag
-        : release.Files[ModDll].Sha256 is { } hash && string.Equals(hash, _installedHash, StringComparison.OrdinalIgnoreCase);
+    /// <summary>
+    /// A release counts as installed only when every one of its files is on disk as released, so a file added to the
+    /// releases later (like AleLuduMod) shows up as an update.
+    /// </summary>
+    public static bool IsInstalled(ModRelease release)
+    {
+        if (PendingTag != null)
+        {
+            return release.Tag == PendingTag;
+        }
+
+        if (release.Files[ModDll].Sha256 == null)
+        {
+            return false;
+        }
+
+        foreach (var file in release.Files.Values)
+        {
+            if (!InstalledHashes.TryGetValue(file.Name, out var local))
+            {
+                return false;
+            }
+
+            if (file.Sha256 != null && !string.Equals(file.Sha256, local, StringComparison.OrdinalIgnoreCase))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
 
     public static void StartInstall(ModRelease release)
     {
