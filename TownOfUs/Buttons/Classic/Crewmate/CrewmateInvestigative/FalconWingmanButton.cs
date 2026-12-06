@@ -26,5 +26,6 @@ public sealed class FalconWingmanButton : TownOfUsRoleButton<FalconRole>
     protected override void OnClick()
     {
         PlayerControl.LocalPlayer.AddModifier<FalconZoomModifier>();
+        TouAudio.PlaySound(LilWindAssets.FalconSound);
     }
 }

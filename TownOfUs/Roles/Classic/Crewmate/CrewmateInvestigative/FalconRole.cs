@@ -25,7 +25,7 @@ public sealed class FalconRole(IntPtr cppPtr) : CrewmateRole(cppPtr), ITownOfUsR
         IconTmp = TmpSpriteUtils.CreateSpriteAsset(LilWindAssets.FalconIcon, "TouMira.Role.Crewmate.Falcon", 1.45f),
         Icon = LilWindAssets.FalconIcon,
         OptionsScreenshot = TouBanners.CrewmateRoleBanner,
-        IntroSound = TouAudio.SpyIntroSound
+        IntroSound = LilWindAssets.FalconSound
     };
 
     [HideFromIl2Cpp]

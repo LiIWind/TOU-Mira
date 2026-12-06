@@ -66,4 +66,5 @@ public static class LilWindAssets
     public static LoadableAsset<AudioClip> IcenbergFreezeSound { get; } = Sound("IcenbergFreeze");
     public static LoadableAsset<AudioClip> IcenbergBlizzardSound { get; } = Sound("IcenbergBlizzard");
     public static LoadableAsset<AudioClip> KamikazeIntroSound { get; } = Sound("KamikazeIntro");
+    public static LoadableAsset<AudioClip> FalconSound { get; } = Sound("Falcon");
 }
