@@ -3149,6 +3149,16 @@ when the lights are sabotaged.</string>
   <string name="TouOptionRoleDraftRoleListSlot13">Slot 13</string>
   <string name="TouOptionRoleDraftRoleListSlot14">Slot 14</string>
   <string name="TouOptionRoleDraftRoleListSlot15">Slot 15</string>
+  <string name="TouOptionRoleDraftRoleListSlot16">Slot 16</string>
+  <string name="TouOptionRoleDraftRoleListSlot17">Slot 17</string>
+  <string name="TouOptionRoleDraftRoleListSlot18">Slot 18</string>
+  <string name="TouOptionRoleDraftRoleListSlot19">Slot 19</string>
+  <string name="TouOptionRoleDraftRoleListSlot20">Slot 20</string>
+  <string name="TouOptionRoleDraftRoleListSlot21">Slot 21</string>
+  <string name="TouOptionRoleDraftRoleListSlot22">Slot 22</string>
+  <string name="TouOptionRoleDraftRoleListSlot23">Slot 23</string>
+  <string name="TouOptionRoleDraftRoleListSlot24">Slot 24</string>
+  <string name="TouOptionRoleDraftRoleListSlot25">Slot 25</string>
   <!-- Role Exclusions -->
       <string name="TownOfUsMira.Options.Groups.RoleExclusions">Role Exclusions</string>
   <string name="TouOptionExclusiveCleaningRoles">Cleaning Roles Can't Spawn Together</string>
@@ -3184,6 +3194,16 @@ when the lights are sabotaged.</string>
   <string name="TouOptionRoleListSlot13">Slot 13</string>
   <string name="TouOptionRoleListSlot14">Slot 14</string>
   <string name="TouOptionRoleListSlot15">Slot 15</string>
+  <string name="TouOptionRoleListSlot16">Slot 16</string>
+  <string name="TouOptionRoleListSlot17">Slot 17</string>
+  <string name="TouOptionRoleListSlot18">Slot 18</string>
+  <string name="TouOptionRoleListSlot19">Slot 19</string>
+  <string name="TouOptionRoleListSlot20">Slot 20</string>
+  <string name="TouOptionRoleListSlot21">Slot 21</string>
+  <string name="TouOptionRoleListSlot22">Slot 22</string>
+  <string name="TouOptionRoleListSlot23">Slot 23</string>
+  <string name="TouOptionRoleListSlot24">Slot 24</string>
+  <string name="TouOptionRoleListSlot25">Slot 25</string>
   <string name="TouOptionMinNeutralBenign">Min Neutral Benign</string>
   <string name="TouOptionMaxNeutralBenign">Max Neutral Benign</string>
   <string name="TouOptionMinNeutralEvil">Min Neutral Evil</string>

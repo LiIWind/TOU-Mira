@@ -4,6 +4,7 @@ using MiraAPI.Keybinds;
 using Reactor.Networking.Attributes;
 using Reactor.Utilities;
 using Rewired;
+using TownOfUs.Modules.ControlSystem;
 using UnityEngine;
 
 namespace TownOfUs.Modules;
@@ -13,6 +14,9 @@ public static class LilWindEmoteKeybinds
 {
     public static MiraKeybind SixSeven { get; } = new("Emote: 67", KeyboardKeyCode.Alpha6);
     public static MiraKeybind Griddy { get; } = new("Emote: Griddy", KeyboardKeyCode.Alpha7);
+
+    /// <summary>Hold to open the emote wheel, release over an emote to play it.</summary>
+    public static MiraKeybind Wheel { get; } = new("Emote wheel", KeyboardKeyCode.B);
 }
 
 public enum LilWindEmote : byte
@@ -22,8 +26,8 @@ public enum LilWindEmote : byte
 }
 
 /// <summary>
-/// Emotes: the player stops, turns to the camera and plays a short animation that everyone sees.
-/// Moving cancels it, like petting a pet. Ghosts can emote too (only other ghosts see it), and in a meeting the emote
+/// Emotes: the player stops, turns to the camera and plays an animation that everyone sees, until it is stopped.
+/// Moving cancels it, like petting a pet; choosing the same emote again stops it, and another emote switches to it. Ghosts can emote too (only other ghosts see it), and in a meeting the emote
 /// plays on the player's portrait.
 /// </summary>
 [HarmonyPatch]
@@ -77,8 +81,25 @@ public static class LilWindEmotes
     // One trip of the hands: down, up to the visor, and down again.
     private const float GriddyHandCycle = 1f;
 
+    /// <summary>The emotes in the order of the wheel, clockwise from the top.</summary>
+    public static readonly LilWindEmote[] All = [LilWindEmote.SixSeven, LilWindEmote.Griddy];
+
+    private static readonly LoadableAsset<Sprite> IconHighlight =
+        new LoadableResourceAsset($"{Path}.EmoteIconHighlight.png", TownOfUsPlugin.TouAssembly, Ppu);
+
+    private static readonly LoadableAsset<Sprite> IconSixSeven =
+        new LoadableResourceAsset($"{Path}.EmoteIconSixSevenBase.png", TownOfUsPlugin.TouAssembly, Ppu);
+
+    private static readonly LoadableAsset<Sprite> IconGriddy =
+        new LoadableResourceAsset($"{Path}.EmoteIconGriddyBase.png", TownOfUsPlugin.TouAssembly, Ppu);
+
+    private static readonly LoadableAsset<Sprite> IconGriddyFront =
+        new LoadableResourceAsset($"{Path}.EmoteIconGriddyFront.png", TownOfUsPlugin.TouAssembly, Ppu);
+
     private static readonly HashSet<byte> Running = [];
     private static readonly HashSet<byte> StopRequested = [];
+    private static readonly Dictionary<byte, LilWindEmote> Current = [];
+    private static readonly Dictionary<byte, LilWindEmote> Pending = [];
     private static bool _registered;
 
     [HarmonyPatch(typeof(HudManager), nameof(HudManager.Start))]
@@ -100,20 +121,105 @@ public static class LilWindEmotes
         return player && Running.Contains(player.PlayerId);
     }
 
-    private static void TryStart(LilWindEmote emote)
+    public static LilWindEmote? GetCurrent(PlayerControl player)
     {
-        var player = PlayerControl.LocalPlayer;
-        if (!CanStart(player))
+        return player && Current.TryGetValue(player.PlayerId, out var emote) ? emote : null;
+    }
+
+    public static string GetName(LilWindEmote emote) => emote switch
+    {
+        LilWindEmote.SixSeven => "67",
+        LilWindEmote.Griddy => "Griddy",
+        _ => emote.ToString(),
+    };
+
+    /// <summary>
+    /// The picture of the emote for the wheel: the part drawn in the player's colours, the visor shine over it,
+    /// and an optional part in the player's colours in front of the shine.
+    /// </summary>
+    public static (Sprite Back, Sprite Shine, Sprite? Front) GetIcon(LilWindEmote emote) => emote switch
+    {
+        LilWindEmote.Griddy => (IconGriddy.LoadAsset(), IconHighlight.LoadAsset(), IconGriddyFront.LoadAsset()),
+        _ => (IconSixSeven.LoadAsset(), IconHighlight.LoadAsset(), null),
+    };
+
+    /// <summary>
+    /// Who the local player's emotes go to: themselves, or the player they are controlling as the Puppeteer.
+    /// </summary>
+    public static PlayerControl? GetEmoteTarget()
+    {
+        var local = PlayerControl.LocalPlayer;
+        if (local && PuppeteerControlState.TryGetControlledBy(local.PlayerId, out var controlledId))
+        {
+            var controlled = GameData.Instance ? GameData.Instance.GetPlayerById(controlledId)?.Object : null;
+            if (controlled)
+            {
+                return controlled;
+            }
+        }
+
+        return local;
+    }
+
+    /// <summary>Whether the local player can emote now, on themselves or on the player they control.</summary>
+    public static bool CanEmoteNow()
+    {
+        var target = GetEmoteTarget();
+        return target == PlayerControl.LocalPlayer ? CanStart(target) : CanPuppetStart(target);
+    }
+
+    /// <summary>Plays the emote, or stops it when it is already playing, or switches to it from another one.</summary>
+    public static void TryStart(LilWindEmote emote)
+    {
+        var local = PlayerControl.LocalPlayer;
+        var target = GetEmoteTarget();
+        if (target && target != local)
+        {
+            if (CanPuppetStart(target))
+            {
+                RpcPuppetEmote(local, target!.PlayerId, (byte)emote);
+            }
+
+            return;
+        }
+
+        if (!CanStart(local))
         {
             return;
         }
 
-        RpcEmote(player, (byte)emote);
+        RpcEmote(local, (byte)emote);
     }
 
-    private static bool CanStart(PlayerControl? player)
+    // The controlled player cannot move by themselves, so only the place they are in matters.
+    private static bool CanPuppetStart(PlayerControl? target)
     {
-        if (!player || !player!.Data || player.Data.Disconnected || IsEmoting(player) || ExileController.Instance ||
+        return target && target!.Data && !target.Data.Disconnected && !target.Data.IsDead && !MeetingHud.Instance &&
+               !ExileController.Instance && !target.inVent && !target.walkingToVent && !target.onLadder &&
+               !target.inMovingPlat && !(HudManager.InstanceExists && HudManager.Instance.Chat &&
+                                         HudManager.Instance.Chat.IsOpenOrOpening);
+    }
+
+    /// <summary>The Puppeteer makes the player they control play an emote.</summary>
+    [MethodRpc((uint)TownOfUsRpc.LilWindPuppetEmote)]
+    public static void RpcPuppetEmote(PlayerControl puppeteer, byte controlledId, byte emote)
+    {
+        if (!puppeteer || !PuppeteerControlState.IsControlled(controlledId, out var controllerId) ||
+            controllerId != puppeteer.PlayerId)
+        {
+            return;
+        }
+
+        var controlled = GameData.Instance ? GameData.Instance.GetPlayerById(controlledId)?.Object : null;
+        if (controlled)
+        {
+            HandleEmote(controlled!, emote);
+        }
+    }
+
+    public static bool CanStart(PlayerControl? player)
+    {
+        if (!player || !player!.Data || player.Data.Disconnected || ExileController.Instance ||
             Minigame.Instance || (HudManager.InstanceExists && HudManager.Instance.Chat &&
                                   HudManager.Instance.Chat.IsOpenOrOpening))
         {
@@ -165,11 +271,38 @@ public static class LilWindEmotes
     [MethodRpc((uint)TownOfUsRpc.LilWindEmote)]
     public static void RpcEmote(PlayerControl player, byte emote)
     {
-        if (!player || !player.Data || IsEmoting(player) || !Enum.IsDefined(typeof(LilWindEmote), emote))
+        HandleEmote(player, emote);
+    }
+
+    private static void HandleEmote(PlayerControl player, byte emote)
+    {
+        if (!player || !player.Data || !Enum.IsDefined(typeof(LilWindEmote), emote))
         {
             return;
         }
 
+        var chosen = (LilWindEmote)emote;
+        if (IsEmoting(player))
+        {
+            // The same emote again stops it; another one takes over once this one has ended.
+            if (Current.TryGetValue(player.PlayerId, out var playing) && playing == chosen)
+            {
+                Pending.Remove(player.PlayerId);
+            }
+            else
+            {
+                Pending[player.PlayerId] = chosen;
+            }
+
+            StopRequested.Add(player.PlayerId);
+            return;
+        }
+
+        Begin(player, chosen);
+    }
+
+    private static void Begin(PlayerControl player, LilWindEmote emote)
+    {
         // In a meeting only the living, on their portrait.
         var icon = MeetingHud.Instance ? GetMeetingIcon(player) : null;
         if (MeetingHud.Instance && (player.Data.IsDead || !icon))
@@ -179,7 +312,8 @@ public static class LilWindEmotes
 
         StopRequested.Remove(player.PlayerId);
         Running.Add(player.PlayerId);
-        Coroutines.Start(CoEmote(player, (LilWindEmote)emote, icon));
+        Current[player.PlayerId] = emote;
+        Coroutines.Start(CoEmote(player, emote, icon));
     }
 
     [MethodRpc((uint)TownOfUsRpc.LilWindEmoteStop)]
@@ -267,19 +401,24 @@ public static class LilWindEmotes
         }
 
         var time = 0f;
-        var duration = GetDuration(emote);
-        var stoppedByMoving = false;
 
-        while (time < duration)
+        // Plays until it is stopped: by moving, by choosing it again, or by the game (meeting, death...).
+        var duration = float.PositiveInfinity;
+        var stoppedByMoving = false;
+        Vector2 startPosition = player.transform.position;
+
+        while (true)
         {
             if (MustStop(player, inMeeting, wasDead, icon) || stoppedByMoving)
             {
                 break;
             }
 
-            // The owner decides when moving cancels it; everyone else follows the stop message.
-            if (!inMeeting && player.AmOwner && time > 0.15f && player.MyPhysics && player.MyPhysics.body &&
-                player.MyPhysics.body.velocity.sqrMagnitude > 0.01f)
+            // The one who moves the player decides when moving cancels it: the owner, or the Puppeteer controlling
+            // them. Everyone else follows the stop message.
+            if (!inMeeting && time > 0.15f && DecidesMovement(player) &&
+                ((player.MyPhysics && player.MyPhysics.body && player.MyPhysics.body.velocity.sqrMagnitude > 0.01f) ||
+                 ((Vector2)player.transform.position - startPosition).sqrMagnitude > 0.05f * 0.05f))
             {
                 stoppedByMoving = true;
                 RpcStopEmote(player);
@@ -341,15 +480,23 @@ public static class LilWindEmotes
 
         Running.Remove(playerId);
         StopRequested.Remove(playerId);
+        Current.Remove(playerId);
+
+        if (Pending.Remove(playerId, out var next) && player && player.Data && !player.Data.Disconnected)
+        {
+            Begin(player, next);
+        }
     }
 
-    private static float GetDuration(LilWindEmote emote)
+    private static bool DecidesMovement(PlayerControl player)
     {
-        return emote switch
+        var local = PlayerControl.LocalPlayer;
+        if (PuppeteerControlState.IsControlled(player.PlayerId, out var controllerId))
         {
-            LilWindEmote.Griddy => 4f,
-            _ => 3f,
-        };
+            return local && controllerId == local.PlayerId;
+        }
+
+        return player.AmOwner;
     }
 
     private sealed record EmoteLimbs(

@@ -3,10 +3,12 @@ using HarmonyLib;
 using MiraAPI.GameOptions;
 using MiraAPI.Roles;
 using MiraAPI.Utilities;
+using MiraAPI.Utilities.Assets;
 using Reactor.Networking.Attributes;
 using Reactor.Utilities.Extensions;
 using TMPro;
 using TownOfUs.Achievements;
+using TownOfUs.Assets;
 using TownOfUs.Modules;
 using TownOfUs.Options;
 using TownOfUs.Patches.Misc;
@@ -1002,6 +1004,8 @@ public static class TeamChatPatches
         if (PlayerControl.LocalPlayer.IsLover() ||
             LocalPlayerDeadKnows)
         {
+            // The icon is made the first time the modifier's look is read, which may not have happened yet.
+            TmpSpriteUtils.CreateSpriteAsset(TouModifierIcons.Lover.LoadAsset(), "TouMira.Modifier.Alliance.Lover", 1.45f);
             MiscUtils.AddTeamChat(player.Data,
                 $"<sprite name=\"TouMira.Modifier.Alliance.Lover.Masked\"><color=#{TownOfUsColors.Lover.ToHtmlStringRGBA()}>{MiraLocaleManager.Get("LoverChatTitle").Replace("<player>", player.Data.PlayerName)}</color>",
                 text, !player.AmOwner, blackoutText: false, bubbleType: BubbleType.Lover, onLeft: !player.AmOwner);

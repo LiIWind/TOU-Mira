@@ -256,7 +256,7 @@ public sealed class RoleOptions : AbstractOptionGroup, IWikiOptionsSummaryProvid
     // --- Slot Definitions (Declared LAST to keep summary output cleanly at the end) ---
 
     public ModdedOptionList<ModdedEnumOption<RoleListOption>> Slots { get; } =
-        new(15, i => new($"TouOptionRoleListSlot{i + 1}",
+        new(25, i => new($"TouOptionRoleListSlot{i + 1}",
                          i + 2 % 5 == 0 ? RoleListOption.ImpCommon : RoleListOption.CrewCommon,
                          OptionStrings)
         {

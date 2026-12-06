@@ -487,14 +487,14 @@ public static class TouRoleManagerPatches
         var buckets = new List<RoleListOption>();
         var maxCount = opts.Slots.Count;
 
-        // Add slots up to player count (max 15)
+        // Add slots up to player count (max 25)
         var slotsToAdd = Math.Min(playerCount, maxCount);
         for (var i = 0; i < slotsToAdd; i++)
         {
             buckets.Add(opts.Slots[i]);
         }
 
-        // For players beyond 15, add random crew/non-imp roles
+        // For players beyond the slots, add random crew/non-imp roles
         if (playerCount > maxCount)
         {
             for (var i = 0; i < playerCount - maxCount; i++)

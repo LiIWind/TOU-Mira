@@ -331,6 +331,7 @@ public static class ModCompatibility
             Message("Attempting to load ToU Pets.");
         }
         CorsacUtils.AddMultiplePets("TouPetsSource", "Atony", Pets, TouAssets.MainBundle);
+        LilWindPets.Register();
     }
 
     public static void InitSubmerged()

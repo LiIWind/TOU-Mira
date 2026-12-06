@@ -193,6 +193,7 @@ public enum TownOfUsRpc : uint
     // Emotes
     LilWindEmote,
     LilWindEmoteStop,
+    LilWindPuppetEmote,
 }
 
 internal enum TownOfUsInternalRpc : uint

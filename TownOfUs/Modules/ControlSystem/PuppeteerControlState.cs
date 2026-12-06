@@ -42,6 +42,22 @@ public static class PuppeteerControlState
         return ControlledBy.TryGetValue(controlledId, out controllerId);
     }
 
+    /// <summary>Finds the player that <paramref name="controllerId"/> is controlling, if any.</summary>
+    public static bool TryGetControlledBy(byte controllerId, out byte controlledId)
+    {
+        foreach (var (controlled, controller) in ControlledBy)
+        {
+            if (controller == controllerId)
+            {
+                controlledId = controlled;
+                return true;
+            }
+        }
+
+        controlledId = 0;
+        return false;
+    }
+
     public static void SetDirection(byte controlledId, Vector2 direction)
     {
         ControlledDirection[controlledId] = direction;
