@@ -10,7 +10,7 @@ namespace TownOfUs.Patches.Misc;
 [HarmonyPatch]
 public static class DiscordPlatformPatch
 {
-    private const long ClientId = 1380592659000721489;
+    private const long ClientId = 1579144250585522236;
     private const uint SteamAppId = 945360;
 
     public static bool Prepare()
