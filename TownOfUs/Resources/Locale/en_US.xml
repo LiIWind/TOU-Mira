@@ -4172,4 +4172,18 @@ No one can interact with you.</string>
   <string name="TouOptionKamikazeDetonateRadius">Blast Radius</string>
   <string name="TouOptionKamikazeMaxKills">Max Kills In Blast</string>
   <string name="TouOptionKamikazeCanVent">Kamikaze Can Vent</string>
+
+  <!-- Falcon - Crewmate Investigative -->
+  <string name="TownOfUsMira.Role.Falcon">Falcon</string>
+  <string name="TownOfUsMira.Role.Falcon.IntroBlurb">See more!</string>
+  <string name="TownOfUsMira.Role.Falcon.MedDescription">Use your friend to get more information.</string>
+  <string name="TownOfUsMira.Role.Falcon.TabDescription">Send out your Wingman to see a larger part of the map for a short time.</string>
+  <string name="TownOfUsMira.Role.Falcon.WikiDescription">The Falcon is a Crewmate Investigative role that can zoom out for a few seconds and see everything around it, even through walls.</string>
+  <string name="TownOfUsMira.Role.FalconWingman">Wingman</string>
+  <string name="TownOfUsMira.Role.FalconWingman.WikiDescription">Zoom out and see through walls for a few seconds. Cannot be used while the lights are sabotaged, and a lights sabotage ends it early.</string>
+  <string name="TouOptionFalconWingmanCooldown">Wingman Cooldown</string>
+  <string name="TouOptionFalconWingmanDuration">Wingman Duration</string>
+  <string name="TouOptionFalconMaxWingmans">Max Wingman Uses</string>
+  <string name="TouOptionFalconWingmanRange">Wingman Range</string>
+
 </resources>

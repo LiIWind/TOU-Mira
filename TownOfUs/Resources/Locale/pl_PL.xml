@@ -1454,4 +1454,18 @@ Nie można z tobą wchodzić w interakcję.</string>
   <string name="TouOptionKamikazeDetonateRadius">Zasięg Wybuchu</string>
   <string name="TouOptionKamikazeMaxKills">Maks. Zabójstw w Wybuchu</string>
   <string name="TouOptionKamikazeCanVent">Kamikaze Może Używać Wentylacji</string>
+
+  <!-- Falcon - Załogant Śledczy -->
+  <string name="TownOfUsMira.Role.Falcon">Falcon</string>
+  <string name="TownOfUsMira.Role.Falcon.IntroBlurb">Zobacz więcej!</string>
+  <string name="TownOfUsMira.Role.Falcon.MedDescription">Użyj przyjaciela, aby zobaczyć więcej.</string>
+  <string name="TownOfUsMira.Role.Falcon.TabDescription">Wyślij Wingmana, aby przez chwilę widzieć większą część mapy.</string>
+  <string name="TownOfUsMira.Role.Falcon.WikiDescription">Falcon to Załogant, który może na kilka sekund oddalić widok i zobaczyć wszystko wokół siebie, nawet przez ściany.</string>
+  <string name="TownOfUsMira.Role.FalconWingman">Wingman</string>
+  <string name="TownOfUsMira.Role.FalconWingman.WikiDescription">Na kilka sekund oddal widok i patrz przez ściany. Nie działa podczas sabotażu świateł, a sabotaż świateł kończy go wcześniej.</string>
+  <string name="TouOptionFalconWingmanCooldown">Odnowienie Wingmana</string>
+  <string name="TouOptionFalconWingmanDuration">Czas Trwania Wingmana</string>
+  <string name="TouOptionFalconMaxWingmans">Maks. Użyć Wingmana</string>
+  <string name="TouOptionFalconWingmanRange">Zasięg Wingmana</string>
+
 </resources>

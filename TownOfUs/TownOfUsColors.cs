@@ -26,6 +26,7 @@ public static class TownOfUsColors
     public static Color Aurial => UseBasic ? Palette.CrewmateBlue : new Color32(179, 77, 153, 255);
     public static Color Chameleon => UseBasic ? Palette.CrewmateBlue : new Color32(81, 180, 154, 255);
     public static Color Detective => UseBasic ? Palette.CrewmateBlue : new Color32(255, 198, 159, 255);
+    public static Color Falcon => UseBasic ? Palette.CrewmateBlue : Color.white;
     public static Color Forensic => UseBasic ? Palette.CrewmateBlue : new Color32(77, 77, 255, 255);
     public static Color Investigator => UseBasic ? Palette.CrewmateBlue : new Color32(0, 179, 179, 255);
     public static Color Lookout => UseBasic ? Palette.CrewmateBlue : new Color32(51, 255, 102, 255);

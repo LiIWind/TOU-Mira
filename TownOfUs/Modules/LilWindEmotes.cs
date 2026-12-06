@@ -14,6 +14,7 @@ public static class LilWindEmoteKeybinds
 {
     public static MiraKeybind SixSeven { get; } = new("Emote: 67", KeyboardKeyCode.Alpha6);
     public static MiraKeybind Griddy { get; } = new("Emote: Griddy", KeyboardKeyCode.Alpha7);
+    public static MiraKeybind TakeTheL { get; } = new("Emote: Take the L", KeyboardKeyCode.Alpha8);
 
     /// <summary>Hold to open the emote wheel, release over an emote to play it.</summary>
     public static MiraKeybind Wheel { get; } = new("Emote wheel", KeyboardKeyCode.B);
@@ -23,6 +24,7 @@ public enum LilWindEmote : byte
 {
     SixSeven = 0,
     Griddy = 1,
+    TakeTheL = 2,
 }
 
 /// <summary>
@@ -73,6 +75,25 @@ public static class LilWindEmotes
     private static readonly LoadableAsset<Sprite> OkRight =
         new LoadableResourceAsset($"{Path}.EmoteOkRight.png", TownOfUsPlugin.TouAssembly, Ppu);
 
+    private static readonly LoadableAsset<Sprite> LHand =
+        new LoadableResourceAsset($"{Path}.EmoteLHandLeft.png", TownOfUsPlugin.TouAssembly, Ppu);
+
+    // Legs that reach up under the body, so a leg turned out to the side stays joined to it.
+    private static readonly LoadableAsset<Sprite> KickLegLeft =
+        new LoadableResourceAsset($"{Path}.EmoteKickLegLeft.png", TownOfUsPlugin.TouAssembly, Ppu);
+
+    private static readonly LoadableAsset<Sprite> KickLegRight =
+        new LoadableResourceAsset($"{Path}.EmoteKickLegRight.png", TownOfUsPlugin.TouAssembly, Ppu);
+
+    // Take the L: where the "L" hand sits, so the thumb lies along the top of the visor, and how fast the legs kick.
+    private static readonly Vector2 LHandPosition = new(-0.62f, 0.76f);
+    private const float LHandScale = 0.85f;
+    private const float TakeTheLBeat = 0.42f;
+
+    // Where the legs join the body; a kicking leg turns around it.
+    private static readonly Vector2 HipLeft = new(-0.38f, -0.64f);
+    private static readonly Vector2 HipRight = new(0.36f, -0.64f);
+
     // Griddy: where the "goggles" hands sit so the finger rings land on the visor.
     private static readonly Vector2 GoggleLeft = new(-0.494f, 0.536f);
     private static readonly Vector2 GoggleRight = new(0.434f, 0.536f);
@@ -82,7 +103,7 @@ public static class LilWindEmotes
     private const float GriddyHandCycle = 1f;
 
     /// <summary>The emotes in the order of the wheel, clockwise from the top.</summary>
-    public static readonly LilWindEmote[] All = [LilWindEmote.SixSeven, LilWindEmote.Griddy];
+    public static readonly LilWindEmote[] All = [LilWindEmote.SixSeven, LilWindEmote.Griddy, LilWindEmote.TakeTheL];
 
     private static readonly LoadableAsset<Sprite> IconHighlight =
         new LoadableResourceAsset($"{Path}.EmoteIconHighlight.png", TownOfUsPlugin.TouAssembly, Ppu);
@@ -95,6 +116,12 @@ public static class LilWindEmotes
 
     private static readonly LoadableAsset<Sprite> IconGriddyFront =
         new LoadableResourceAsset($"{Path}.EmoteIconGriddyFront.png", TownOfUsPlugin.TouAssembly, Ppu);
+
+    private static readonly LoadableAsset<Sprite> IconTakeTheL =
+        new LoadableResourceAsset($"{Path}.EmoteIconTakeLBase.png", TownOfUsPlugin.TouAssembly, Ppu);
+
+    private static readonly LoadableAsset<Sprite> IconTakeTheLHighlight =
+        new LoadableResourceAsset($"{Path}.EmoteIconTakeLHighlight.png", TownOfUsPlugin.TouAssembly, Ppu);
 
     private static readonly HashSet<byte> Running = [];
     private static readonly HashSet<byte> StopRequested = [];
@@ -114,6 +141,7 @@ public static class LilWindEmotes
         _registered = true;
         LilWindEmoteKeybinds.SixSeven.OnActivate(() => TryStart(LilWindEmote.SixSeven));
         LilWindEmoteKeybinds.Griddy.OnActivate(() => TryStart(LilWindEmote.Griddy));
+        LilWindEmoteKeybinds.TakeTheL.OnActivate(() => TryStart(LilWindEmote.TakeTheL));
     }
 
     public static bool IsEmoting(PlayerControl player)
@@ -130,6 +158,7 @@ public static class LilWindEmotes
     {
         LilWindEmote.SixSeven => "67",
         LilWindEmote.Griddy => "Griddy",
+        LilWindEmote.TakeTheL => "Take the L",
         _ => emote.ToString(),
     };
 
@@ -140,6 +169,7 @@ public static class LilWindEmotes
     public static (Sprite Back, Sprite Shine, Sprite? Front) GetIcon(LilWindEmote emote) => emote switch
     {
         LilWindEmote.Griddy => (IconGriddy.LoadAsset(), IconHighlight.LoadAsset(), IconGriddyFront.LoadAsset()),
+        LilWindEmote.TakeTheL => (IconTakeTheL.LoadAsset(), IconTakeTheLHighlight.LoadAsset(), null),
         _ => (IconSixSeven.LoadAsset(), IconHighlight.LoadAsset(), null),
     };
 
@@ -339,9 +369,12 @@ public static class LilWindEmotes
         root.layer = bodySprite.gameObject.layer;
 
         var griddy = emote == LilWindEmote.Griddy;
-        var body = NewRenderer("Body", root.transform, (griddy ? Torso : FrontBody).LoadAsset(), 0f);
+        var takeTheL = emote == LilWindEmote.TakeTheL;
+        var withLegs = griddy || takeTheL;
+        var body = NewRenderer("Body", root.transform, (withLegs ? Torso : FrontBody).LoadAsset(), 0f);
         var highlight = NewRenderer("Highlight", root.transform, FrontHighlight.LoadAsset(), -0.0005f);
-        var leftArm = NewRenderer("LeftHand", root.transform, (griddy ? ThumbFistLeft : HandLeft).LoadAsset(), -0.001f);
+        var leftArm = NewRenderer("LeftHand", root.transform,
+            (griddy ? ThumbFistLeft : takeTheL ? LHand : HandLeft).LoadAsset(), -0.001f);
         var rightArm = NewRenderer("RightHand", root.transform, (griddy ? ThumbFistRight : HandRight).LoadAsset(), -0.001f);
         var parts = new List<SpriteRenderer> { body, leftArm, rightArm };
         SpriteRenderer? leftLeg = null;
@@ -355,10 +388,13 @@ public static class LilWindEmotes
             rightGoggle = NewRenderer("RightGoggle", root.transform, OkRight.LoadAsset(), -0.0011f);
             parts.Add(leftGoggle);
             parts.Add(rightGoggle);
+        }
 
+        if (withLegs)
+        {
             // The legs go behind the body, so a raised leg slides up under it.
-            leftLeg = NewRenderer("LeftLeg", root.transform, LegLeft.LoadAsset(), 0.0005f);
-            rightLeg = NewRenderer("RightLeg", root.transform, LegRight.LoadAsset(), 0.0005f);
+            leftLeg = NewRenderer("LeftLeg", root.transform, (takeTheL ? KickLegLeft : LegLeft).LoadAsset(), 0.0005f);
+            rightLeg = NewRenderer("RightLeg", root.transform, (takeTheL ? KickLegRight : LegRight).LoadAsset(), 0.0005f);
             parts.Add(leftLeg);
             parts.Add(rightLeg);
         }
@@ -517,6 +553,38 @@ public static class LilWindEmotes
         var right = limbs.Right.transform;
         switch (emote)
         {
+            case LilWindEmote.TakeTheL:
+            {
+                // The "L" on the forehead, hopping from foot to foot while the other leg kicks out to the side.
+                var beat = time / TakeTheLBeat;
+                var step = Mathf.FloorToInt(beat);
+                var phase = beat - step;
+                var kick = Mathf.Sin(phase * Mathf.PI);
+                var leftKicks = step % 2 == 0;
+                const float popTime = 0.12f;
+                var pop = Mathf.Clamp01(time / popTime);
+
+                if (limbs.LeftLeg && limbs.RightLeg)
+                {
+                    const float kickAngle = 30f;
+                    SetLeg(limbs.LeftLeg!.transform, HipLeft, leftKicks ? -kickAngle * kick : 0f);
+                    SetLeg(limbs.RightLeg!.transform, HipRight, leftKicks ? 0f : kickAngle * kick);
+                }
+
+                // The hand stays on the forehead, bobbing a little with each hop.
+                left.localPosition = new Vector3(LHandPosition.x, LHandPosition.y - (kick * 0.03f), -0.001f);
+                left.localRotation = Quaternion.Euler(0f, 0f, (leftKicks ? 1f : -1f) * kick * 4f);
+                left.localScale = Vector3.one * (LHandScale * pop);
+
+                // Only the "L" hand is shown.
+                limbs.Fade[limbs.Right] = 0f;
+
+                // A hop on every step and a sway towards the standing leg.
+                root.localPosition += new Vector3((leftKicks ? 1f : -1f) * kick * 0.05f, kick * 0.07f, 0f);
+                root.localRotation = Quaternion.Euler(0f, 0f, (leftKicks ? -1f : 1f) * kick * 3f);
+                break;
+            }
+
             case LilWindEmote.Griddy:
             {
                 // Heel taps on alternating legs. The hands make finger goggles on the visor, then drop without
@@ -616,6 +684,15 @@ public static class LilWindEmotes
                 break;
             }
         }
+    }
+
+    // Turns a leg around its hip: the leg images are the size of the body, so they turn around its middle unless moved.
+    private static void SetLeg(Transform leg, Vector2 hip, float angle)
+    {
+        var rotation = Quaternion.Euler(0f, 0f, angle);
+        var offset = hip - (Vector2)(rotation * hip);
+        leg.localPosition = new Vector3(offset.x, offset.y, 0.0005f);
+        leg.localRotation = rotation;
     }
 
     private static SpriteRenderer NewRenderer(string name, Transform parent, Sprite sprite, float z)
