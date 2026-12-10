@@ -27,6 +27,7 @@ public static class LilWindAssets
     public static LoadableAsset<Sprite> IcenbergIcon { get; } = Icon("IcenbergIcon");
     public static LoadableAsset<Sprite> KamikazeIcon { get; } = Icon("KamikazeIcon");
     public static LoadableAsset<Sprite> FalconIcon { get; } = Icon("Falcon");
+    public static LoadableAsset<Sprite> NoclipIcon { get; } = Icon("Noclip");
 
     public static LoadableAsset<Sprite> AlertSendButton { get; } = Button("AlertSendButton");
     public static LoadableAsset<Sprite> RoulettePullButton { get; } = Button("RoulettePullButton");
@@ -35,6 +36,7 @@ public static class LilWindAssets
     public static LoadableAsset<Sprite> IcenbergBlizzardButton { get; } = Button("IcenbergBlizzardButton");
     public static LoadableAsset<Sprite> KamikazeDetonateButton { get; } = Button("KamikazeDetonateButton");
     public static LoadableAsset<Sprite> FalconWingmanButton { get; } = Button("Falcon");
+    public static LoadableAsset<Sprite> NoclipButton { get; } = Button("Noclip");
 
     private static LoadableAsset<Sprite> KillButton(string role) =>
         new LoadableResourceAsset($"{Path}.Kill.{role}KillButton.png", TownOfUsPlugin.TouAssembly, ButtonPpu);
@@ -52,8 +54,22 @@ public static class LilWindAssets
         {
             "Eclipsal", "Escapist", "Grenadier", "Morphling", "Swooper", "Venerer", "Ambusher", "Bomber",
             "Kamikaze", "Ambassador", "Spellslinger", "Traitor", "Blackmailer", "Bootlegger", "Hypnotist",
-            "Janitor", "Miner", "Undertaker",
+            "Janitor", "Miner", "Undertaker", "Sniper",
         }.ToDictionary(x => x + "Role", KillButton);
+
+    // Roles added in Lil Wind 1.2.0.
+    public static LoadableAsset<Sprite> SchrodingerCatIcon { get; } = Icon("SchrodingerCatIcon");
+    public static LoadableAsset<Sprite> ManipulatorIcon { get; } = Icon("ManipulatorIcon");
+    public static LoadableAsset<Sprite> PelicanIcon { get; } = Icon("PelicanIcon");
+    public static LoadableAsset<Sprite> SniperIcon { get; } = Icon("SniperIcon");
+    public static LoadableAsset<Sprite> AlchemistIcon { get; } = Icon("AlchemistIcon");
+    public static LoadableAsset<Sprite> ManipulateButton { get; } = Button("ManipulateButton");
+    public static LoadableAsset<Sprite> ManipulatedKillButton { get; } = Button("ManipulatedKillButton");
+    public static LoadableAsset<Sprite> PelicanSwallowButton { get; } = Button("PelicanSwallowButton");
+    public static LoadableAsset<Sprite> SniperAimButton { get; } = Button("SniperAimButton");
+    public static LoadableAsset<Sprite> AlchemistBrewButton { get; } = Button("AlchemistBrewButton");
+    public static LoadableAsset<Sprite> AlchemistSwapButton { get; } = Button("AlchemistSwapButton");
+    public static LoadableAsset<Sprite> AlchemistCollectButton { get; } = Button("AlchemistCollectButton");
 
     private static LoadableAsset<AudioClip> Sound(string name) =>
         new LoadableAudioResourceAsset($"{Path}.Sounds.{name}.wav", TownOfUsPlugin.TouAssembly);
@@ -67,4 +83,21 @@ public static class LilWindAssets
     public static LoadableAsset<AudioClip> IcenbergBlizzardSound { get; } = Sound("IcenbergBlizzard");
     public static LoadableAsset<AudioClip> KamikazeIntroSound { get; } = Sound("KamikazeIntro");
     public static LoadableAsset<AudioClip> FalconSound { get; } = Sound("Falcon");
+
+    // Roles added in Lil Wind 1.2.0.
+    public static LoadableAsset<AudioClip> SchrodingerCatIntroSound { get; } = Sound("SchrodingerCatIntro");
+    public static LoadableAsset<AudioClip> SchrodingerCatTransformSound { get; } = Sound("SchrodingerCatTransform");
+    public static LoadableAsset<AudioClip> ManipulatorIntroSound { get; } = Sound("ManipulatorIntro");
+    public static LoadableAsset<AudioClip> ManipulatorManipulateSound { get; } = Sound("ManipulatorManipulate");
+    public static LoadableAsset<AudioClip> ManipulatedAlarmSound { get; } = Sound("ManipulatedAlarm");
+    public static LoadableAsset<AudioClip> PelicanIntroSound { get; } = Sound("PelicanIntro");
+    public static LoadableAsset<AudioClip> PelicanSwallowSound { get; } = Sound("PelicanSwallow");
+    public static LoadableAsset<AudioClip> PelicanReleaseSound { get; } = Sound("PelicanRelease");
+    public static LoadableAsset<AudioClip> SniperIntroSound { get; } = Sound("SniperIntro");
+    public static LoadableAsset<AudioClip> SniperAimSound { get; } = Sound("SniperAim");
+    public static LoadableAsset<AudioClip> SniperShotSound { get; } = Sound("SniperShot");
+    public static LoadableAsset<AudioClip> AlchemistIntroSound { get; } = Sound("AlchemistIntro");
+    public static LoadableAsset<AudioClip> AlchemistCollectSound { get; } = Sound("AlchemistCollect");
+    public static LoadableAsset<AudioClip> AlchemistSwapSound { get; } = Sound("AlchemistSwap");
+    public static LoadableAsset<AudioClip> AlchemistBrewSound { get; } = Sound("AlchemistBrew");
 }

@@ -297,9 +297,9 @@ public sealed class SnitchRole(IntPtr cppPtr) : CrewmateRole(cppPtr), ITownOfUsR
             return false;
         }
 
-        return (player.IsImpostor() && !player.IsTraitor()) ||
+        return (player.AppearsAsImpostor() && !player.IsTraitor()) ||
                (player.IsTraitor() && OptionGroupSingleton<SnitchOptions>.Instance.SnitchSeesTraitor) ||
-               (player.Is(RoleAlignment.NeutralKilling) &&
+               (player.AppearsAs(RoleAlignment.NeutralKilling) &&
                 OptionGroupSingleton<SnitchOptions>.Instance.SnitchNeutralRoles);
     }
 

@@ -1,0 +1,182 @@
+using MiraAPI.GameOptions;
+using MiraAPI.Modifiers;
+using MiraAPI.Networking;
+using MiraAPI.Utilities;
+using TownOfUs.Modifiers.Crewmate;
+using TownOfUs.Modules.LilWindRoles;
+using TownOfUs.Options.Roles.Crewmate;
+using TownOfUs.Roles.Crewmate;
+using TownOfUs.Roles.Neutral;
+using UnityEngine;
+
+namespace TownOfUs.Buttons.Crewmate;
+
+/// <summary>
+/// Brews the selected potion and uses it at once. Only Death needs a target (the nearest living player),
+/// so this is a plain role button that finds that player itself.
+/// </summary>
+public sealed class AlchemistBrewButton : TownOfUsRoleButton<AlchemistRole>
+{
+    public override string Name => MiraLocaleManager.Get("TownOfUsMira.Role.AlchemistBrew", "Brew");
+    public override BaseKeybind Keybind => Keybinds.SecondaryAction;
+    public override Color TextOutlineColor => TownOfUsColors.Alchemist;
+
+    public override float Cooldown =>
+        Math.Clamp(OptionGroupSingleton<AlchemistOptions>.Instance.BrewCooldown + MapCooldown, 0.001f, 120f);
+
+    public override LoadableAsset<Sprite> Sprite => LilWindAssets.AlchemistBrewButton;
+
+    private PlayerControl? _deathTarget;
+    private string _shownName = string.Empty;
+
+    public void RefreshName()
+    {
+        if (Role == null)
+        {
+            return;
+        }
+
+        var potion = Role.Selected;
+        var cost = AlchemistRecipes.Cost(potion);
+        var parts = new List<string>();
+        if (cost.Catalyst > 0)
+        {
+            parts.Add($"{cost.Catalyst}K");
+        }
+
+        if (cost.Decay > 0)
+        {
+            parts.Add($"{cost.Decay}F");
+        }
+
+        if (cost.Essence > 0)
+        {
+            parts.Add($"{cost.Essence}E");
+        }
+
+        var name = $"{AlchemistRole.PotionName(potion)} ({string.Join(" ", parts)})";
+        if (name != _shownName)
+        {
+            _shownName = name;
+            OverrideName(name);
+        }
+    }
+
+    private static PlayerControl? FindDeathTarget(float distance)
+    {
+        return PlayerControl.LocalPlayer.GetClosestLivingPlayer(true, distance);
+    }
+
+    private void SetDeathOutline(PlayerControl? target)
+    {
+        if (_deathTarget == target)
+        {
+            return;
+        }
+
+        if (_deathTarget)
+        {
+            _deathTarget!.cosmetics.SetOutline(false, new Il2CppSystem.Nullable<Color>(TownOfUsColors.Alchemist));
+        }
+
+        _deathTarget = target;
+        if (_deathTarget)
+        {
+            _deathTarget!.cosmetics.SetOutline(true, new Il2CppSystem.Nullable<Color>(TownOfUsColors.Alchemist));
+        }
+    }
+
+    public override bool CanUse()
+    {
+        if (!base.CanUse() || Role == null || PlayerControl.LocalPlayer.inVent)
+        {
+            SetDeathOutline(null);
+            return false;
+        }
+
+        RefreshName();
+        var death = Role.Selected == AlchemistPotion.Death;
+        SetDeathOutline(death ? FindDeathTarget(PlayerControl.LocalPlayer.Data.Role.GetAbilityDistance()) : null);
+
+        return AlchemistRecipes.CanAfford(Role.Ingredients, Role.Selected) && (!death || _deathTarget != null);
+    }
+
+    public override void ClickHandler()
+    {
+        if (!CanClick() || Role == null)
+        {
+            return;
+        }
+
+        // Warp with nobody to swap with does not cost anything.
+        if (Role.Selected == AlchemistPotion.Warp && WarpCandidates().Count == 0)
+        {
+            Helpers.CreateAndShowNotification(MiraLocaleManager.Get("TownOfUsMira.Role.AlchemistNoWarpTarget"),
+                Color.white, new Vector3(0f, 1f, -20f), spr: LilWindAssets.AlchemistIcon.LoadAsset());
+            return;
+        }
+
+        base.ClickHandler();
+    }
+
+    private static List<PlayerControl> WarpCandidates()
+    {
+        var local = PlayerControl.LocalPlayer;
+        return PlayerControl.AllPlayerControls.ToArray().Where(x =>
+            x && x != local && x.Data != null && !x.Data.Disconnected && !x.HasDied() && !x.inVent &&
+            !PelicanRole.IsSwallowed(x)).ToList();
+    }
+
+    protected override void OnClick()
+    {
+        var local = PlayerControl.LocalPlayer;
+        var potion = Role.Selected;
+        if (!AlchemistRecipes.CanAfford(Role.Ingredients, potion))
+        {
+            return;
+        }
+
+        switch (potion)
+        {
+            case AlchemistPotion.Shield:
+                Role.Ingredients = AlchemistRecipes.Pay(Role.Ingredients, potion);
+                TouAudio.PlaySound(LilWindAssets.AlchemistBrewSound);
+                AlchemistRole.RpcShield(local);
+                break;
+            case AlchemistPotion.Sight:
+                Role.Ingredients = AlchemistRecipes.Pay(Role.Ingredients, potion);
+                TouAudio.PlaySound(LilWindAssets.AlchemistBrewSound);
+                if (local.TryGetModifier<AlchemistSightModifier>(out var old))
+                {
+                    local.RemoveModifier(old);
+                }
+
+                local.AddModifier<AlchemistSightModifier>();
+                break;
+            case AlchemistPotion.Warp:
+                var candidates = WarpCandidates();
+                if (candidates.Count == 0)
+                {
+                    return;
+                }
+
+                Role.Ingredients = AlchemistRecipes.Pay(Role.Ingredients, potion);
+                TouAudio.PlaySound(LilWindAssets.AlchemistBrewSound);
+                var target = candidates[UnityEngine.Random.Range(0, candidates.Count)];
+                AlchemistRole.RpcWarp(local, target, local.transform.position, target.transform.position);
+                break;
+            case AlchemistPotion.Death:
+                var victim = _deathTarget;
+                if (victim == null || !victim || victim.HasDied())
+                {
+                    return;
+                }
+
+                Role.Ingredients = AlchemistRecipes.Pay(Role.Ingredients, potion);
+                TouAudio.PlaySound(LilWindAssets.AlchemistBrewSound);
+                local.RpcCustomMurder(victim, MeetingCheck.OutsideMeeting);
+                SetDeathOutline(null);
+                break;
+        }
+    }
+}

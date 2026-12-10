@@ -15,6 +15,7 @@ using TownOfUs.Modules.Components;
 using TownOfUs.Networking;
 using TownOfUs.Options;
 using TownOfUs.Options.Roles.Crewmate;
+using TownOfUs.Roles.Neutral;
 using UnityEngine;
 
 namespace TownOfUs.Roles.Crewmate;
@@ -233,7 +234,8 @@ public sealed class VigilanteRole(IntPtr cppPtr) : CrewmateRole(cppPtr), ITouCre
                voteArea.GetPlayer()?.Data.Role is MayorRole { Revealed: true } ||
                voteArea.GetPlayer()?.IsRevealed() == true ||
                voteArea.GetPlayer()?.IsImpostorAligned() == true && Player.IsImpostorAligned() && !OptionGroupSingleton<GeneralOptions>.Instance.FFAImpostorMode ||
-               (Player.IsLover() && voteArea.GetPlayer()?.IsLover() == true);
+               (Player.IsLover() && voteArea.GetPlayer()?.IsLover() == true) ||
+               SchrodingerCatRole.IsAlliedWith(voteArea.GetPlayer(), Player);
     }
 
     private static bool IsRoleValid(RoleBehaviour role)
@@ -244,8 +246,10 @@ public sealed class VigilanteRole(IntPtr cppPtr) : CrewmateRole(cppPtr), ITouCre
             return false;
         }
 
-        if (role.IsCrewmate() && !(PlayerControl.LocalPlayer.HasModifier<AllianceGameModifier>(allyMod => !allyMod.GetsPunished)))
+        var evilVigilante = PlayerControl.LocalPlayer.IsEvilCrew();
+        if (role.IsCrewmate() != evilVigilante)
         {
+            // A Vigilante guesses evil roles, one playing against the crew guesses crewmate roles only.
             return false;
         }
 

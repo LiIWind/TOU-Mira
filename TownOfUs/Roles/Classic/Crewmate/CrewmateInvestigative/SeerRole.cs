@@ -15,6 +15,8 @@ using TownOfUs.Modules.Components;
 using TownOfUs.Options.Roles.Crewmate;
 using UnityEngine;
 
+using TownOfUs.Roles.Neutral;
+
 namespace TownOfUs.Roles.Crewmate;
 
 public sealed class SeerRole(IntPtr cppPtr) : CrewmateRole(cppPtr), ITownOfUsRole, IWikiDiscoverable, IDoomable
@@ -153,18 +155,19 @@ public sealed class SeerRole(IntPtr cppPtr) : CrewmateRole(cppPtr), ITownOfUsRol
             var friendlyNe = OptionGroupSingleton<SeerOptions>.Instance.EvilShowFriendlyToAll;
             var friendlyNo = OptionGroupSingleton<SeerOptions>.Instance.OutlierShowFriendlyToAll;
 
-            if (p1.IsCrewmate() && p2.IsCrewmate()) return false;
-            if (p1.IsImpostor() && p2.IsImpostor()) return false;
+            if (SchrodingerCatRole.IsAlliedWith(p1, p2) || SchrodingerCatRole.IsAlliedWith(p2, p1)) return false;
+            if (p1.AppearsAsCrewmate() && p2.AppearsAsCrewmate()) return false;
+            if (p1.AppearsAsImpostor() && p2.AppearsAsImpostor()) return false;
             if (p1.Data.Role.Role == p2.Data.Role.Role) return false; // Two werewolves are friendly to one another
-            if (p1.Is(RoleAlignment.NeutralBenign) && p2.Is(RoleAlignment.NeutralBenign)) return false;
-            if (p1.Is(RoleAlignment.NeutralEvil) && p2.Is(RoleAlignment.NeutralEvil)) return false;
-            if (p1.Is(RoleAlignment.NeutralOutlier) && p2.Is(RoleAlignment.NeutralOutlier)) return false;
+            if (p1.AppearsAs(RoleAlignment.NeutralBenign) && p2.AppearsAs(RoleAlignment.NeutralBenign)) return false;
+            if (p1.AppearsAs(RoleAlignment.NeutralEvil) && p2.AppearsAs(RoleAlignment.NeutralEvil)) return false;
+            if (p1.AppearsAs(RoleAlignment.NeutralOutlier) && p2.AppearsAs(RoleAlignment.NeutralOutlier)) return false;
 
-            if (p1.Is(RoleAlignment.NeutralBenign) || p2.Is(RoleAlignment.NeutralBenign))
+            if (p1.AppearsAs(RoleAlignment.NeutralBenign) || p2.AppearsAs(RoleAlignment.NeutralBenign))
                 return !friendlyNb;
-            if (p1.Is(RoleAlignment.NeutralEvil) || p2.Is(RoleAlignment.NeutralEvil))
+            if (p1.AppearsAs(RoleAlignment.NeutralEvil) || p2.AppearsAs(RoleAlignment.NeutralEvil))
                 return !friendlyNe;
-            if (p1.Is(RoleAlignment.NeutralOutlier) || p2.Is(RoleAlignment.NeutralOutlier))
+            if (p1.AppearsAs(RoleAlignment.NeutralOutlier) || p2.AppearsAs(RoleAlignment.NeutralOutlier))
                 return !friendlyNo;
 
             // You sense that Atony and Cursed Soul appear to be enemies!

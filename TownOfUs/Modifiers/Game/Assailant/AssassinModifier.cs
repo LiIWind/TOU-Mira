@@ -376,7 +376,8 @@ public class AssassinModifier : TouGameModifier, IWikiDiscoverable
                (votePlayer?.Data.Role is MayorRole { Revealed: true }) ||
                votePlayer.IsRevealed() ||
                (Player.IsLover() && votePlayer?.IsLover() == true) ||
-               votePlayer?.HasModifier<JailedModifier>() == true;
+               votePlayer?.HasModifier<JailedModifier>() == true ||
+               SchrodingerCatRole.IsAlliedWith(votePlayer, Player);
     }
 
     private bool IsRoleValid(RoleBehaviour role)

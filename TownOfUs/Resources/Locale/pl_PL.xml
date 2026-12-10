@@ -819,8 +819,7 @@ chwili aby umknąć ze sceny zbrodni</string>
   <string name="TouOptionFairyEvilOdds">Szansa Że Cel Będzie Zły</string>
   <string name="TownOfUsMira.Role.Forensic">Kryminolog</string>
   <string name="TownOfUsMira.Role.Forensic.IntroBlurb">Badaj sceny zbrodni aby odnaleźć mordercę</string>
-  <string name="TownOfUsMira.Role.Forensic.TabDescription">Zbadaj scenę zbrodni, po czym przesłuchaj graczy, by
-zobaczyć czy byli przy zabójstwie.</string>
+  <string name="TownOfUsMira.Role.Forensic.TabDescription">Badaj sceny zbrodni, by na spotkaniu poznać rolę zabójcy i trzech podejrzanych.</string>
   <string name="TouDraftCancelButton">Anuluj Draft</string>
   <string name="TouDraftCancelledNotif">Draft został anulowany przez [color=#FFBFCC][b]Hosta[/b][/color]!</string>
   <string name="TouDraftShuffleButton">Przetasuj</string>
@@ -914,13 +913,28 @@ Upij jednego gracza wiele razy, aby go zatruć.</string>
   <string name="TouOptionBarkeeperSpillEffectBuffMultiplier">Mnożnik Prędkości z Wylanego Piwa</string>
   <string name="TouOptionBarkeeperSpillEffectDebuffMultiplier">Mnożnik Spowolnienia z Wylanego Piwa</string>
   <string name="TouOptionBarkeeperSpillDurationOptionsSummarized">Czas Prędkości Od Piwa: [duration]s | Prędkość [fast]x, Spowolnienie [slow]x</string>
-  <string name="TownOfUsMira.Role.Forensic.WikiDescription">Kryminolog to Załogant Śledczy który może badać sceny zbrodni i przesłuchać graczy by zobaczyć czy byli w pobliżu zabójstwa, świecąc ekranem na czerwono jeśli tak.</string>
+  <string name="TownOfUsMira.Role.Forensic.WikiDescription">Kryminolog to Załogant Śledczy, który bada sceny zbrodni. Na następnym spotkaniu poznaje rolę zabójcy i trzy imiona, wśród których jest zabójca.</string>
   <string name="TownOfUsMira.Role.ForensicInspect">Zbadaj</string>
-  <string name="TownOfUsMira.Role.ForensicInspect.WikiDescription">Sceny zbrodni pojawią się wraz z kolejnymi martwymi ciałami. Zbadaj je, po czym przesłuchaj graczy aby dowiedzieć się czegoś więcej. Na następnym spotkaniu otrzymasz raport ujawniający rolę zabójcy.</string>
+  <string name="TownOfUsMira.Role.ForensicInspect.WikiDescription">Sceny zbrodni pojawiają się tam, gdzie ktoś zginął. Zbadaj jedną, a na następnym spotkaniu poznasz rolę zabójcy i trzech podejrzanych, wśród których jest zabójca. Każdą scenę można zbadać tylko raz.</string>
   <string name="TownOfUsMira.Role.ForensicExamine">Przesłuchaj</string>
   <string name="TownOfUsMira.Role.ForensicExamine.WikiDescription">Przesłuchaj graczy gdy zbadasz scenę zbrodni. Dostaniesz informację czy dana osoba była przy zabójstwie.</string>
-  <string name="TownOfUsMira.Role.ForensicInspectNotif">Zbadałeś miejsce gdzie zginął [player]. Morderca lub ktokolwiek inny kto wejdzie w miejsce zbrodni będzie migać na czerwono podczas przesłuchania.</string>
-  <string name="TouOptionForensicExamineCooldown">Cooldown Przesłuchania</string>
+  <string name="TownOfUsMira.Role.ForensicInspectNotif">Zbadałeś miejsce, gdzie zginął [player]. Więcej dowiesz się na następnym spotkaniu.</string>
+  <string name="TownOfUsMira.Role.ForensicInspectReport">[deadPlayer] został zabity przez: [role]. Zabójcą jest jeden z nich: [suspects].</string>
+  <string name="TownOfUsMira.Role.ForensicInspectNoKiller">Na miejscu śmierci [deadPlayer] nie znaleziono zabójcy.</string>
+  <string name="TownOfUsMira.Role.Plumber.TabDescription">Wypłukuj graczy z wentylacji i zastawiaj na nich ukryte pułapki.</string>
+  <string name="TownOfUsMira.Role.Plumber.WikiDescription">Plumber to Załogant Wsparcia, który może używać wentylacji, zastawiać na nich ukryte pułapki i wypłukiwać z nich graczy.</string>
+  <string name="TownOfUsMira.Role.PlumberBlock">Pułapka</string>
+  <string name="TownOfUsMira.Role.PlumberBlock.WikiDescription">Zastaw pułapkę na wentylacji od następnej rundy. Widzi ją tylko Plumber. Kto do niej wejdzie, zostanie wyrzucony, utknie na chwilę w miejscu, a ty dostaniesz do niego strzałkę. Pułapka działa raz.</string>
+  <string name="TownOfUsMira.Role.PlumberBlockNotif">Na tej wentylacji od następnej rundy będzie pułapka.</string>
+  <string name="TownOfUsMira.Role.PlumberTrapSprungNotif">Ktoś wpadł w twoją pułapkę w: [roomName]!</string>
+  <string name="TouOptionPlumberBlockCooldown">Cooldown Pułapki</string>
+  <string name="TouOptionPlumberMaxNumberOfBarricades">Początkowa Liczba Pułapek</string>
+  <string name="TouOptionPlumberAmountOfRoundsBarricadesLast">Ile Rund Trwają Pułapki</string>
+  <string name="TouOptionPlumberGetMoreFromTasks">Więcej Pułapek Za Zadania</string>
+  <string name="TouOptionPlumberCanVent">Plumber Może Używać Wentylacji</string>
+  <string name="TouOptionPlumberTrapStunDuration">Czas Unieruchomienia Pułapką</string>
+  <string name="TouOptionPlumberTrapArrowDuration">Czas Strzałki Po Pułapce</string>
+  <string name="TouOptionForensicExamineCooldown">Cooldown Badania</string>
   <string name="TouOptionForensicReportOn">Pokazuj Raporty Kryminologa</string>
   <string name="TouOptionForensicRoleDuration">Czas w Jakim Kryminolog Dostanie Rolę</string>
   <string name="TouOptionForensicFactionDuration">Czas w Jakim Kryminolog Dostanie Frakcję</string>
@@ -1165,6 +1179,8 @@ i skaż ich na śmierć jeśli będziesz chciał</string>
   <string name="TownOfUsMira.Role.JailorJailorFeedback">Rozmawiaj z osobą uwięzioną za pomocą przycisku czatu nad guzikiem zgłoszenia graczy.</string>
   <string name="TownOfUsMira.Role.JailorCannotExecute">[player] nie może zostać skazany! Musi być on Nieśmiertelny, bądź pobłogosławiony!</string>
   <string name="TownOfUsMira.Role.JailorExecutedCrew">[player] był załogantem! Nie możesz już zamykać graczy w więzieniu!</string>
+  <string name="TownOfUsMira.Role.JailorExecutedNotCrew">[player] nie był załogantem! Nie możesz już zamykać graczy w więzieniu!</string>
+  <string name="TownOfUsMira.Role.Sheriff.TabDescriptionEgo">Strzelaj tylko do załogantów, każdy inny strzał to pudło</string>
   <string name="TownOfUsMira.Role.JailorExecutedEvil">[player] został pomyślnie skazany!</string>
   <string name="TownOfUsMira.Role.JailorEvilTabInfo">Możesz skazywać załogę.</string>
   <string name="TownOfUsMira.Role.Mayor">Burmistrz</string>
@@ -1208,10 +1224,17 @@ Zabił [time]s temu.</string>
 Zabił [time]s temu.</string>
   <string name="TownOfUsMira.Role.Lookout">Obserwator</string>
   <string name="TownOfUsMira.Role.Lookout.IntroBlurb">Miej oczy szeroko otwarte</string>
-  <string name="TownOfUsMira.Role.Lookout.TabDescription">Obserwuj załogę, aby dowiedzieć się jakie role z nimi interaktują</string>
-  <string name="TownOfUsMira.Role.Lookout.AltTabDescription">Obserwuj załogę, aby dowiedzieć się jacy gracze z nimi interaktują</string>
-  <string name="TownOfUsMira.Role.Lookout.WikiDescription">Obserwator to Załogant Śledczy który może obserwować innych graczy podczas rundy. Na spotkaniu, będzie on mógł zobaczyć jakie role, bądź jacy gracze interaktowali z każdym obserwowanym graczem.</string>
+  <string name="TownOfUsMira.Role.Lookout.TabDescription">Obserwuj kogokolwiek na mapie i patrz jego oczami</string>
+  <string name="TownOfUsMira.Role.Lookout.AltTabDescription">Obserwuj kogokolwiek na mapie i patrz jego oczami</string>
+  <string name="TownOfUsMira.Role.Lookout.WikiDescription">Obserwator to Załogant Śledczy, który może wybrać do obserwacji dowolnego gracza na mapie, bez podchodzenia do niego. Gdy ktoś jest obserwowany, Obserwator może przez kilka sekund patrzeć jego oczami: kamera i wizja podążają za obserwowanym graczem na żywo, a Obserwator stoi w miejscu.</string>
   <string name="TownOfUsMira.Role.LookoutWatch">Obserwuj</string>
+  <string name="TownOfUsMira.Role.LookoutWatchViewNotif">Obserwujesz teraz: [player]. Użyj Podglądu, aby patrzeć jego oczami.</string>
+  <string name="TownOfUsMira.Role.LookoutView">Podgląd</string>
+  <string name="TownOfUsMira.Role.LookoutView.WikiDescription">Patrz oczami obserwowanego gracza przez kilka sekund. Kamera i wizja podążają za nim, ale nie możesz się ruszać. Kończy się wcześniej, jeśli gracz zginie lub zostanie zwołane spotkanie.</string>
+  <string name="TouOptionLookoutViewCooldown">Cooldown Podglądu</string>
+  <string name="TouOptionLookoutViewDuration">Czas Podglądu</string>
+  <string name="TownOfUsMira.Role.LookoutWatch.WikiDescription">Wybierz z listy dowolnego żywego gracza do obserwacji. Obserwujesz jedną osobę naraz; wybranie nowej zastępuje poprzednią.</string>
+  <string name="TouOptionLookoutWatchCooldown">Cooldown Obserwacji</string>
   <string name="TownOfUsMira.Role.Glitch">Glicz</string>
   <string name="TownOfUsMira.Role.GlitchMimic">Imituj</string>
   <string name="TownOfUsMira.Role.Glitch.IntroBlurb">Morduj, Imituj, Hakuj... Utracono Dane</string>
@@ -1305,7 +1328,7 @@ Oczyść ich aby usunąć negatywne efekty.</string>
   <string name="TownOfUsMira.Role.Prosecutor.IntroBlurb">Wybierz który gracz zostanie wyrzucony</string>
   <string name="TownOfUsMira.Role.Prosecutor.MedDescription">Wyrzuć na siłę tych, którzy sprzeciwią ci się na spotkaniach.</string>
   <string name="TownOfUsMira.Role.Prosecutor.TabDescription">Oskarż gracza na spotkaniu, aby samodzielnie go wyrzucić</string>
-  <string name="TownOfUsMira.Role.ProsecutorCanProsecuteCrew">[b]Możesz bezkarnie oskarżyć załogantów.[/b]</string>
+  <string name="TownOfUsMira.Role.ProsecutorCanProsecuteCrew">[b]Możesz oskarżać tylko załogantów.[/b]</string>
   <string name="TownOfUsMira.Role.ProsecutorProsecutionsRemaining">[count]/[total] Oskarżeń</string>
   <string name="TownOfUsMira.Role.Prosecutor.ShameNotification">Prokurator [player] odszedł w hańbie z powodu złego oskarżenia.</string>
   <string name="TownOfUsMira.Role.Prosecutor.ShameNotificationSelf">Przez swoje złe oskarżenie, spotkała cię odpowiednia kara.</string>
@@ -1467,5 +1490,103 @@ Nie można z tobą wchodzić w interakcję.</string>
   <string name="TouOptionFalconWingmanDuration">Czas Trwania Wingmana</string>
   <string name="TouOptionFalconMaxWingmans">Maks. Użyć Wingmana</string>
   <string name="TouOptionFalconWingmanRange">Zasięg Wingmana</string>
+
+  <!-- Noclip - Intruz Ukrywający -->
+  <string name="TownOfUsMira.Role.Noclip">Noclip</string>
+  <string name="TownOfUsMira.Role.Noclip.IntroBlurb">Biegaj przez ściany i zabijaj przeciwników</string>
+  <string name="TownOfUsMira.Role.Noclip.MedDescription">Użyj swoich mocy, aby zaskoczyć przeciwników.</string>
+  <string name="TownOfUsMira.Role.Noclip.TabDescription">Przechodź przez chwilę przez ściany, aby zaskoczyć przeciwników.</string>
+  <string name="TownOfUsMira.Role.Noclip.WikiDescription">Noclip to Intruz, który może przez krótki czas przechodzić przez ściany.</string>
+  <string name="TownOfUsMira.Role.NoclipAbility">Noclip</string>
+  <string name="TownOfUsMira.Role.NoclipAbility.WikiDescription">Przez kilka sekund przechodź przez ściany. Jeśli na koniec nadal jesteś w ścianie albo poza mapą, trafiasz w najbliższe miejsce, w którym można stać.</string>
+  <string name="TouOptionNoclipCooldown">Odnowienie Noclipa</string>
+  <string name="TouOptionNoclipDuration">Czas Trwania Noclipa</string>
+  <string name="TouOptionNoclipCanVent">Noclip Może Używać Wentylacji</string>
+  <string name="TownOfUsMira.LilWind.NoclipDumpSaved">Zapisano zrzut przeszkód Polusa w folderze gry (LilWind)</string>
+  <string name="TownOfUsMira.LilWind.NoclipDumpNotPolus">Zrzut przeszkód działa tylko na Polusie</string>
+
+  <!-- Kot Schrödingera - Neutralny nieszkodliwy (Lil Wind) -->
+  <string name="TownOfUsMira.Role.SchrodingerCat">Kot Schrödingera</string>
+  <string name="TownOfUsMira.Role.SchrodingerCat.IntroBlurb">Żywy i martwy jednocześnie</string>
+  <string name="TownOfUsMira.Role.SchrodingerCat.MedDescription">Każdy atak na ciebie przenosi cię do drużyny atakującego.</string>
+  <string name="TownOfUsMira.Role.SchrodingerCat.TabDescription">Gdy ktoś próbuje cię zabić, przeżywasz i dołączasz do jego drużyny. Wygrywasz ze swoją drużyną, a jeśli nikt cię nie zaatakuje, wystarczy, że przeżyjesz.</string>
+  <string name="TownOfUsMira.Role.SchrodingerCat.WikiDescription">Kot Schrödingera to rola Neutralna Nieszkodliwa. Gdy ktoś próbuje go zabić poza spotkaniem, Kot przeżywa i dołącza do drużyny atakującego: impostorów, załogi albo tego jednego neutralnego gracza, który go zaatakował. Atakujący i Kot widzą się wtedy nawzajem jako sojusznicy, a sojusznicy Kota nie mogą go zgadnąć na spotkaniu. Dla ról informacyjnych Kot wygląda jak jego drużyna. Gdy skończą mu się przemiany, następny atak go zabija. Kot bez drużyny wygrywa, jeśli przeżyje, a z drużyną wygrywa razem z nią. Wyrzucenie w głosowaniu albo zgadnięcie przez kogoś spoza drużyny zabija go normalnie.</string>
+  <string name="TownOfUsMira.Role.SchrodingerCat.Crew">Kot Załogi</string>
+  <string name="TownOfUsMira.Role.SchrodingerCat.Impostor">Kot Impostorów</string>
+  <string name="TownOfUsMira.Role.SchrodingerCat.Solo">Kot: [role]</string>
+  <string name="TownOfUsMira.Role.SchrodingerCatAttackerNotif">To był Kot Schrödingera! Teraz gra po twojej stronie.</string>
+  <string name="TownOfUsMira.Role.SchrodingerCatJoinedNotif">Przeżyłeś! Jesteś teraz: [role].</string>
+  <string name="TouOptionSchrodingerCatTransforms">Liczba Przemian</string>
+
+  <!-- Manipulator - Impostor Moc (Lil Wind) -->
+  <string name="TownOfUsMira.Role.Manipulator">Manipulator</string>
+  <string name="TownOfUsMira.Role.Manipulator.IntroBlurb">Niech inni brudzą sobie ręce</string>
+  <string name="TownOfUsMira.Role.Manipulator.MedDescription">Zmuś gracza do zabójstwa, inaczej sam zginie.</string>
+  <string name="TownOfUsMira.Role.Manipulator.TabDescription">Zmanipuluj gracza obok siebie. Po kilku sekundach musi kogoś zabić, zanim skończy się czas, inaczej sam ginie.</string>
+  <string name="TownOfUsMira.Role.Manipulator.WikiDescription">Manipulator to rola Impostora z grupy Moc. Oznacza gracza obok siebie, który nie jest impostorem. Po krótkiej chwili ten gracz dostaje przycisk Zabij i odliczanie: musi kogokolwiek zabić, zanim czas się skończy, inaczej ginie. Każde zabójstwo go uwalnia, tak samo jak spotkanie zwołane przez kogoś innego. Zmanipulowany nie może zgłaszać ciał ani nacisnąć przycisku awaryjnego. Użycie Manipulacji ustawia też pełny cooldown na zabijanie Manipulatora. Naraz może być zmanipulowany tylko jeden gracz.</string>
+  <string name="TownOfUsMira.Role.ManipulatorManipulate">Manipuluj</string>
+  <string name="TownOfUsMira.Role.ManipulatorManipulate.WikiDescription">Oznacz gracza obok, który nie jest impostorem. Po chwili musi kogoś zabić na czas albo zginie. Resetuje twój cooldown zabijania.</string>
+  <string name="TownOfUsMira.Role.Manipulated">Zmanipulowany</string>
+  <string name="TownOfUsMira.Role.ManipulatedKill">Zabij</string>
+  <string name="TownOfUsMira.Role.ManipulatedNotif">Jesteś zmanipulowany! Zabij kogoś, inaczej zginiesz.</string>
+  <string name="TownOfUsMira.Role.ManipulatedCountdown">Zmanipulowany! Zabij kogoś: [seconds]</string>
+  <string name="DiedToManipulated">Zmanipulowany</string>
+  <string name="TouOptionManipulatorManipulateCooldown">Cooldown Manipulacji</string>
+  <string name="TouOptionManipulatorManipulateDelay">Opóźnienie Przed Zabijaniem</string>
+  <string name="TouOptionManipulatorKillTime">Czas Na Zabójstwo</string>
+  <string name="TouOptionManipulatorKillsUnlockAfter">Manipulacje Przed Własnym Zabijaniem</string>
+
+  <!-- Pelikan - Neutralny zabójca (Lil Wind) -->
+  <string name="TownOfUsMira.Role.Pelican">Pelikan</string>
+  <string name="TownOfUsMira.Role.Pelican.IntroBlurb">Zmieści się jeszcze jeden</string>
+  <string name="TownOfUsMira.Role.Pelican.MedDescription">Połykaj graczy i zostań ostatnim zabójcą.</string>
+  <string name="TownOfUsMira.Role.Pelican.TabDescription">Zamiast zabijać, połykasz graczy. Giną na następnym spotkaniu, chyba że ktoś wcześniej zabije ciebie i ich uwolni. Wygrywasz jako ostatni żywy zabójca.</string>
+  <string name="TownOfUsMira.Role.Pelican.WikiDescription">Pelikan to rola Neutralnego Zabójcy, która wygrywa jako ostatni żywy zabójca. Zamiast zabijać, połyka najbliższego gracza: ten znika z mapy i patrzy oczami Pelikana. Połknięci giną bez ciała na początku następnego spotkania. Jeśli Pelikan wcześniej zginie albo wyjdzie z gry, wszyscy z jego brzucha wracają żywi w miejscu, gdzie stał. Połknięcie liczy się jako atak, więc tarcze i inne ochrony je zatrzymują.</string>
+  <string name="TownOfUsMira.Role.PelicanSwallow">Połknij</string>
+  <string name="TownOfUsMira.Role.PelicanSwallow.WikiDescription">Połknij najbliższego gracza. Żyje w twoim brzuchu do następnego spotkania, na którym ginie bez ciała.</string>
+  <string name="TownOfUsMira.Role.PelicanSwallowed">Połknięty</string>
+  <string name="TownOfUsMira.Role.PelicanInBelly">Jesteś w brzuchu Pelikana</string>
+  <string name="TouOptionPelicanSwallowCooldown">Cooldown Połykania</string>
+  <string name="TouOptionPelicanMaxSwallowed">Maks. Graczy W Brzuchu</string>
+  <string name="TouOptionPelicanCanVent">Pelikan Może Używać Wentylacji</string>
+  <string name="TouOptionPelicanImpostorVision">Pelikan Ma Wizję Impostora</string>
+  <string name="DiedToSwallowed">Połknięty Przez Pelikana</string>
+
+  <!-- Snajper - Impostor Zabójca (Lil Wind) -->
+  <string name="TownOfUsMira.Role.Sniper">Snajper</string>
+  <string name="TownOfUsMira.Role.Sniper.IntroBlurb">Jeden strzał, wiele trupów</string>
+  <string name="TownOfUsMira.Role.Sniper.MedDescription">Celuj myszką i strzelaj przez całą mapę.</string>
+  <string name="TownOfUsMira.Role.Sniper.TabDescription">Naciśnij Celuj, wskaż kierunek myszką i strzel. Pocisk leci przez całą mapę, przez ściany i graczy, i zabija każdego na linii oprócz impostorów.</string>
+  <string name="TownOfUsMira.Role.Sniper.WikiDescription">Snajper to rola Impostora z grupy Zabójca. Po naciśnięciu Celuj staje w miejscu, a za myszką idzie czerwona linia widoczna tylko dla niego. Lewy klik albo drugie naciśnięcie strzela: pocisk leci przez całą mapę, przez ściany i graczy, i zabija każdego na linii oprócz impostorów. Wszyscy przez chwilę widzą smugę, a gracze w pobliżu słyszą strzał. Snajper ma ograniczoną liczbę naboi; gdy skończy się czas celowania, nabój zostaje. Strzał i zwykłe zabicie mają wspólny cooldown: użycie jednego blokuje oba.</string>
+  <string name="TownOfUsMira.Role.SniperAim">Celuj</string>
+  <string name="TownOfUsMira.Role.SniperAim.WikiDescription">Stań w miejscu i celuj myszką. Lewy klik albo ponowne naciśnięcie strzela pociskiem, który leci przez całą mapę i zabija każdego na linii oprócz impostorów.</string>
+  <string name="TownOfUsMira.Role.SniperFire">Strzał</string>
+  <string name="TownOfUsMira.Role.SniperAiming">Celowanie</string>
+  <string name="DiedToSniped">Odstrzelony</string>
+  <string name="TouOptionSniperBullets">Liczba Naboi</string>
+  <string name="TouOptionSniperAimDuration">Czas Celowania</string>
+  <string name="TouOptionSniperSoundRange">Zasięg Słyszenia Strzału</string>
+  <string name="TouOptionSniperKillOnlyWhenEmpty">Zwykłe Zabijanie Dopiero Bez Naboi</string>
+
+  <!-- Alchemik - Załoga Wsparcie (Lil Wind) -->
+  <string name="TownOfUsMira.Role.Alchemist">Alchemik</string>
+  <string name="TownOfUsMira.Role.Alchemist.IntroBlurb">Uwarz właściwą miksturę</string>
+  <string name="TownOfUsMira.Role.Alchemist.MedDescription">Zbieraj składniki i warz mikstury.</string>
+  <string name="TownOfUsMira.Role.Alchemist.TabDescription">Zadania dają Katalizator, ciała Fiolkę, naprawione sabotaże Esencję. Warz Tarczę, Wizję, Teleport albo Śmierć.</string>
+  <string name="TownOfUsMira.Role.Alchemist.WikiDescription">Alchemik to rola Załogi z grupy Wsparcie. Każde skończone zadanie daje Katalizator, Pobierz przy ciele daje Fiolkę Rozkładu (ciało nie jest zgłaszane, każde działa raz), a pomoc w naprawie dowolnego sabotażu daje Esencję. Mikstury działają od razu po uwarzeniu: Tarcza (2 Katalizatory) blokuje wszystkie ataki do najbliższego spotkania, Wizja (Katalizator i Esencja) daje większą wizję także przy zgaszonym świetle, Teleport (Fiolka i Esencja) zamienia miejscami z losowym graczem, a Śmierć (Katalizator i Fiolka) zabija najbliższego gracza, także załoganta.</string>
+  <string name="TownOfUsMira.Role.AlchemistCollect">Pobierz</string>
+  <string name="TownOfUsMira.Role.AlchemistCollect.WikiDescription">Pobierz Fiolkę Rozkładu z ciała. Ciało zostaje i nie jest zgłaszane; każde ciało działa raz.</string>
+  <string name="TownOfUsMira.Role.AlchemistBrew">Uwarz</string>
+  <string name="TownOfUsMira.Role.AlchemistBrew.WikiDescription">Uwarz wybraną miksturę i od razu jej użyj. Przycisk pokazuje cenę: K = Katalizator, F = Fiolka, E = Esencja.</string>
+  <string name="TownOfUsMira.Role.AlchemistSwap">Zmień Miksturę</string>
+  <string name="TownOfUsMira.Role.AlchemistPotionShield">Tarcza</string>
+  <string name="TownOfUsMira.Role.AlchemistPotionSight">Wizja</string>
+  <string name="TownOfUsMira.Role.AlchemistPotionWarp">Teleport</string>
+  <string name="TownOfUsMira.Role.AlchemistPotionDeath">Śmierć</string>
+  <string name="TownOfUsMira.Role.AlchemistIngredients">Katalizator: [catalyst] · Fiolka: [decay] · Esencja: [essence]</string>
+  <string name="TownOfUsMira.Role.AlchemistNoWarpTarget">Nie ma nikogo, z kim można się zamienić.</string>
+  <string name="TouOptionAlchemistBrewCooldown">Cooldown Warzenia</string>
+  <string name="TouOptionAlchemistSightDuration">Czas Mikstury Wizji</string>
+  <string name="TouOptionAlchemistCollectCooldown">Cooldown Pobierania</string>
 
 </resources>

@@ -310,6 +310,12 @@ public static class PlayerRoleTextExtensions
             name += "<color=#FF4D00> Δ</color>";
         }
 
+        if (player.TryGetModifier<ManipulatedModifier>(out var manipulated) &&
+            (manipulated.ManipulatorId == PlayerControl.LocalPlayer.PlayerId || isDead || isImp))
+        {
+            name += "<color=#FF1919> ✦</color>";
+        }
+
         // This doesn't check for the role itself incase external mods make use of these functions
         if (player.HasModifier(PuppeteerControlledPredicate)
             || player.HasModifier(ParasiteOvertakenPredicate)

@@ -11,6 +11,8 @@ using TownOfUs.Options.Modifiers.Alliance;
 using TownOfUs.Options.Roles.Crewmate;
 using TownOfUs.Roles;
 using TownOfUs.Roles.Crewmate;
+using TownOfUs.Modules.LilWindRoles;
+using TownOfUs.Roles.Neutral;
 using UnityEngine;
 
 namespace TownOfUs.Buttons.Crewmate;
@@ -97,11 +99,28 @@ public sealed class SheriffShootButton : TownOfUsKillRoleButton<SheriffRole, Pla
             return;
         }
 
-        var alignment = Target.Data.Role.GetRoleAlignment();
+        var cat = SchrodingerCatRole.AsCat(Target);
+        var alignment = cat?.ApparentAlignment ?? Target.Data.Role.GetRoleAlignment();
         var options = OptionGroupSingleton<SheriffOptions>.Instance;
 
-        if (!(PlayerControl.LocalPlayer.HasModifier<AllianceGameModifier>(allyMod => !allyMod.GetsPunished)) &&
-            !(Target.HasModifier<AllianceGameModifier>(allyMod2 => !allyMod2.GetsPunished)))
+        if (cat is { TransformsLeft: > 0 })
+        {
+            // Shooting Schrödinger's Cat is always an attack: it joins the shooter's team, nobody misfires.
+            PlayerControl.LocalPlayer.RpcCustomMurder(Target, MeetingCheck.OutsideMeeting);
+        }
+        else if (PlayerControl.LocalPlayer.IsEvilCrew())
+        {
+            // Playing against the crew, only crewmates are fair game.
+            if (cat != null ? cat.AlliedTeam == CatTeam.Crew : Target.IsTrueCrew())
+            {
+                PlayerControl.LocalPlayer.RpcCustomMurder(Target, MeetingCheck.OutsideMeeting);
+            }
+            else
+            {
+                Misfire();
+            }
+        }
+        else if (!Target.IsEvilCrew())
         {
             switch (alignment)
             {
@@ -109,7 +128,7 @@ public sealed class SheriffShootButton : TownOfUsKillRoleButton<SheriffRole, Pla
                 case RoleAlignment.NeutralKilling when options.ShootNeutralKiller:
                 case RoleAlignment.NeutralEvil when options.ShootNeutralEvil:
                 case RoleAlignment.NeutralBenign when options.ShootNeutralBenign:
-                case var _ when Target.IsImpostor():
+                case var _ when Target.AppearsAsImpostor():
                     PlayerControl.LocalPlayer.RpcCustomMurder(Target, MeetingCheck.OutsideMeeting);
                     break;
 

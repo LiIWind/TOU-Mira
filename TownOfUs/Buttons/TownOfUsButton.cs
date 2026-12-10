@@ -12,6 +12,7 @@ using TownOfUs.Modules;
 using TownOfUs.Modules.Components;
 using TownOfUs.Options;
 using TownOfUs.Options.Maps;
+using TownOfUs.Roles.Neutral;
 using TownOfUs.Roles.Other;
 using UnityEngine;
 
@@ -635,6 +636,13 @@ public abstract class TownOfUsKillRoleButton<TRole, TTarget> : TownOfUsRoleButto
     protected override bool ShouldTrackKillCooldown()
     {
         return true;
+    }
+
+    // Schrödinger's Cat sides with whoever turned it: its allies' kill buttons do not pick it.
+    public override bool IsTargetValid(TTarget? target)
+    {
+        return base.IsTargetValid(target) &&
+               !(target is PlayerControl player && SchrodingerCatRole.IsAlliedWith(player, PlayerControl.LocalPlayer));
     }
 }
 

@@ -207,12 +207,12 @@ public sealed class SeerRevealButton : TownOfUsRoleButton<SeerRole, PlayerContro
     public static bool IsEvil(PlayerControl target)
     {
         var options = OptionGroupSingleton<SeerOptions>.Instance;
-        return ((target.Is(RoleAlignment.CrewmateKilling) && options.ShowCrewmateKillingAsRed) ||
-                (target.Is(RoleAlignment.NeutralBenign) && options.ShowNeutralBenignAsRed) ||
-                (target.Is(RoleAlignment.NeutralEvil) && options.ShowNeutralEvilAsRed) ||
-                (target.Is(RoleAlignment.NeutralKilling) && options.ShowNeutralKillingAsRed) ||
-                (target.Is(RoleAlignment.NeutralOutlier) && options.ShowNeutralOutlierAsRed) ||
-                (target.IsImpostor() && !target.IsTraitor()) ||
+        return ((target.AppearsAs(RoleAlignment.CrewmateKilling) && options.ShowCrewmateKillingAsRed) ||
+                (target.AppearsAs(RoleAlignment.NeutralBenign) && options.ShowNeutralBenignAsRed) ||
+                (target.AppearsAs(RoleAlignment.NeutralEvil) && options.ShowNeutralEvilAsRed) ||
+                (target.AppearsAs(RoleAlignment.NeutralKilling) && options.ShowNeutralKillingAsRed) ||
+                (target.AppearsAs(RoleAlignment.NeutralOutlier) && options.ShowNeutralOutlierAsRed) ||
+                (target.AppearsAsImpostor() && !target.IsTraitor()) ||
                 (target.IsTraitor() && options.SwapTraitorColors));
     }
 }

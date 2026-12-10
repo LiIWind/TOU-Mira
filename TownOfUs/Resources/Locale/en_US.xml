@@ -915,16 +915,17 @@ cast Barriers to stop any interactions altogether</string>
     <string name="TownOfUsMira.Role.Forensic">Forensic</string>
   <string name="TownOfUsMira.Role.Forensic.IntroBlurb">Inspect crime scenes to find the killer</string>
   <string name="TownOfUsMira.Role.Forensic.MedDescription">Inspect crime scenes to find suspects at the scene of murders.</string>
-  <string name="TownOfUsMira.Role.Forensic.TabDescription">Inspect crime scenes, then examine players to
-see if they were at the scene.</string>
-  <string name="TownOfUsMira.Role.Forensic.WikiDescription">The Forensic is a Crewmate Investigative role that can inspect crime scenes and examine players to see if they were at the crime scene, flashing red if they were there.</string>
+  <string name="TownOfUsMira.Role.Forensic.TabDescription">Inspect crime scenes to learn the killer's role and three suspects at the next meeting.</string>
+  <string name="TownOfUsMira.Role.Forensic.WikiDescription">The Forensic is a Crewmate Investigative role that inspects crime scenes. At the next meeting, they learn the killer's role and three names, one of which is the killer.</string>
   <string name="TownOfUsMira.Role.ForensicInspect">Inspect</string>
-  <string name="TownOfUsMira.Role.ForensicInspect.WikiDescription">Crime scenes will spawn with all dead bodies. Inspect the crime scene and then examine players to discover clues. During the next meeting, you will receive a report revealing the killer's role.</string>
+  <string name="TownOfUsMira.Role.ForensicInspect.WikiDescription">Crime scenes appear where players die. Inspect one, and at the next meeting you will learn the killer's role and three suspects, one of whom is the killer. Each crime scene can only be inspected once.</string>
   <string name="TownOfUsMira.Role.ForensicExamine">Examine</string>
   <string name="TownOfUsMira.Role.ForensicExamine.WikiDescription">Examine players after inspecting a crime scene. You will be told if the player was at the crime scene.</string>
-  <string name="TownOfUsMira.Role.ForensicInspectNotif">You have inspected the crime scene of [player]. The killer or anyone that steps foot in the crime scene will flash red when examined.</string>
+  <string name="TownOfUsMira.Role.ForensicInspectNotif">You have inspected the crime scene of [player]. You will learn more at the next meeting.</string>
+  <string name="TownOfUsMira.Role.ForensicInspectReport">[deadPlayer] was killed by a [role]. The killer is one of: [suspects].</string>
+  <string name="TownOfUsMira.Role.ForensicInspectNoKiller">No killer could be found at the scene of [deadPlayer]'s death.</string>
   <!-- Forensic Options -->
-    <string name="TouOptionForensicExamineCooldown">Examine Cooldown</string>
+    <string name="TouOptionForensicExamineCooldown">Inspect Cooldown</string>
   <string name="TouOptionForensicReportOn">Show Forensic Reports</string>
   <string name="TouOptionForensicRoleDuration">Time Where Forensic Will Have Role</string>
   <string name="TouOptionForensicFactionDuration">Time Where Forensic Will Have Faction</string>
@@ -1106,20 +1107,24 @@ execute them if you so desire</string>
   <string name="TownOfUsMira.Role.JailorJailorFeedback">Communicate with your jailee in the chatbox above the user report button.</string>
   <string name="TownOfUsMira.Role.JailorCannotExecute">[player] cannot be executed! They must be Invulnerable or blessed!</string>
   <string name="TownOfUsMira.Role.JailorExecutedCrew">[player] was a crewmate! You can no longer jail anyone!</string>
+  <string name="TownOfUsMira.Role.JailorExecutedNotCrew">[player] was not a crewmate! You can no longer jail anyone!</string>
   <string name="TownOfUsMira.Role.JailorExecutedEvil">[player] was successfully executed!</string>
   <string name="TownOfUsMira.Role.JailorEvilTabInfo">You can execute crewmates.</string>
   <!-- Lookout - Crewmate Investigative -->
     <!-- Lookout Wiki / Abilities -->
     <string name="TownOfUsMira.Role.Lookout">Lookout</string>
   <string name="TownOfUsMira.Role.Lookout.IntroBlurb">Keep your eyes wide open</string>
-  <string name="TownOfUsMira.Role.Lookout.MedDescription">Watch other crewmates to see who or what interacts with them.</string>
-  <string name="TownOfUsMira.Role.Lookout.TabDescription">Watch other crewmates to see what roles interact with them</string>
-  <string name="TownOfUsMira.Role.Lookout.AltTabDescription">Watch other crewmates to see who interacts with them</string>
-  <string name="TownOfUsMira.Role.Lookout.WikiDescription">The Lookout is a Crewmate Investigative role that can watch other players during rounds. During meetings, they will see all roles or players who interact with each watched player.</string>
+  <string name="TownOfUsMira.Role.Lookout.MedDescription">Pick anyone on the map to watch, then look through their eyes live.</string>
+  <string name="TownOfUsMira.Role.Lookout.TabDescription">Watch anyone on the map and look through their eyes</string>
+  <string name="TownOfUsMira.Role.Lookout.AltTabDescription">Watch anyone on the map and look through their eyes</string>
+  <string name="TownOfUsMira.Role.Lookout.WikiDescription">The Lookout is a Crewmate Investigative role that can pick any player on the map to watch, without having to walk up to them. While someone is watched, the Lookout can look through their eyes for a few seconds: the camera and vision follow the watched player live, while the Lookout stands still.</string>
   <string name="TownOfUsMira.Role.LookoutWatch">Watch</string>
-  <string name="TownOfUsMira.Role.LookoutWatch.WikiDescription">Watch a player or multiple, the next meeting you will know which players interacted with the watched ones.</string>
+  <string name="TownOfUsMira.Role.LookoutWatch.WikiDescription">Pick any living player from a list to watch. Only one player is watched at a time; picking someone new replaces the previous one.</string>
   <string name="TownOfUsMira.Role.LookoutWatchNotif">You will know what roles interact with [player] next meeting.</string>
   <string name="TownOfUsMira.Role.LookoutWatchAltNotif">You will know who interacts with [player] next meeting.</string>
+  <string name="TownOfUsMira.Role.LookoutWatchViewNotif">You are now watching [player]. Use View to look through their eyes.</string>
+  <string name="TownOfUsMira.Role.LookoutView">View</string>
+  <string name="TownOfUsMira.Role.LookoutView.WikiDescription">Look through the watched player's eyes for a few seconds. Your camera and vision follow them, but you cannot move while viewing. Ends early if they die or a meeting is called.</string>
   <!-- Lookout Feedback -->
     <string name="TownOfUsMira.Role.LookoutFeedbackTitle">Lookout Feedback</string>
   <string name="TownOfUsMira.Role.LookoutNoInteractionFeedback">No players interacted with [player]</string>
@@ -1128,6 +1133,8 @@ execute them if you so desire</string>
   <!-- Lookout Options -->
     <string name="TouOptionLookoutWatchCooldown">Watch Cooldown</string>
   <string name="TouOptionLookoutMaxWatches">Initial Players That Can be Watched</string>
+  <string name="TouOptionLookoutViewCooldown">View Cooldown</string>
+  <string name="TouOptionLookoutViewDuration">View Duration</string>
   <string name="TouOptionLookoutSeesIndirectAttacks">See Indirect Attacks</string>
   <string name="TouOptionLookoutLoResetOnNewRound">Lookout Watches Reset After Each Round</string>
   <string name="TouOptionLookoutTaskUses">Get More Uses From Completing Tasks</string>
@@ -1318,8 +1325,7 @@ make them confess in the meeting</string>
     <string name="TownOfUsMira.Role.Plumber">Plumber</string>
   <string name="TownOfUsMira.Role.Plumber.IntroBlurb">Kick out the pesky venters onboard</string>
   <string name="TownOfUsMira.Role.Plumber.MedDescription">Block off the vent system from others.</string>
-  <string name="TownOfUsMira.Role.Plumber.TabDescription">Flush the vent system to kick venters out, and
-barricade vents to block them the next round</string>
+  <string name="TownOfUsMira.Role.Plumber.TabDescription">Flush venters out and set hidden traps on vents.</string>
   <string name="TownOfUsMira.Role.PlumberExtraTabText">Barricades Stay For [roundCount] Round(s)</string>
   <string name="TownOfUsMira.Role.PlumberExtraTabTextForever">Barricades Stay Forever</string>
   <string name="TownOfUsMira.Role.PlumberVentListTabText">Vents List</string>
@@ -1327,19 +1333,23 @@ barricade vents to block them the next round</string>
   <string name="TownOfUsMira.Role.PlumberVentLabelTabText">[roomName] Vent</string>
   <string name="TownOfUsMira.Role.PlumberVentRoundsTabText">[roundsRemaining] Round(s) Remaining</string>
   <string name="TouNotifPlumberBlock">This vent will be blocked at the beginning of next round.</string>
-  <string name="TownOfUsMira.Role.Plumber.WikiDescription">The Plumber is a Crewmate Support role that can place Barricades on vents and Flush anyone out of vents.</string>
+  <string name="TownOfUsMira.Role.Plumber.WikiDescription">The Plumber is a Crewmate Support role that can use vents, set hidden traps on them and Flush anyone out of vents.</string>
   <string name="TownOfUsMira.Role.PlumberFlush">Flush</string>
   <string name="TownOfUsMira.Role.PlumberFlush.WikiDescription">Flushing the vents kicks out anyone actively in a vent, and prevents them from being used temporarily. The Plumber also gets an arrow pointing to every flushed player for one second.</string>
-  <string name="TownOfUsMira.Role.PlumberBlock">Block</string>
-  <string name="TownOfUsMira.Role.PlumberBlock.WikiDescription">Block a vent by placing a barricade on it for the next round, preventing players from using it.</string>
-  <string name="TownOfUsMira.Role.PlumberBlockNotif">This vent will be blocked at the beginning of the next round.</string>
+  <string name="TownOfUsMira.Role.PlumberBlock">Trap</string>
+  <string name="TownOfUsMira.Role.PlumberBlock.WikiDescription">Trap a vent from the next round on. Only Plumbers can see the trap. Whoever enters it is thrown out, stuck in place for a moment, and you get an arrow to them. A trap works once.</string>
+  <string name="TownOfUsMira.Role.PlumberBlockNotif">This vent will be trapped at the beginning of the next round.</string>
   <!-- Plumber Options -->
     <string name="TouOptionPlumberFlushCooldown">Flush Cooldown</string>
   <string name="TouOptionPlumberFlushDuration">Flush Duration</string>
-  <string name="TouOptionPlumberBlockCooldown">Block Cooldown</string>
-  <string name="TouOptionPlumberMaxNumberOfBarricades">Initial Number Of Barricades</string>
-  <string name="TouOptionPlumberAmountOfRoundsBarricadesLast">Amount Of Rounds Barricades Last</string>
-  <string name="TouOptionPlumberGetMoreFromTasks">Get More Barricades From Completing Tasks</string>
+  <string name="TouOptionPlumberBlockCooldown">Trap Cooldown</string>
+  <string name="TouOptionPlumberMaxNumberOfBarricades">Initial Number Of Traps</string>
+  <string name="TouOptionPlumberAmountOfRoundsBarricadesLast">Amount Of Rounds Traps Last</string>
+  <string name="TouOptionPlumberGetMoreFromTasks">Get More Traps From Completing Tasks</string>
+  <string name="TouOptionPlumberCanVent">Plumber Can Vent</string>
+  <string name="TouOptionPlumberTrapStunDuration">Trap Stun Duration</string>
+  <string name="TouOptionPlumberTrapArrowDuration">Trap Arrow Duration</string>
+  <string name="TownOfUsMira.Role.PlumberTrapSprungNotif">Someone walked into your trap in [roomName]!</string>
   <!-- Politician - Crewmate Power -->
     <!-- Politician Wiki / Abilities -->
     <string name="TownOfUsMira.Role.Politician">Politician</string>
@@ -1368,7 +1378,7 @@ the innocent players must be campaigned to reveal successfully</string>
   <string name="TownOfUsMira.Role.Prosecutor.IntroBlurb">Exile players of your choosing</string>
   <string name="TownOfUsMira.Role.Prosecutor.MedDescription">Exile those who defy you by force in meetings.</string>
   <string name="TownOfUsMira.Role.Prosecutor.TabDescription">Choose to exile anyone of your choosing</string>
-  <string name="TownOfUsMira.Role.ProsecutorCanProsecuteCrew">[b]You may prosecute crew.[/b]</string>
+  <string name="TownOfUsMira.Role.ProsecutorCanProsecuteCrew">[b]You may only prosecute crewmates.[/b]</string>
   <string name="TownOfUsMira.Role.ProsecutorProsecutionsRemaining">[count]/[total] Prosecutions</string>
     <string name="TownOfUsMira.Role.Prosecutor.ShameNotification">The Prosecutor, [player], has left in shame from their poor judgment.</string>
     <string name="TownOfUsMira.Role.Prosecutor.ShameNotificationSelf">Your poor judgment has led to your swift punishment.</string>
@@ -1565,7 +1575,7 @@ Loaded bullets older than 10s are reset next round.</string>
   <string name="TownOfUsMira.Role.Sheriff.IntroBlurb">Shoot the [color=#FF0000FF]Evildoers[/color]</string>
   <string name="TownOfUsMira.Role.Sheriff.MedDescription">Shoot Evildoers, or suffer the consequences when shooting a Crewmate.</string>
   <string name="TownOfUsMira.Role.Sheriff.TabDescription">Kill off the impostors but don't kill crewmates</string>
-  <string name="TownOfUsMira.Role.Sheriff.TabDescriptionEgo">Kill off whoever you wish in hopes of crew losing</string>
+  <string name="TownOfUsMira.Role.Sheriff.TabDescriptionEgo">Shoot only crewmates, anyone else is a misfire</string>
   <string name="TownOfUsMira.Role.Sheriff.WikiDescription">The Sheriff is a Crewmate Killing role that can shoot a player to attempt to kill them. If Sheriff doesn't die to misfire, they will lose the ability to shoot.</string>
   <string name="TownOfUsMira.Role.SheriffShoot">Shoot</string>
   <string name="TownOfUsMira.Role.SheriffShoot.WikiDescription">Shoot a player to kill them, misfiring if they aren't an Impostor or one of the other selected shootable factions</string>
@@ -4185,5 +4195,103 @@ No one can interact with you.</string>
   <string name="TouOptionFalconWingmanDuration">Wingman Duration</string>
   <string name="TouOptionFalconMaxWingmans">Max Wingman Uses</string>
   <string name="TouOptionFalconWingmanRange">Wingman Range</string>
+
+  <!-- Noclip - Impostor Concealing -->
+  <string name="TownOfUsMira.Role.Noclip">Noclip</string>
+  <string name="TownOfUsMira.Role.Noclip.IntroBlurb">Walk through walls and kill your enemies</string>
+  <string name="TownOfUsMira.Role.Noclip.MedDescription">Use your power to surprise your enemies.</string>
+  <string name="TownOfUsMira.Role.Noclip.TabDescription">Walk through walls for a short time to surprise your enemies.</string>
+  <string name="TownOfUsMira.Role.Noclip.WikiDescription">The Noclip is an Impostor Concealing role that can walk through walls for a short time.</string>
+  <string name="TownOfUsMira.Role.NoclipAbility">Noclip</string>
+  <string name="TownOfUsMira.Role.NoclipAbility.WikiDescription">Walk through walls for a few seconds. If you are still inside a wall or outside the map when it ends, you are moved to the nearest place you can stand.</string>
+  <string name="TouOptionNoclipCooldown">Noclip Cooldown</string>
+  <string name="TouOptionNoclipDuration">Noclip Duration</string>
+  <string name="TouOptionNoclipCanVent">Noclip Can Vent</string>
+  <string name="TownOfUsMira.LilWind.NoclipDumpSaved">Saved the Polus obstacle dump to the game folder (LilWind)</string>
+  <string name="TownOfUsMira.LilWind.NoclipDumpNotPolus">The obstacle dump only works on Polus</string>
+
+  <!-- Schrodinger's Cat - Neutral Benign (Lil Wind) -->
+  <string name="TownOfUsMira.Role.SchrodingerCat">Schrödinger's Cat</string>
+  <string name="TownOfUsMira.Role.SchrodingerCat.IntroBlurb">Alive and dead at the same time</string>
+  <string name="TownOfUsMira.Role.SchrodingerCat.MedDescription">Every attack on you moves you to the attacker's team.</string>
+  <string name="TownOfUsMira.Role.SchrodingerCat.TabDescription">When someone tries to kill you, you survive and join their team. Win with your team, or just survive if nobody ever attacks you.</string>
+  <string name="TownOfUsMira.Role.SchrodingerCat.WikiDescription">Schrödinger's Cat is a Neutral Benign role. When someone tries to kill it outside a meeting, the Cat survives and joins the attacker's team: the impostors, the crew, or the one neutral player who attacked it. The attacker and the Cat then see each other as teammates, and the Cat's teammates cannot guess it in meetings. To information roles the Cat looks like its team. After its transformations run out, the next attack kills it. An unattacked Cat wins by surviving; otherwise it wins with its team. Being voted out or guessed by anyone else kills it normally.</string>
+  <string name="TownOfUsMira.Role.SchrodingerCat.Crew">Crew Cat</string>
+  <string name="TownOfUsMira.Role.SchrodingerCat.Impostor">Impostor Cat</string>
+  <string name="TownOfUsMira.Role.SchrodingerCat.Solo">[role] Cat</string>
+  <string name="TownOfUsMira.Role.SchrodingerCatAttackerNotif">That was Schrödinger's Cat! It now plays on your side.</string>
+  <string name="TownOfUsMira.Role.SchrodingerCatJoinedNotif">You survived! You are now the [role].</string>
+  <string name="TouOptionSchrodingerCatTransforms">Number Of Transformations</string>
+
+  <!-- Manipulator - Impostor Power (Lil Wind) -->
+  <string name="TownOfUsMira.Role.Manipulator">Manipulator</string>
+  <string name="TownOfUsMira.Role.Manipulator.IntroBlurb">Make them do your dirty work</string>
+  <string name="TownOfUsMira.Role.Manipulator.MedDescription">Force a player to kill someone, or they die.</string>
+  <string name="TownOfUsMira.Role.Manipulator.TabDescription">Manipulate a nearby player. After a few seconds they must kill someone before the time runs out, or they die themselves.</string>
+  <string name="TownOfUsMira.Role.Manipulator.WikiDescription">The Manipulator is an Impostor Power role. It marks a nearby player who is not an impostor. After a short delay that player gets a Kill button and a countdown: they must kill anyone before it ends, or they die. Any kill frees them, and so does a meeting called by someone else. While manipulated they cannot report bodies or press the emergency button. Using Manipulate also puts the Manipulator's own kill on full cooldown. Only one player can be manipulated at a time.</string>
+  <string name="TownOfUsMira.Role.ManipulatorManipulate">Manipulate</string>
+  <string name="TownOfUsMira.Role.ManipulatorManipulate.WikiDescription">Mark a nearby player who is not an impostor. After the delay they must kill someone in time or die. Resets your kill cooldown.</string>
+  <string name="TownOfUsMira.Role.Manipulated">Manipulated</string>
+  <string name="TownOfUsMira.Role.ManipulatedKill">Kill</string>
+  <string name="TownOfUsMira.Role.ManipulatedNotif">You are being manipulated! Kill someone or you die.</string>
+  <string name="TownOfUsMira.Role.ManipulatedCountdown">Manipulated! Kill someone: [seconds]</string>
+  <string name="DiedToManipulated">Manipulated</string>
+  <string name="TouOptionManipulatorManipulateCooldown">Manipulate Cooldown</string>
+  <string name="TouOptionManipulatorManipulateDelay">Delay Before Kill Phase</string>
+  <string name="TouOptionManipulatorKillTime">Time To Kill</string>
+  <string name="TouOptionManipulatorKillsUnlockAfter">Manipulations Before Own Kill</string>
+
+  <!-- Pelican - Neutral Killing (Lil Wind) -->
+  <string name="TownOfUsMira.Role.Pelican">Pelican</string>
+  <string name="TownOfUsMira.Role.Pelican.IntroBlurb">Room for one more</string>
+  <string name="TownOfUsMira.Role.Pelican.MedDescription">Swallow players and be the last killer standing.</string>
+  <string name="TownOfUsMira.Role.Pelican.TabDescription">Swallow players instead of killing them. They die at the next meeting, unless someone kills you first and frees them. Be the last killer standing to win.</string>
+  <string name="TownOfUsMira.Role.Pelican.WikiDescription">The Pelican is a Neutral Killing role that wins by being the last killer alive. Instead of killing, it swallows the closest player: they vanish from the map and watch through the Pelican's eyes. Swallowed players die without a body when the next meeting starts. If the Pelican dies or leaves first, everyone in its belly comes back alive where it stood. A swallow counts as an attack, so shields and other protections stop it.</string>
+  <string name="TownOfUsMira.Role.PelicanSwallow">Swallow</string>
+  <string name="TownOfUsMira.Role.PelicanSwallow.WikiDescription">Swallow the closest player. They stay alive in your belly until the next meeting, when they die without leaving a body.</string>
+  <string name="TownOfUsMira.Role.PelicanSwallowed">Swallowed</string>
+  <string name="TownOfUsMira.Role.PelicanInBelly">You are in the Pelican's belly</string>
+  <string name="TouOptionPelicanSwallowCooldown">Swallow Cooldown</string>
+  <string name="TouOptionPelicanMaxSwallowed">Max Players In Belly</string>
+  <string name="TouOptionPelicanCanVent">Pelican Can Vent</string>
+  <string name="TouOptionPelicanImpostorVision">Pelican Has Impostor Vision</string>
+  <string name="DiedToSwallowed">Swallowed By A Pelican</string>
+
+  <!-- Sniper - Impostor Killing (Lil Wind) -->
+  <string name="TownOfUsMira.Role.Sniper">Sniper</string>
+  <string name="TownOfUsMira.Role.Sniper.IntroBlurb">One shot, many kills</string>
+  <string name="TownOfUsMira.Role.Sniper.MedDescription">Aim with the mouse and shoot across the whole map.</string>
+  <string name="TownOfUsMira.Role.Sniper.TabDescription">Press Aim, point with the mouse and fire. The bullet crosses the whole map, through walls and players, and kills everyone in line except impostors.</string>
+  <string name="TownOfUsMira.Role.Sniper.WikiDescription">The Sniper is an Impostor Killing role. Pressing Aim makes it stand still while a red line, visible only to it, follows the mouse. A left click or a second press fires: the bullet flies across the whole map, through walls and players, and kills everyone on the line except impostors. Everyone sees the bullet's trail for a moment, and players nearby hear the shot. The Sniper has a limited number of bullets; running out of aiming time keeps the bullet. Shooting and the normal kill share one cooldown: using either puts both on cooldown.</string>
+  <string name="TownOfUsMira.Role.SniperAim">Aim</string>
+  <string name="TownOfUsMira.Role.SniperAim.WikiDescription">Stand still and aim with the mouse. Left click or press again to fire a bullet that crosses the whole map and kills everyone in line except impostors.</string>
+  <string name="TownOfUsMira.Role.SniperFire">Fire</string>
+  <string name="TownOfUsMira.Role.SniperAiming">Aiming</string>
+  <string name="DiedToSniped">Sniped</string>
+  <string name="TouOptionSniperBullets">Number Of Bullets</string>
+  <string name="TouOptionSniperAimDuration">Aim Duration</string>
+  <string name="TouOptionSniperSoundRange">Gunshot Hearing Range</string>
+  <string name="TouOptionSniperKillOnlyWhenEmpty">Normal Kill Only Without Bullets</string>
+
+  <!-- Alchemist - Crewmate Support (Lil Wind) -->
+  <string name="TownOfUsMira.Role.Alchemist">Alchemist</string>
+  <string name="TownOfUsMira.Role.Alchemist.IntroBlurb">Brew the right potion</string>
+  <string name="TownOfUsMira.Role.Alchemist.MedDescription">Gather ingredients and brew potions.</string>
+  <string name="TownOfUsMira.Role.Alchemist.TabDescription">Tasks give Catalyst, bodies give Decay, fixed sabotages give Essence. Brew Shield, Sight, Warp or Death.</string>
+  <string name="TownOfUsMira.Role.Alchemist.WikiDescription">The Alchemist is a Crewmate Support role. Every finished task gives a Catalyst, Collect at a body gives a Decay vial (the body is not reported and each body works once), and helping fix any sabotage gives an Essence. Potions work as soon as they are brewed: Shield (2 Catalyst) blocks every attack until the next meeting, Sight (1 Catalyst, 1 Essence) gives bigger vision that ignores the lights, Warp (1 Decay, 1 Essence) swaps places with a random player, and Death (1 Catalyst, 1 Decay) kills the nearest player, crewmates included.</string>
+  <string name="TownOfUsMira.Role.AlchemistCollect">Collect</string>
+  <string name="TownOfUsMira.Role.AlchemistCollect.WikiDescription">Take a Decay vial from a body. The body stays and is not reported; each body can be used once.</string>
+  <string name="TownOfUsMira.Role.AlchemistBrew">Brew</string>
+  <string name="TownOfUsMira.Role.AlchemistBrew.WikiDescription">Brew the selected potion and use it at once. The button shows its cost: K = Catalyst, F = Decay, E = Essence.</string>
+  <string name="TownOfUsMira.Role.AlchemistSwap">Change Potion</string>
+  <string name="TownOfUsMira.Role.AlchemistPotionShield">Shield</string>
+  <string name="TownOfUsMira.Role.AlchemistPotionSight">Sight</string>
+  <string name="TownOfUsMira.Role.AlchemistPotionWarp">Warp</string>
+  <string name="TownOfUsMira.Role.AlchemistPotionDeath">Death</string>
+  <string name="TownOfUsMira.Role.AlchemistIngredients">Catalyst: [catalyst] · Decay: [decay] · Essence: [essence]</string>
+  <string name="TownOfUsMira.Role.AlchemistNoWarpTarget">There is nobody to swap places with.</string>
+  <string name="TouOptionAlchemistBrewCooldown">Brew Cooldown</string>
+  <string name="TouOptionAlchemistSightDuration">Sight Potion Duration</string>
+  <string name="TouOptionAlchemistCollectCooldown">Collect Cooldown</string>
 
 </resources>

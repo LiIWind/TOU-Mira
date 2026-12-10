@@ -272,14 +272,19 @@ public sealed class JailorRole(IntPtr cppPtr) : CrewmateRole(cppPtr), ITouCrewRo
             var color = TownOfUsColors.Jailor;
             if (!Jailed.HasModifier<InvulnerabilityModifier>())
             {
-                if (Jailed.Is(ModdedRoleTeams.Crewmate) &&
-                    !(PlayerControl.LocalPlayer.HasModifier<AllianceGameModifier>(allyMod => !allyMod.GetsPunished)) && !(Jailed.HasModifier<AllianceGameModifier>(allyMod2 => !allyMod2.GetsPunished)))
+                var jailedIsCrew = Jailed.Is(ModdedRoleTeams.Crewmate) && !Jailed.IsEvilCrew();
+                var evilJailor = PlayerControl.LocalPlayer.IsEvilCrew();
+
+                // Playing against the crew, executing anyone but a crewmate is the mistake.
+                if (evilJailor ? !jailedIsCrew : jailedIsCrew)
                 {
                     Executes = 0;
 
                     color = TownOfUsColors.ImpSoft;
                     CustomButtonSingleton<JailorJailButton>.Instance.ExecutedACrew = true;
-                    text = MiraLocaleManager.Get("TownOfUsMira.Role.JailorExecutedCrew");
+                    text = MiraLocaleManager.Get(evilJailor
+                        ? "TownOfUsMira.Role.JailorExecutedNotCrew"
+                        : "TownOfUsMira.Role.JailorExecutedCrew");
                 }
                 else
                 {

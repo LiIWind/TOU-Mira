@@ -194,6 +194,14 @@ public enum TownOfUsRpc : uint
     LilWindEmote,
     LilWindEmoteStop,
     LilWindPuppetEmote,
+
+    // Plumber trap
+    PlumberTrapSprung,
+    ManipulatorManipulate,
+    PelicanSwallow,
+    SniperShot,
+    AlchemistShield,
+    AlchemistWarp,
 }
 
 internal enum TownOfUsInternalRpc : uint

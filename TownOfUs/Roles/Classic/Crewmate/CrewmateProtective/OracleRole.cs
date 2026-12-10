@@ -113,16 +113,16 @@ public sealed class OracleRole(IntPtr cppPtr) : CrewmateRole(cppPtr), ITownOfUsR
         var options = OptionGroupSingleton<OracleOptions>.Instance;
 
         var evilPlayers = PlayerControl.AllPlayerControls.Where(x => !x.HasDied() &&
-                                                                               (x.IsImpostor() ||
-                                                                                   (x.Is(RoleAlignment.NeutralOutlier) &&
+                                                                               (x.AppearsAsImpostor() ||
+                                                                                   (x.AppearsAs(RoleAlignment.NeutralOutlier) &&
                                                                                        options.ShowNeutralOutlierAsEvil) ||
-                                                                                   (x.Is(RoleAlignment
+                                                                                   (x.AppearsAs(RoleAlignment
                                                                                            .NeutralKilling) &&
                                                                                        options
                                                                                            .ShowNeutralKillingAsEvil) ||
-                                                                                   (x.Is(RoleAlignment.NeutralEvil) &&
+                                                                                   (x.AppearsAs(RoleAlignment.NeutralEvil) &&
                                                                                        options.ShowNeutralEvilAsEvil) ||
-                                                                                   (x.Is(RoleAlignment.NeutralBenign) &&
+                                                                                   (x.AppearsAs(RoleAlignment.NeutralBenign) &&
                                                                                        options
                                                                                            .ShowNeutralBenignAsEvil)))
             .ToList();

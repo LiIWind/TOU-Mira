@@ -20,6 +20,7 @@ using TownOfUs.Modifiers.Game.Crewmate;
 using TownOfUs.Modifiers.Game.Impostor;
 using TownOfUs.Modifiers.Impostor;
 using TownOfUs.Modules;
+using TownOfUs.Modules.LilWindRoles;
 using TownOfUs.Options;
 using TownOfUs.Options.Maps;
 using TownOfUs.Options.Modifiers.Alliance;
@@ -27,6 +28,7 @@ using TownOfUs.Patches;
 using TownOfUs.Patches.Options;
 using TownOfUs.Roles;
 using TownOfUs.Roles.Impostor;
+using TownOfUs.Roles.Neutral;
 using TownOfUs.Utilities.Appearances;
 using UnityEngine;
 using UnityEngine.Events;
@@ -106,6 +108,43 @@ public static class Extensions
     public static bool IsCrewmate(this PlayerControl player)
     {
         return player.Data && player.Data.Role && player.Data.Role.IsCrewmate();
+    }
+
+    /// <summary>
+    /// A crewmate role playing against the crew (Egotist, Crewpostor), who goes unpunished for hurting crewmates.
+    /// </summary>
+    public static bool IsEvilCrew(this PlayerControl player)
+    {
+        return player && player.HasModifier<AllianceGameModifier>(allyMod => !allyMod.GetsPunished);
+    }
+
+    /// <summary>A crewmate who really plays for the crew.</summary>
+    public static bool IsTrueCrew(this PlayerControl player)
+    {
+        return player && player.IsCrewmate() && !player.IsEvilCrew();
+    }
+
+    /// <summary>
+    /// Whether information roles see the player as an impostor. Schrödinger's Cat looks like the team it joined.
+    /// </summary>
+    public static bool AppearsAsImpostor(this PlayerControl player)
+    {
+        var cat = SchrodingerCatRole.AsCat(player);
+        return cat != null ? cat.AlliedTeam == CatTeam.Impostor : player.IsImpostor();
+    }
+
+    /// <summary>Whether information roles see the player as a crewmate. A Crew Cat looks like a crewmate.</summary>
+    public static bool AppearsAsCrewmate(this PlayerControl player)
+    {
+        var cat = SchrodingerCatRole.AsCat(player);
+        return cat != null ? cat.AlliedTeam == CatTeam.Crew : player.IsCrewmate();
+    }
+
+    /// <summary>The alignment information roles see. Schrödinger's Cat looks like the team it joined.</summary>
+    public static bool AppearsAs(this PlayerControl player, RoleAlignment roleAlignment)
+    {
+        var cat = SchrodingerCatRole.AsCat(player);
+        return cat != null ? cat.ApparentAlignment == roleAlignment : player.Is(roleAlignment);
     }
 
     public static bool IsCrewmate(this RoleBehaviour role)

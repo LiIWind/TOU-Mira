@@ -24,9 +24,10 @@ public static class ProsecutorEvents
     public static PlayerControl ProsToAnnounceNext;
     public static bool IsBadJudgement(PlayerControl pros, PlayerControl victim)
     {
-        if (pros.HasModifier<AllianceGameModifier>(allyMod => !allyMod.GetsPunished))
+        if (pros.IsEvilCrew())
         {
-            return false;
+            // Playing against the crew, only crewmates may be prosecuted.
+            return !victim.IsTrueCrew();
         }
 
         if (victim.HasModifier<AllianceGameModifier>(allyMod2 => !allyMod2.GetsPunished))
@@ -161,7 +162,10 @@ public static class ProsecutorEvents
 
         foreach (var pros in CustomRoleUtils.GetActiveRolesOfType<ProsecutorRole>())
         {
-            var hasProsecuted = pros.HasProsecuted;
+            // The victim is cleared when they die during the meeting; the vote then goes on as usual, and whoever
+            // the others eject is not the Prosecutor's doing.
+            var hasProsecuted = pros.HasProsecuted && pros.ProsecuteVictim != byte.MaxValue;
+            var victim = pros.ProsecuteVictim;
             pros.Cleanup();
 
             if (player == null)
@@ -169,7 +173,7 @@ public static class ProsecutorEvents
                 continue;
             }
 
-            if (hasProsecuted)
+            if (hasProsecuted && (player.PlayerId == victim || player == pros.Player))
             {
                 ProsecutorRole.HasProsecutedBefore = true;
                 GameHistory.UpdatePlayerDeathData(player.PlayerId, MiraLocaleManager.Get("DiedToProsecutor"), 0,

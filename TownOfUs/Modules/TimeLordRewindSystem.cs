@@ -21,6 +21,7 @@ using TownOfUs.Interfaces;
 using TownOfUs.Modifiers.Crewmate;
 using TownOfUs.Modules.Components;
 using MiraAPI.Events;
+using TownOfUs.Roles.Neutral;
 
 namespace TownOfUs.Modules;
 
@@ -545,6 +546,13 @@ public static class TimeLordRewindSystem
             return;
         }
 
+        // A player in the Pelican's belly keeps no history, so a rewind never pulls them back onto the map.
+        if (PelicanRole.IsSwallowed(PlayerControl.LocalPlayer))
+        {
+            Buffer.Clear();
+            return;
+        }
+
         if (IsRewinding)
         {
             return;
@@ -574,7 +582,8 @@ public static class TimeLordRewindSystem
         var lp = PlayerControl.LocalPlayer;
 
         // Only record snapshots when player is alive (not dead/ghost)
-        if (lp.Data.IsDead || lp.Data.Role is IRewindImmune { IgnoredByRecording: true })
+        // and not walking through walls, as a rewind could end inside one
+        if (lp.Data.IsDead || lp.Data.Role is IRewindImmune { IgnoredByRecording: true } || lp.HasModifier<NoclipModifier>())
         {
             return;
         }

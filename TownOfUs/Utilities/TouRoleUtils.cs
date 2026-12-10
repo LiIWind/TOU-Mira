@@ -7,6 +7,7 @@ using TownOfUs.Modifiers;
 using TownOfUs.Modules;
 using TownOfUs.Roles;
 using TownOfUs.Roles.Crewmate;
+using TownOfUs.Roles.Neutral;
 using TownOfUs.Roles.Other;
 using UnityEngine;
 
@@ -115,9 +116,10 @@ public static class TouRoleUtils
         var visible = otherRole is IVisibleRole vis && vis.CanOtherRoleSee(playerRole, out consideredTeammates);
         var areImps = player.IsImpostorAligned() && other.IsImpostorAligned();
         var areLovers = player.IsLoverWithPlayer(other);
-        var flag = areImps || consideredTeammates || areLovers;
-        canSeeRoles = areImps && !impFfa && impsSeeRole || visible;
-        canSeeColor = areImps && !impFfa || visible;
+        var catAllies = SchrodingerCatRole.SeesEachOther(other, player) || SchrodingerCatRole.SeesEachOther(player, other);
+        var flag = areImps || consideredTeammates || areLovers || catAllies;
+        canSeeRoles = areImps && !impFfa && impsSeeRole || visible || catAllies;
+        canSeeColor = areImps && !impFfa || visible || catAllies;
         return flag;
     }
 

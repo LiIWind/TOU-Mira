@@ -38,64 +38,9 @@ public sealed class LookoutWatchedModifier(PlayerControl lookout) : BaseModifier
         }
     }
 
+    // The Lookout now looks through the watched player's eyes live (LookoutViewButton) instead of getting a meeting list.
     public override void OnMeetingStart()
     {
-        if (Lookout.HasDied() || !Lookout.AmOwner || PlayerControl.LocalPlayer.Data.Role is not LookoutRole)
-        {
-            return;
-        }
-
-        var title = $"<color=#{TownOfUsColors.Lookout.ToHtmlStringRGBA()}>{MiraLocaleManager.Get("TownOfUsMira.Role.LookoutFeedbackTitle")}</color>";
-        var msg = MiraLocaleManager.Get("TownOfUsMira.Role.LookoutNoInteractionFeedback").Replace("<player>", Player.Data.PlayerName);
-
-        var showRoles = OptionGroupSingleton<LookoutOptions>.Instance.WatchType.Value is LookoutView.Roles;
-        if (SeenPlayers.Count != 0)
-        {
-            var playerList = SeenPlayers.Select(x => x.Key).ToList();
-            var roleList = SeenPlayers.Select(x => x.Value).ToList();
-            var message = new StringBuilder($"{MiraLocaleManager.Get(showRoles ? "TownOfUsMira.Role.LookoutInteractionFeedback" : "TownOfUsMira.Role.LookoutAltInteractionFeedback").Replace("<player>", Player.Data.PlayerName)}:\n");
-
-            playerList.Shuffle();
-            roleList.Shuffle();
-
-            if (showRoles)
-            {
-                foreach (var role in roleList)
-                {
-                    message.Append(TownOfUsPlugin.Culture, $"{role.GetRoleName()}, ");
-                }
-            }
-            else
-            {
-                foreach (var plr in playerList)
-                {
-                    message.Append(TownOfUsPlugin.Culture, $"{plr.CachedPlayerData.PlayerName}, ");
-                }
-            }
-
-            if (SeenPlayers.Count > 4)
-            {
-                TouAchievements.SearchParty.Unlock();
-            }
-
-            message = message.Remove(message.Length - 2, 2);
-
-            var final = message.ToString();
-
-            if (string.IsNullOrWhiteSpace(final))
-            {
-                return;
-            }
-
-            msg = final;
-        }
-        else if (Player.HasDied())
-        {
-            TouAchievements.ParanormalActivity.Unlock();
-        }
-
-        MiscUtils.AddFakeChat(Player.Data, title, msg, false, true);
-
         SeenPlayers.Clear();
     }
 }

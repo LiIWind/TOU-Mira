@@ -565,7 +565,8 @@ public sealed class DoomsayerRole(IntPtr cppPtr)
                voteArea.GetPlayer()?.HasModifier<JailedModifier>() == true ||
                voteArea.GetPlayer()?.Data.Role is MayorRole { Revealed: true } ||
                voteArea.GetPlayer()?.IsRevealed() == true ||
-               (Player.IsLover() && voteArea.GetPlayer()?.IsLover() == true);
+               (Player.IsLover() && voteArea.GetPlayer()?.IsLover() == true) ||
+               SchrodingerCatRole.IsAlliedWith(voteArea.GetPlayer(), Player);
     }
 
     private static bool IsRoleValid(RoleBehaviour role)

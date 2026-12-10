@@ -553,13 +553,15 @@ public sealed class HudManagerHelper(nint cppPtr) : MonoBehaviour(cppPtr)
         var vampBuddy = localVamp && role is VampireRole;
         var revealed = revealMods.Any(x => x.RevealRole);
         var localFairy = FairyRole.FairySeesRoleVisibilityFlag(player);
-        if (player.AmOwner || vampBuddy || impostorBuddy || revealed || localGhost || localFairy || localSleuth || useMiraApiChecks && customRole != null && customRole.CanLocalPlayerSeeRole(player))
+        var catBuddy = !localDead && (SchrodingerCatRole.SeesEachOther(player, PlayerControl.LocalPlayer) ||
+                                      SchrodingerCatRole.SeesEachOther(PlayerControl.LocalPlayer, player));
+        if (player.AmOwner || vampBuddy || impostorBuddy || catBuddy || revealed || localGhost || localFairy || localSleuth || useMiraApiChecks && customRole != null && customRole.CanLocalPlayerSeeRole(player))
         {
             if (!isImpFfa && playerIsImp && !OptionGroupSingleton<GeneralOptions>.Instance.ImpsKnowRoles && !player.AmOwner && !revealed && !localGhost && !localSleuth)
             {
                 role = RoleManager.Instance.GetRole(RoleTypes.Impostor);
             }
-            color = role.TeamColor;
+            color = role is SchrodingerCatRole catRole ? catRole.RoleColor : role.TeamColor;
             roleName = $"<size={roleNameSize}>{MiscUtils.GetToggledRoleTmpIcon(role, HudManagerPatches.IconOnRoleName)}{color.ToTextColor()}{role.GetRoleName()}</color></size>";
 
             if (role.Role is RoleTypes.GuardianAngel)

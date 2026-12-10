@@ -15,6 +15,8 @@ public static class LilWindEmoteKeybinds
     public static MiraKeybind SixSeven { get; } = new("Emote: 67", KeyboardKeyCode.Alpha6);
     public static MiraKeybind Griddy { get; } = new("Emote: Griddy", KeyboardKeyCode.Alpha7);
     public static MiraKeybind TakeTheL { get; } = new("Emote: Take the L", KeyboardKeyCode.Alpha8);
+    public static MiraKeybind Neymar { get; } = new("Emote: Neymar", KeyboardKeyCode.Alpha9);
+    public static MiraKeybind Dab { get; } = new("Emote: Dab", KeyboardKeyCode.Alpha0);
 
     /// <summary>Hold to open the emote wheel, release over an emote to play it.</summary>
     public static MiraKeybind Wheel { get; } = new("Emote wheel", KeyboardKeyCode.B);
@@ -25,6 +27,8 @@ public enum LilWindEmote : byte
     SixSeven = 0,
     Griddy = 1,
     TakeTheL = 2,
+    Neymar = 3,
+    Dab = 4,
 }
 
 /// <summary>
@@ -78,6 +82,35 @@ public static class LilWindEmotes
     private static readonly LoadableAsset<Sprite> LHand =
         new LoadableResourceAsset($"{Path}.EmoteLHandLeft.png", TownOfUsPlugin.TouAssembly, Ppu);
 
+    // Neymar: thumbs in the ears with the fingers spread (A) and wiggling (B), and the tongue out.
+    private static readonly LoadableAsset<Sprite> TauntHandA =
+        new LoadableResourceAsset($"{Path}.EmoteTauntHandA.png", TownOfUsPlugin.TouAssembly, Ppu);
+
+    private static readonly LoadableAsset<Sprite> TauntHandB =
+        new LoadableResourceAsset($"{Path}.EmoteTauntHandB.png", TownOfUsPlugin.TouAssembly, Ppu);
+
+    private static readonly LoadableAsset<Sprite> Tongue =
+        new LoadableResourceAsset($"{Path}.EmoteTongue.png", TownOfUsPlugin.TouAssembly, Ppu);
+
+    // Where the thumb tips sit on the sides of the head (the hands turn around them), where the thumb tip is in the
+    // hand image, and where the tongue hangs under the visor.
+    private static readonly Vector2 EarLeft = new(-0.55f, 0.48f);
+    private static readonly Vector2 EarRight = new(0.49f, 0.48f);
+    private static readonly Vector2 ThumbTip = new(0.6f, -0.16f);
+    private static readonly Vector2 TonguePosition = new(-0.03f, -0.215f);
+    private const float WiggleFrame = 0.2f;
+
+    // Dab: the whole pose in one picture (in the player's colours) and the visor shine over it.
+    private static readonly LoadableAsset<Sprite> DabBody =
+        new LoadableResourceAsset($"{Path}.EmoteDabBody.png", TownOfUsPlugin.TouAssembly, Ppu);
+
+    private static readonly LoadableAsset<Sprite> DabShine =
+        new LoadableResourceAsset($"{Path}.EmoteDabShine.png", TownOfUsPlugin.TouAssembly, Ppu);
+
+    // How long each dab is held before switching sides, and how long the snap from standing takes.
+    private const float DabHold = 1.2f;
+    private const float DabSnap = 0.1f;
+
     // Legs that reach up under the body, so a leg turned out to the side stays joined to it.
     private static readonly LoadableAsset<Sprite> KickLegLeft =
         new LoadableResourceAsset($"{Path}.EmoteKickLegLeft.png", TownOfUsPlugin.TouAssembly, Ppu);
@@ -103,7 +136,8 @@ public static class LilWindEmotes
     private const float GriddyHandCycle = 1f;
 
     /// <summary>The emotes in the order of the wheel, clockwise from the top.</summary>
-    public static readonly LilWindEmote[] All = [LilWindEmote.SixSeven, LilWindEmote.Griddy, LilWindEmote.TakeTheL];
+    public static readonly LilWindEmote[] All =
+        [LilWindEmote.SixSeven, LilWindEmote.Griddy, LilWindEmote.TakeTheL, LilWindEmote.Neymar, LilWindEmote.Dab];
 
     private static readonly LoadableAsset<Sprite> IconHighlight =
         new LoadableResourceAsset($"{Path}.EmoteIconHighlight.png", TownOfUsPlugin.TouAssembly, Ppu);
@@ -122,6 +156,19 @@ public static class LilWindEmotes
 
     private static readonly LoadableAsset<Sprite> IconTakeTheLHighlight =
         new LoadableResourceAsset($"{Path}.EmoteIconTakeLHighlight.png", TownOfUsPlugin.TouAssembly, Ppu);
+
+    private static readonly LoadableAsset<Sprite> IconNeymar =
+        new LoadableResourceAsset($"{Path}.EmoteIconTauntBase.png", TownOfUsPlugin.TouAssembly, Ppu);
+
+    // The tongue, in its own colours, drawn over the icon.
+    private static readonly LoadableAsset<Sprite> IconNeymarTongue =
+        new LoadableResourceAsset($"{Path}.EmoteIconTauntHighlight.png", TownOfUsPlugin.TouAssembly, Ppu);
+
+    private static readonly LoadableAsset<Sprite> IconDab =
+        new LoadableResourceAsset($"{Path}.EmoteIconDabBase.png", TownOfUsPlugin.TouAssembly, Ppu);
+
+    private static readonly LoadableAsset<Sprite> IconDabHighlight =
+        new LoadableResourceAsset($"{Path}.EmoteIconDabHighlight.png", TownOfUsPlugin.TouAssembly, Ppu);
 
     private static readonly HashSet<byte> Running = [];
     private static readonly HashSet<byte> StopRequested = [];
@@ -142,6 +189,8 @@ public static class LilWindEmotes
         LilWindEmoteKeybinds.SixSeven.OnActivate(() => TryStart(LilWindEmote.SixSeven));
         LilWindEmoteKeybinds.Griddy.OnActivate(() => TryStart(LilWindEmote.Griddy));
         LilWindEmoteKeybinds.TakeTheL.OnActivate(() => TryStart(LilWindEmote.TakeTheL));
+        LilWindEmoteKeybinds.Neymar.OnActivate(() => TryStart(LilWindEmote.Neymar));
+        LilWindEmoteKeybinds.Dab.OnActivate(() => TryStart(LilWindEmote.Dab));
     }
 
     public static bool IsEmoting(PlayerControl player)
@@ -159,6 +208,8 @@ public static class LilWindEmotes
         LilWindEmote.SixSeven => "67",
         LilWindEmote.Griddy => "Griddy",
         LilWindEmote.TakeTheL => "Take the L",
+        LilWindEmote.Neymar => "Neymar",
+        LilWindEmote.Dab => "Dab",
         _ => emote.ToString(),
     };
 
@@ -170,6 +221,8 @@ public static class LilWindEmotes
     {
         LilWindEmote.Griddy => (IconGriddy.LoadAsset(), IconHighlight.LoadAsset(), IconGriddyFront.LoadAsset()),
         LilWindEmote.TakeTheL => (IconTakeTheL.LoadAsset(), IconTakeTheLHighlight.LoadAsset(), null),
+        LilWindEmote.Neymar => (IconNeymar.LoadAsset(), IconNeymarTongue.LoadAsset(), null),
+        LilWindEmote.Dab => (IconDab.LoadAsset(), IconDabHighlight.LoadAsset(), null),
         _ => (IconSixSeven.LoadAsset(), IconHighlight.LoadAsset(), null),
     };
 
@@ -370,12 +423,15 @@ public static class LilWindEmotes
 
         var griddy = emote == LilWindEmote.Griddy;
         var takeTheL = emote == LilWindEmote.TakeTheL;
+        var neymar = emote == LilWindEmote.Neymar;
+        var dab = emote == LilWindEmote.Dab;
         var withLegs = griddy || takeTheL;
         var body = NewRenderer("Body", root.transform, (withLegs ? Torso : FrontBody).LoadAsset(), 0f);
         var highlight = NewRenderer("Highlight", root.transform, FrontHighlight.LoadAsset(), -0.0005f);
         var leftArm = NewRenderer("LeftHand", root.transform,
-            (griddy ? ThumbFistLeft : takeTheL ? LHand : HandLeft).LoadAsset(), -0.001f);
-        var rightArm = NewRenderer("RightHand", root.transform, (griddy ? ThumbFistRight : HandRight).LoadAsset(), -0.001f);
+            (griddy ? ThumbFistLeft : takeTheL ? LHand : neymar ? TauntHandA : HandLeft).LoadAsset(), -0.001f);
+        var rightArm = NewRenderer("RightHand", root.transform,
+            (griddy ? ThumbFistRight : neymar ? TauntHandA : HandRight).LoadAsset(), -0.001f);
         var parts = new List<SpriteRenderer> { body, leftArm, rightArm };
         SpriteRenderer? leftLeg = null;
         SpriteRenderer? rightLeg = null;
@@ -405,8 +461,23 @@ public static class LilWindEmotes
             part.sharedMaterial = bodySprite.material;
         }
 
+        // The tongue keeps its own pink: it is not drawn with the body's material.
+        SpriteRenderer? tongue = null;
+        if (neymar)
+        {
+            tongue = NewRenderer("Tongue", root.transform, Tongue.LoadAsset(), -0.0007f);
+        }
+
+        // The dab's visor shine, in its own colours like the tongue.
+        SpriteRenderer? dabShine = null;
+        if (dab)
+        {
+            dabShine = NewRenderer("DabShine", root.transform, DabShine.LoadAsset(), -0.0007f);
+        }
+
         // Drawn where the body is drawn, and cut by the same mask (the meeting portrait is masked).
-        var renderers = parts.Append(highlight).ToArray();
+        var renderers = parts.Append(highlight).Concat(tongue ? [tongue!] : []).Concat(dabShine ? [dabShine!] : [])
+            .ToArray();
         foreach (var renderer in renderers)
         {
             renderer.sortingLayerID = bodySprite.sortingLayerID;
@@ -414,7 +485,12 @@ public static class LilWindEmotes
             renderer.maskInteraction = bodySprite.maskInteraction;
         }
 
-        var limbs = new EmoteLimbs(leftArm, rightArm, leftLeg, rightLeg, leftGoggle, rightGoggle);
+        var limbs = new EmoteLimbs(leftArm, rightArm, leftLeg, rightLeg, leftGoggle, rightGoggle, tongue)
+        {
+            Body = body,
+            Highlight = highlight,
+            DabShine = dabShine,
+        };
 
         var hidden = new List<Renderer> { bodySprite };
         if (cosmetics.skin && cosmetics.skin.layer)
@@ -541,8 +617,13 @@ public static class LilWindEmotes
         SpriteRenderer? LeftLeg,
         SpriteRenderer? RightLeg,
         SpriteRenderer? LeftGoggle,
-        SpriteRenderer? RightGoggle)
+        SpriteRenderer? RightGoggle,
+        SpriteRenderer? Tongue)
     {
+        public SpriteRenderer? Body { get; init; }
+        public SpriteRenderer? Highlight { get; init; }
+        public SpriteRenderer? DabShine { get; init; }
+
         // How visible each part is on top of the player's own visibility.
         public Dictionary<SpriteRenderer, float> Fade { get; } = new();
     }
@@ -582,6 +663,78 @@ public static class LilWindEmotes
                 // A hop on every step and a sway towards the standing leg.
                 root.localPosition += new Vector3((leftKicks ? 1f : -1f) * kick * 0.05f, kick * 0.07f, 0f);
                 root.localRotation = Quaternion.Euler(0f, 0f, (leftKicks ? -1f : 1f) * kick * 3f);
+                break;
+            }
+
+            case LilWindEmote.Dab:
+            {
+                // Stands for a moment, snaps into a dab, holds it, then dabs to the other side, again and again.
+                limbs.Fade[limbs.Left] = 0f;
+                limbs.Fade[limbs.Right] = 0f;
+                if (!limbs.Body || !limbs.Highlight || !limbs.DabShine)
+                {
+                    break;
+                }
+
+                var cycle = time / DabHold;
+                var count = Mathf.FloorToInt(cycle);
+                var since = time - (count * DabHold);
+                var standing = since < DabSnap;
+                limbs.Body!.sprite = standing ? FrontBody.LoadAsset() : DabBody.LoadAsset();
+                limbs.Fade[limbs.Highlight!] = standing ? 1f : 0f;
+                limbs.Fade[limbs.DabShine!] = standing ? 0f : 1f;
+
+                // A small squash as the dab lands, settling back.
+                var land = standing ? 0f : Mathf.Clamp01((since - DabSnap) / 0.18f);
+                var punch = Mathf.Sin(land * Mathf.PI) * (1f - land);
+                var side = count % 2 == 0 ? 1f : -1f;
+                var scale = root.localScale;
+                root.localScale = new Vector3(scale.x * side * (1f + (punch * 0.06f)), scale.y * (1f - (punch * 0.05f)),
+                    scale.z);
+                break;
+            }
+
+            case LilWindEmote.Neymar:
+            {
+                // Thumbs in the ears, fingers wiggling, tongue out, swaying from side to side.
+                const float popTime = 0.12f;
+                var pop = Mathf.Clamp01(time / popTime);
+                var frame = Mathf.FloorToInt(time / WiggleFrame);
+                var handA = TauntHandA.LoadAsset();
+                var handB = TauntHandB.LoadAsset();
+
+                // The hands wiggle in turn.
+                limbs.Left.sprite = frame % 2 == 0 ? handA : handB;
+                limbs.Right.sprite = frame % 2 == 0 ? handB : handA;
+
+                var sway = Mathf.Sin(time * Mathf.PI * 2f * 1.1f);
+
+                // The hands lean forward and back on the thumbs: turning towards the camera narrows them, and they
+                // tip a little as they go. The two hands lean in turn.
+                var leanLeft = Mathf.Sin(time * Mathf.PI * 2f * 0.9f);
+                var leanRight = Mathf.Sin((time * Mathf.PI * 2f * 0.9f) + Mathf.PI);
+
+                // The right hand is the left one mirrored, so its thumb points at the head too.
+                SetEarHand(left, EarLeft, 1f, leanLeft, sway, pop);
+                SetEarHand(right, EarRight, -1f, leanRight, sway, pop);
+
+                if (limbs.Tongue)
+                {
+                    // Pokes out, then wobbles.
+                    var stretch = 1f + (Mathf.Sin(time * Mathf.PI * 2f * 2.5f) * 0.1f);
+                    var tongueLength = pop * stretch;
+                    var tongueTransform = limbs.Tongue!.transform;
+                    var height = limbs.Tongue.sprite.bounds.size.y;
+
+                    // Kept hanging from its top edge, under the visor.
+                    tongueTransform.localPosition = new Vector3(TonguePosition.x,
+                        TonguePosition.y + (height * (1f - tongueLength) / 2f), -0.0007f);
+                    tongueTransform.localScale = new Vector3(pop, tongueLength, 1f);
+                    tongueTransform.localRotation = Quaternion.Euler(0f, 0f, sway * -4f);
+                }
+
+                root.localRotation = Quaternion.Euler(0f, 0f, sway * 4f);
+                root.localPosition += new Vector3(0f, Mathf.Abs(sway) * 0.03f, 0f);
                 break;
             }
 
@@ -684,6 +837,17 @@ public static class LilWindEmotes
                 break;
             }
         }
+    }
+
+    // Places a hand with its thumb tip on the ear and leans it around that point.
+    private static void SetEarHand(Transform hand, Vector2 ear, float side, float lean, float sway, float pop)
+    {
+        var scale = new Vector3(side * pop * (0.85f + (0.15f * lean)), pop, 1f);
+        var rotation = Quaternion.Euler(0f, 0f, (-side * ((lean * 12f) + 6f)) + (sway * 3f));
+        var tip = rotation * new Vector3(ThumbTip.x * scale.x, ThumbTip.y * scale.y, 0f);
+        hand.localPosition = new Vector3(ear.x - tip.x, ear.y - tip.y, -0.001f);
+        hand.localRotation = rotation;
+        hand.localScale = scale;
     }
 
     // Turns a leg around its hip: the leg images are the size of the body, so they turn around its middle unless moved.

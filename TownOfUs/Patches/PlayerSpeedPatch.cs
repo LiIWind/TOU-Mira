@@ -50,5 +50,12 @@ public static class PlayerSpeedPatch
         {
             __result *= spill.Speed;
         }
+
+        if (pc.HasModifier<PlumberTrappedModifier>() || pc.HasModifier<LookoutViewingModifier>() ||
+            pc.HasModifier<PelicanSwallowedModifier>() ||
+            pc.HasModifier<SniperAimingModifier>())
+        {
+            __result = 0f;
+        }
     }
 }

@@ -24,6 +24,15 @@ public sealed class PlumberOptions : AbstractRoleOptionGroup<PlumberRole>
     [ModdedNumberOption("TouOptionPlumberAmountOfRoundsBarricadesLast", 0f, 15f, 1f, MiraNumberSuffixes.None, "0", true)]
     public float BarricadeRoundDuration { get; set; } = 2f;
 
+    [ModdedToggleOption("TouOptionPlumberCanVent")]
+    public bool CanVent { get; set; } = true;
+
+    [ModdedNumberOption("TouOptionPlumberTrapStunDuration", 1f, 10f, 0.5f, MiraNumberSuffixes.Seconds, "0.0")]
+    public float TrapStunDuration { get; set; } = 3f;
+
+    [ModdedNumberOption("TouOptionPlumberTrapArrowDuration", 3f, 30f, 1f, MiraNumberSuffixes.Seconds, "0")]
+    public float TrapArrowDuration { get; set; } = 10f;
+
     [ModdedToggleOption("TouOptionPlumberGetMoreFromTasks")]
     public bool TaskUses { get; set; } = true;
 }

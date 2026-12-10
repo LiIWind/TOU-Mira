@@ -18,9 +18,11 @@ public sealed class ForensicRole(IntPtr cppPtr) : CrewmateRole(cppPtr), ITownOfU
 {
     public override bool IsAffectedByComms => false;
 
-    [HideFromIl2Cpp] public CrimeSceneComponent? InvestigatingScene { get; set; }
+    /// <summary>Victims whose crime scene was inspected this round, reported at the next meeting.</summary>
+    [HideFromIl2Cpp] public List<byte> InspectedVictims { get; init; } = [];
 
-    [HideFromIl2Cpp] public List<byte> InvestigatedPlayers { get; init; } = [];
+    /// <summary>Victims already inspected this game, so a scene is only inspected once.</summary>
+    [HideFromIl2Cpp] public HashSet<byte> AllInspected { get; init; } = [];
 
     public DoomableType DoomHintType => DoomableType.Insight;
     public string IdPart => "Forensic";
@@ -42,11 +44,7 @@ public sealed class ForensicRole(IntPtr cppPtr) : CrewmateRole(cppPtr), ITownOfU
                 new(MiraLocaleManager.Get($"TownOfUsMira.Role.{IdPart}Inspect", "Inspect"),
                     MiraLocaleManager.Get($"MiraApi.AbilityType.Interaction"),
                     MiraLocaleManager.Get($"TownOfUsMira.Role.{IdPart}Inspect.WikiDescription"),
-                    TouCrewAssets.InspectSprite),
-                new(MiraLocaleManager.Get($"TownOfUsMira.Role.{IdPart}Examine", "Examine"),
-                    MiraLocaleManager.Get($"MiraApi.AbilityType.Interaction"),
-                    MiraLocaleManager.Get($"TownOfUsMira.Role.{IdPart}Examine.WikiDescription"),
-                    TouCrewAssets.ExamineSprite)
+                    TouCrewAssets.InspectSprite)
             ];
         }
     }
@@ -65,8 +63,8 @@ public sealed class ForensicRole(IntPtr cppPtr) : CrewmateRole(cppPtr), ITownOfU
 
     public void LobbyStart()
     {
-        InvestigatingScene = null;
-        InvestigatedPlayers.Clear();
+        InspectedVictims.Clear();
+        AllInspected.Clear();
 
         CrimeSceneComponent.Clear();
     }
@@ -95,31 +93,56 @@ public sealed class ForensicRole(IntPtr cppPtr) : CrewmateRole(cppPtr), ITownOfU
     {
         RoleBehaviourStubs.Deinitialize(this, targetPlayer);
 
-        InvestigatingScene = null;
-        InvestigatedPlayers.Clear();
+        InspectedVictims.Clear();
+        AllInspected.Clear();
     }
 
-    public void ExaminePlayer(PlayerControl player, bool firstAttempt)
+    /// <summary>
+    /// For each scene inspected this round: the killer's role, and three names, one of them the killer's.
+    /// </summary>
+    public void ShowInspectReports()
     {
-        var text = MiraLocaleManager.Get("TownOfUsMira.Role.ForensicAtScene").Replace("<player>", $"{TownOfUsColors.Forensic.ToTextColor()}{player.Data.PlayerName}</color>");
-        if (InvestigatedPlayers.Contains(player.PlayerId) && InvestigatingScene?.DeadPlayer is { Data.PlayerName: var deadName } )
+        if (InspectedVictims.Count == 0)
         {
-            Coroutines.Start(MiscUtils.CoFlash(Color.red));
+            return;
+        }
 
-            text = text.Replace("<deadPlayer>", deadName);
-            if (firstAttempt)
-            {
-                TouAchievements.BloodyHands.Unlock();
-            }
-        }
-        else
+        var title = $"<color=#{TownOfUsColors.Forensic.ToHtmlStringRGBA()}>{MiraLocaleManager.Get("TownOfUsMira.Role.ForensicMessageTitle")}</color>";
+        foreach (var victimId in InspectedVictims)
         {
-            Coroutines.Start(MiscUtils.CoFlash(Color.green));
-            text = MiraLocaleManager.Get("TownOfUsMira.Role.ForensicNotAtScene").Replace("<player>", $"{TownOfUsColors.Forensic.ToTextColor()}{player.Data.PlayerName}</color>");
+            var victim = MiscUtils.PlayerById(victimId);
+            var victimName = victim ? victim!.Data.PlayerName : "?";
+            var killerId = GameHistory.KilledPlayers.LastOrDefault(x => x.VictimId == victimId)?.KillerId;
+            var killer = killerId.HasValue ? MiscUtils.PlayerById(killerId.Value) : null;
+
+            string text;
+            if (killer == null || killer.PlayerId == victimId)
+            {
+                text = MiraLocaleManager.Get("TownOfUsMira.Role.ForensicInspectNoKiller").Replace("<deadPlayer>", victimName);
+            }
+            else
+            {
+                var role = killer.GetModifierOfType<ICachedRole>()?.CachedRole ?? killer.GetRoleWhenAlive();
+
+                // Two others, the living first, so the dead do not give the list away.
+                var others = PlayerControl.AllPlayerControls.ToArray()
+                    .Where(x => x && x.Data && !x.Data.Disconnected && x.PlayerId != killer.PlayerId &&
+                                x.PlayerId != victimId && x != Player)
+                    .OrderBy(x => x.HasDied() ? 1 : 0).ThenBy(_ => UnityEngine.Random.value)
+                    .Take(2);
+                var names = others.Append(killer).OrderBy(_ => UnityEngine.Random.value)
+                    .Select(x => $"{TownOfUsColors.Forensic.ToTextColor()}{x.Data.PlayerName}</color>");
+
+                text = MiraLocaleManager.Get("TownOfUsMira.Role.ForensicInspectReport")
+                    .Replace("<deadPlayer>", victimName)
+                    .Replace("<role>", MiscUtils.GetReliableHyperlinkText(role))
+                    .Replace("<suspects>", string.Join(", ", names));
+            }
+
+            MiscUtils.AddFakeChat(PlayerControl.LocalPlayer.Data, title, text, false, true);
         }
-        var notif1 = Helpers.CreateAndShowNotification(text,
-            Color.white, new Vector3(0f, 1f, -20f), spr: TouRoleIcons.Forensic);
-        notif1.AdjustNotification();
+
+        InspectedVictims.Clear();
     }
 
     public bool ReportEnabled => OptionGroupSingleton<ForensicOptions>.Instance.ForensicReportOn;

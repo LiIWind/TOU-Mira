@@ -1,4 +1,5 @@
-﻿using MiraAPI.Events;
+﻿using System.Collections;
+using MiraAPI.Events;
 using MiraAPI.Events.Vanilla.Gameplay;
 using MiraAPI.Events.Vanilla.Meeting;
 using MiraAPI.Events.Vanilla.Player;
@@ -6,6 +7,9 @@ using MiraAPI.Events.Vanilla.Usables;
 using MiraAPI.GameOptions;
 using MiraAPI.Hud;
 using MiraAPI.Roles;
+using MiraAPI.Modifiers;
+using Reactor.Utilities;
+using TownOfUs.Modifiers.Crewmate;
 using TownOfUs.Buttons.Crewmate;
 using TownOfUs.Options.Roles.Crewmate;
 using TownOfUs.Roles.Crewmate;
@@ -51,10 +55,49 @@ public static class PlumberEvents
             return;
         }
 
-        if (PlumberRole.VentsBlocked.ContainsKey(vent.Id) || PlumberRole.VentFlushSet.Contains(vent.Id))
+        // Trapped vents look and work like any other until someone steps in.
+        // Vents are checked while the map loads, before LocalPlayer is assigned.
+        var local = PlayerControl.LocalPlayer;
+        if (PlumberRole.VentFlushSet.Contains(vent.Id) || (local && local.HasModifier<PlumberTrappedModifier>()))
         {
             @event.Cancel();
         }
+    }
+
+    [RegisterEvent]
+    public static void EnterVentEventHandler(EnterVentEvent @event)
+    {
+        var player = @event.Player;
+        var vent = @event.Vent;
+        if (vent == null || !player || !player.AmOwner || player.Data.Role is PlumberRole ||
+            !PlumberRole.VentsBlocked.ContainsKey(vent.Id))
+        {
+            return;
+        }
+
+        Coroutines.Start(CoSpringTrap(player, vent.Id));
+    }
+
+    // Thrown out once the way in is over, so the vent is left normally.
+    private static IEnumerator CoSpringTrap(PlayerControl player, int ventId)
+    {
+        for (var i = 0; i < 60 && player && !player.inVent; i++)
+        {
+            yield return null;
+        }
+
+        if (!player || player.HasDied())
+        {
+            yield break;
+        }
+
+        if (player.inVent && Vent.currentVent)
+        {
+            Vent.currentVent.SetButtons(false);
+            player.MyPhysics.RpcExitVent(Vent.currentVent.Id);
+        }
+
+        PlumberRole.RpcPlumberTrapSprung(player, ventId);
     }
 
     [RegisterEvent]

@@ -15,7 +15,7 @@ public sealed class LookoutRole(IntPtr cppPtr) : CrewmateRole(cppPtr), ITownOfUs
     public override bool IsAffectedByComms => false;
     public DoomableType DoomHintType => DoomableType.Hunter;
     public string IdPart => "Lookout";
-    public static string ReworkString => OptionGroupSingleton<LookoutOptions>.Instance.WatchType.Value is LookoutView.Players ? "Alt" : string.Empty;
+    public static string ReworkString => string.Empty;
     public string RoleLongDescription => MiraLocaleManager.Get($"TownOfUsMira.Role.{IdPart}.{ReworkString}TabDescription");
 
     public string GetAdvancedDescription()
@@ -47,7 +47,11 @@ public sealed class LookoutRole(IntPtr cppPtr) : CrewmateRole(cppPtr), ITownOfUs
                 new(MiraLocaleManager.Get($"TownOfUsMira.Role.{IdPart}Watch", "Watch"),
                     MiraLocaleManager.Get("MiraApi.AbilityType.Interaction"),
                     MiraLocaleManager.Get($"TownOfUsMira.Role.{IdPart}Watch.WikiDescription"),
-                    TouCrewAssets.WatchSprite)
+                    TouCrewAssets.WatchSprite),
+                new(MiraLocaleManager.Get($"TownOfUsMira.Role.{IdPart}View", "View"),
+                    MiraLocaleManager.Get("MiraApi.AbilityType.Interaction"),
+                    MiraLocaleManager.Get($"TownOfUsMira.Role.{IdPart}View.WikiDescription"),
+                    TouCrewAssets.GazeSprite)
             ];
         }
     }

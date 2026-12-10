@@ -196,6 +196,11 @@ public static class Bindings
                 FreeplayButtonsVisibility.Toggle();
             }
 
+            if (freeplay && Input.GetKeyDown(KeyCode.F8))
+            {
+                NoclipPolusDump.Save();
+            }
+
             var isHost = PlayerControl.LocalPlayer.IsHost();
             var settings = LocalSettingsTabSingleton<TouLocalTabActions>.Instance;
 

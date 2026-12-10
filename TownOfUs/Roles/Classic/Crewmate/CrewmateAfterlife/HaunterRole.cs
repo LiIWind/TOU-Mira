@@ -535,7 +535,7 @@ public sealed class HaunterRole(IntPtr cppPtr) : CrewmateGhostRole(cppPtr), ITow
             return false;
         }
 
-        return player.IsImpostor() || (player.Is(RoleAlignment.NeutralKilling) &&
+        return player.AppearsAsImpostor() || (player.AppearsAs(RoleAlignment.NeutralKilling) &&
                                        OptionGroupSingleton<HaunterOptions>.Instance.RevealNeutralRoles);
     }
 

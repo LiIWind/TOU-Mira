@@ -1,5 +1,6 @@
 ﻿using MiraAPI.Events;
 using MiraAPI.Events.Vanilla.Gameplay;
+using MiraAPI.Events.Vanilla.Meeting;
 using TownOfUs.Modules.Components;
 using TownOfUs.Roles.Crewmate;
 using TownOfUs.Roles.Neutral;
@@ -8,6 +9,15 @@ namespace TownOfUs.Events.Crewmate;
 
 public static class DetectiveEvents
 {
+    [RegisterEvent]
+    public static void StartMeetingEventHandler(StartMeetingEvent _)
+    {
+        if (PlayerControl.LocalPlayer.Data.Role is ForensicRole forensic)
+        {
+            forensic.ShowInspectReports();
+        }
+    }
+
     [RegisterEvent]
     public static void RoundStartEventHandler(RoundStartEvent @event)
     {

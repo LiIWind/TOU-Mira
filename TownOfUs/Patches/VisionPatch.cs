@@ -1,6 +1,7 @@
 ﻿using HarmonyLib;
 using MiraAPI.GameOptions;
 using MiraAPI.Modifiers;
+using TownOfUs.Modifiers.Crewmate;
 using TownOfUs.Modifiers.Game.Alliance;
 using TownOfUs.Modifiers.Game.Crewmate;
 using TownOfUs.Modifiers.Impostor;
@@ -76,7 +77,9 @@ public static class VisionPatch
                 var t = switchSystem?.Level ?? 1;
 
 
-                if (player._object.HasModifier<TorchModifier>() && !player._object.HasModifier<EclipsalBlindModifier>())
+                var alchemistSight = player._object.HasModifier<AlchemistSightModifier>();
+                if ((player._object.HasModifier<TorchModifier>() || alchemistSight) &&
+                    !player._object.HasModifier<EclipsalBlindModifier>())
                 {
                     t = 1;
                 }
@@ -85,6 +88,11 @@ public static class VisionPatch
                            GameOptionsManager.Instance.currentNormalGameOptions.CrewLightMod * visionFactor;
 
                 __result *= TownOfUsMapOptions.GetMapBasedCrewmateVision();
+
+                if (alchemistSight)
+                {
+                    __result *= 1.5f;
+                }
 
                 if (player._object.HasModifier<ScoutModifier>())
                 {

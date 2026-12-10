@@ -69,6 +69,7 @@ public sealed class PlumberRole(IntPtr cppPtr) : CrewmateRole(cppPtr), ITownOfUs
     {
         IconTmp = TmpSpriteUtils.CreateSpriteAsset(TouRoleIcons.Plumber, "TouMira.Role.Crewmate.Plumber", 1.45f),
         GetsVentData = true,
+        CanUseVent = OptionGroupSingleton<PlumberOptions>.Instance.CanVent,
         IntroSound = TouAudio.EngineerIntroSound,
         OptionsScreenshot = TouBanners.CrewmateRoleBanner,
         Icon = TouRoleIcons.Plumber
@@ -272,6 +273,9 @@ public sealed class PlumberRole(IntPtr cppPtr) : CrewmateRole(cppPtr), ITownOfUs
                 }
             }
 
+            // A trap: only Plumbers know where it is.
+            barricade.SetActive(PlayerControl.LocalPlayer && PlayerControl.LocalPlayer.Data.Role is PlumberRole);
+
             Barricades.Add(ventId, barricade);
         }
 
@@ -354,6 +358,59 @@ public sealed class PlumberRole(IntPtr cppPtr) : CrewmateRole(cppPtr), ITownOfUs
         }
 
         Coroutines.Start(SetupFlush(ventId));
+    }
+
+    /// <summary>
+    /// Someone walked into a trapped vent: they are thrown out of it and stuck for a moment, the trap is used up,
+    /// and every Plumber gets an arrow to them.
+    /// </summary>
+    [MethodRpc((uint)TownOfUsRpc.PlumberTrapSprung)]
+    public static void RpcPlumberTrapSprung(PlayerControl player, int ventId)
+    {
+        if (LobbyBehaviour.Instance)
+        {
+            MiscUtils.RunAnticheatWarning(player);
+            return;
+        }
+
+        if (!VentsBlocked.Remove(ventId))
+        {
+            return;
+        }
+
+        if (Barricades.Remove(ventId, out var barricade))
+        {
+            UnityEngine.Object.Destroy(barricade);
+        }
+
+        if (!player.HasDied())
+        {
+            player.AddModifier<PlumberTrappedModifier>();
+        }
+
+        if (PlayerControl.LocalPlayer.Data.Role is PlumberRole && !PlayerControl.LocalPlayer.HasDied())
+        {
+            Coroutines.Start(MiscUtils.CoFlash(TownOfUsColors.Plumber));
+            Coroutines.Start(CoTrapArrow(PlayerControl.LocalPlayer, player));
+            var notif = Helpers.CreateAndShowNotification(
+                MiraLocaleManager.Get("TownOfUsMira.Role.PlumberTrapSprungNotif")
+                    .Replace("<roomName>", MiscUtils.GetRoomName(player.transform.position)),
+                Color.white, new Vector3(0f, 1f, -20f), spr: TouRoleIcons.Plumber);
+            notif.AdjustNotification();
+        }
+    }
+
+    private static IEnumerator CoTrapArrow(PlayerControl plumber, PlayerControl target)
+    {
+        target.AddModifier<PlumberVenterModifier>(plumber, TownOfUsColors.Plumber);
+        yield return new WaitForSeconds(OptionGroupSingleton<PlumberOptions>.Instance.TrapArrowDuration);
+        if (target)
+        {
+            foreach (var arrow in target.GetModifiers<PlumberVenterModifier>().Where(x => x.Owner == plumber).ToList())
+            {
+                target.RemoveModifier(arrow);
+            }
+        }
     }
 
     [MethodRpc((uint)TownOfUsRpc.PlumberBlockVent)]

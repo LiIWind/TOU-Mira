@@ -13,6 +13,8 @@ using TownOfUs.Options.Modifiers.Alliance;
 using TownOfUs.Options.Roles.Crewmate;
 using TownOfUs.Roles;
 using TownOfUs.Roles.Crewmate;
+using TownOfUs.Modules.LilWindRoles;
+using TownOfUs.Roles.Neutral;
 using UnityEngine;
 
 namespace TownOfUs.Buttons.Crewmate;
@@ -117,7 +119,9 @@ public sealed class OfficerShootButton : TownOfUsKillRoleButton<OfficerRole, Pla
         }
 
         var options = OptionGroupSingleton<OfficerOptions>.Instance;
-        var alignment = Target.Data.Role.GetRoleAlignment();
+        var cat = SchrodingerCatRole.AsCat(Target);
+        var alignment = cat?.ApparentAlignment ?? Target.Data.Role.GetRoleAlignment();
+        var looksCrew = cat != null ? cat.AlliedTeam == CatTeam.Crew : Target.IsCrewmate();
         var hasKilled = GameHistory.PlayerStats.TryGetValue(Target.PlayerId, out var stats) &&
                         (stats.CorrectAssassinKills > 0 || stats.CorrectKills > 0 || stats.IncorrectKills > 0) ||
                         GameHistory.KilledPlayers.Any(x =>
@@ -133,9 +137,26 @@ public sealed class OfficerShootButton : TownOfUsKillRoleButton<OfficerRole, Pla
         }
         var evilOfficer = (PlayerControl.LocalPlayer.HasModifier<AllianceGameModifier>(allyMod => !allyMod.GetsPunished));
 
-        if (options.CanOnlyShootActiveKillers)
+        if (cat is { TransformsLeft: > 0 })
         {
-            if (!evilOfficer && Target.IsCrewmate() && options.CrewKillingAreInnocent || !hasKilled)
+            // Shooting Schrödinger's Cat is always an attack: it joins the shooter's team, nobody misfires.
+            Shoot();
+        }
+        else if (evilOfficer)
+        {
+            // Playing against the crew, only crewmates are fair game.
+            if (cat != null ? cat.AlliedTeam == CatTeam.Crew : Target.IsTrueCrew())
+            {
+                Shoot();
+            }
+            else
+            {
+                Misfire();
+            }
+        }
+        else if (options.CanOnlyShootActiveKillers)
+        {
+            if (!evilOfficer && looksCrew && options.CrewKillingAreInnocent || !hasKilled)
             {
                 Misfire();
             }
@@ -149,7 +170,7 @@ public sealed class OfficerShootButton : TownOfUsKillRoleButton<OfficerRole, Pla
             var safeNeutral = options.NonKillingNeutralsAreInnocent &&
                               alignment is RoleAlignment.NeutralBenign
                                   or RoleAlignment.NeutralEvil or RoleAlignment.NeutralOutlier;
-            if (safeNeutral || !evilOfficer && Target.IsCrewmate())
+            if (safeNeutral || !evilOfficer && looksCrew)
             {
                 Misfire();
             }
