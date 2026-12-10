@@ -97,6 +97,7 @@ public static class PlayerJoinPatch
             modDictionary.Add(modByte, $"{mod.Value.Metadata.Name}: {mod.Value.Metadata.Version}");
             modByte++;
         }
+        modDictionary[LilWindVersionCheck.VersionKey] = TownOfUsPlugin.LilWindVersion;
 
         Rpc<SendClientModInfoRpc>.Instance.Send(PlayerControl.LocalPlayer, modDictionary);
 

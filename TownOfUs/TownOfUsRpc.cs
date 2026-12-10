@@ -202,6 +202,10 @@ public enum TownOfUsRpc : uint
     SniperShot,
     AlchemistShield,
     AlchemistWarp,
+    NinjaPull,
+
+    // Lil Wind version check on lobby join
+    LilWindVersionMismatch,
 }
 
 internal enum TownOfUsInternalRpc : uint

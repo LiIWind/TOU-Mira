@@ -211,6 +211,51 @@ public static class NetTransformBacklogUtils
     }
 
     /// <summary>
+    /// Locally places the player at <paramref name="position"/> and resets the CNT so stale network
+    /// positions (e.g. from before Parasite control) cannot pull the player back. Does not send anything.
+    /// </summary>
+    public static void SnapLocallyTo(PlayerControl player, Vector2 position)
+    {
+        if (player == null)
+        {
+            return;
+        }
+
+        FlushBacklog(player);
+
+        try
+        {
+            if (player.MyPhysics != null && player.MyPhysics.body != null)
+            {
+                player.MyPhysics.body.position = position;
+                player.MyPhysics.body.velocity = Vector2.zero;
+            }
+
+            player.transform.position = new Vector3(position.x, position.y, player.transform.position.z);
+        }
+        catch
+        {
+            // ignored
+        }
+
+        var cnt = player.NetTransform?.TryCast<CustomNetworkTransform>();
+        if (cnt == null)
+        {
+            return;
+        }
+
+        try
+        {
+            // Bumping the sequence id makes SnapTo accept the position and clear the incoming queue.
+            cnt.SnapTo(position, (ushort)(cnt.lastSequenceId + 1));
+        }
+        catch
+        {
+            // ignored
+        }
+    }
+
+    /// <summary>
     /// Clears buffered CNT state (best-effort) and snaps the transform so it doesn't replay queued updates.
     /// </summary>
     public static void FlushAndSnap(PlayerControl player)

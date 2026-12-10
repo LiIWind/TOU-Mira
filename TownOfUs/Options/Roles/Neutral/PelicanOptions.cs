@@ -9,8 +9,8 @@ public sealed class PelicanOptions : AbstractRoleOptionGroup<PelicanRole>
 {
     public override string GroupName => MiraLocaleManager.Get("TownOfUsMira.Role.Pelican", "Pelican");
 
-    [ModdedNumberOption("TouOptionPelicanSwallowCooldown", 10f, 60f, 2.5f, MiraNumberSuffixes.Seconds)]
-    public float SwallowCooldown { get; set; } = 25f;
+    [ModdedNumberOption("TouOptionPelicanSwallowCooldown", 2.5f, 60f, 2.5f, MiraNumberSuffixes.Seconds)]
+    public float SwallowCooldown { get; set; } = 17.5f;
 
     [ModdedNumberOption("TouOptionPelicanMaxSwallowed", 0f, 10f, 1f, MiraNumberSuffixes.None, "0", true)]
     public float MaxSwallowed { get; set; } = 0f;

@@ -1,3 +1,4 @@
+using AmongUs.GameOptions;
 ﻿using HarmonyLib;
 using InnerNet;
 using MiraAPI.Events;
@@ -264,7 +265,15 @@ public static class TownOfUsEventHandlers
             if (HudManager.Instance.KillButton)
             {
                 PlayerControl.LocalPlayer.SetKillTimer(genOpt.GameStartCd);
-                HudManager.Instance.KillButton.SetCoolDown(genOpt.GameStartCd, PlayerControl.LocalPlayer.killTimer);
+                // With a kill cooldown of 0 the timer never runs, so the button must not show the start cooldown.
+                if (GameOptionsManager.Instance.CurrentGameOptions.GetFloat(FloatOptionNames.KillCooldown) <= 0f)
+                {
+                    HudManager.Instance.KillButton.SetCoolDown(0f, 1f);
+                }
+                else
+                {
+                    HudManager.Instance.KillButton.SetCoolDown(genOpt.GameStartCd, PlayerControl.LocalPlayer.killTimer);
+                }
             }
         }
 
@@ -319,6 +328,19 @@ public static class TownOfUsEventHandlers
         TeamChatPatches.TeamChatActive = false;
         TeamChatPatches.CurrentChatIndex = -1;
         TeamChatPatches.TeamChatManager.ClearAllUnread();
+
+        // A lover who was typing a private message when the meeting started keeps writing to the lovers,
+        // so the message does not end up in the public meeting chat.
+        if (HudManager.InstanceExists && HudManager.Instance.Chat != null &&
+            PlayerControl.LocalPlayer.IsLover() && !PlayerControl.LocalPlayer.Data.IsDead &&
+            !string.IsNullOrWhiteSpace(HudManager.Instance.Chat.freeChatField.Text))
+        {
+            if (!TeamChatPatches.SelectLoversChat())
+            {
+                // Lovers chat is turned off in meetings: drop the private message instead of making it public.
+                HudManager.Instance.Chat.freeChatField.Clear();
+            }
+        }
 
         // Incase the kill animation is stuck somehow
         // HudManager.Instance.KillOverlay.gameObject.SetActive(false);

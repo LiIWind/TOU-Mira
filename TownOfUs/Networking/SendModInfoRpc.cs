@@ -89,7 +89,7 @@ internal sealed class SendClientModInfoRpc(TownOfUsPlugin plugin, uint id)
             $"{client.Data.PlayerName} is joining with the following plugins:");
         foreach (var mod in list)
         {
-            if (mod.Key < 1)
+            if (mod.Key < 1 || mod.Key == LilWindVersionCheck.VersionKey)
             {
                 continue;
             }
@@ -137,6 +137,11 @@ internal sealed class SendClientModInfoRpc(TownOfUsPlugin plugin, uint id)
 
         if (!client.AmOwner && PlayerControl.LocalPlayer.IsHost() && HudManager.InstanceExists)
         {
+            if (LilWindVersionCheck.CheckAndKick(client, list))
+            {
+                return;
+            }
+
             var mods = IL2CPPChainloader.Instance.Plugins;
             var modDictionary = new Dictionary<byte, string>();
             byte modByte = 0;
@@ -148,7 +153,7 @@ internal sealed class SendClientModInfoRpc(TownOfUsPlugin plugin, uint id)
             var newModDictionary = new List<string>();
             foreach (var mod in list)
             {
-                if (mod.Key < 1)
+                if (mod.Key < 1 || mod.Key == LilWindVersionCheck.VersionKey)
                 {
                     continue;
                 }

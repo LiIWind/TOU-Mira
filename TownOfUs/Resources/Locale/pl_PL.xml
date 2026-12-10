@@ -176,6 +176,10 @@ Fałszywe Zadania:</string>
   <string name="ImpostorChatTitle">[player] (Czat Intruzów)</string>
   <string name="VampireChatTitle">[player] (Czat Wampirów)</string>
   <string name="SystemChatTitle">System</string>
+  <string name="LilWindVersionKickMessage">[player] ma Lil Wind [playerVersion], a host ma [hostVersion]. Wyrzucony - musi zaktualizować moda.</string>
+  <string name="LilWindVersionDisconnect">Zła wersja Lil Wind.
+Masz [playerVersion], a host ma [hostVersion].
+Zainstaluj tę samą wersję co host, żeby dołączyć.</string>
   <string name="AnticheatMessage">[player] dołączył do gry z następującymi dodatkowymi modami:</string>
   <string name="AnticheatKickMissingMessage">[player] nie posiada następujących modów:</string>
   <string name="AnticheatKickChatMessage">[player] został wyrzucony za używanie cheatów:</string>
@@ -1588,5 +1592,23 @@ Nie można z tobą wchodzić w interakcję.</string>
   <string name="TouOptionAlchemistBrewCooldown">Cooldown Warzenia</string>
   <string name="TouOptionAlchemistSightDuration">Czas Mikstury Wizji</string>
   <string name="TouOptionAlchemistCollectCooldown">Cooldown Pobierania</string>
+
+  <!-- Ninja - Impostor Killing (Lil Wind) -->
+  <string name="TownOfUsMira.Role.Ninja">Ninja</string>
+  <string name="TownOfUsMira.Role.Ninja.IntroBlurb">Oznacz ofiarę i uderz z cienia</string>
+  <string name="TownOfUsMira.Role.Ninja.MedDescription">Oznacz gracza, a potem teleportuj się do niego i go zabij.</string>
+  <string name="TownOfUsMira.Role.Ninja.TabDescription">Oznacz gracza obok siebie. Później Uderz przeniesie cię do niego, gdziekolwiek jest, i go zabije.</string>
+  <string name="TownOfUsMira.Role.Ninja.WikiDescription">Ninja jest Intruzem zabijającym. Osobnym przyciskiem Oznacz oznacza gracza w zasięgu. Gdy ktoś jest oznaczony, przycisk zmienia się w Uderz: Ninja teleportuje się do oznaczonego z dowolnego miejsca na mapie i go zabija. Z opcją „Oznaczeni Teleportują Się Do Ninja” Ninja zostaje w miejscu, a to oznaczonego przenosi do niego. Oznaczenie znika po spotkaniu, po śmierci oznaczonego i po uderzeniu. Uderzenie i zwykłe zabicie mają wspólny cooldown, a Ninja może w każdej chwili zabijać normalnie.</string>
+  <string name="TownOfUsMira.Role.NinjaMark">Oznacz</string>
+  <string name="TownOfUsMira.Role.NinjaMark.WikiDescription">Oznacz gracza w zasięgu, żeby później w niego uderzyć.</string>
+  <string name="TownOfUsMira.Role.NinjaStrike">Uderz</string>
+  <string name="TownOfUsMira.Role.NinjaStrike.WikiDescription">Teleportuj się do oznaczonego gracza z dowolnego miejsca na mapie i go zabij.</string>
+  <string name="TownOfUsMira.Role.NinjaMarkNotif">Oznaczono: [player]. Uderz, żeby teleportować się do niego i go zabić.</string>
+  <string name="TownOfUsMira.Role.NinjaTabMarkedPlayer">Oznaczony: [player]</string>
+  <string name="TouOptionNinjaMarkCooldown">Cooldown Oznaczenia</string>
+  <string name="TouOptionNinjaPlayersTeleportToNinja">Oznaczeni Teleportują Się Do Ninja</string>
+  <string name="TouOptionNinjaCanVent">Ninja Może Wentować</string>
+  <string name="TouOptionLoversMeetingChat">Czat Kochanków Na Spotkaniach</string>
+  <string name="TouLoversChatDisplayName">Czat Kochanków</string>
 
 </resources>

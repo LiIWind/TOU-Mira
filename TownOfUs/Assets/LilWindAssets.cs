@@ -54,7 +54,7 @@ public static class LilWindAssets
         {
             "Eclipsal", "Escapist", "Grenadier", "Morphling", "Swooper", "Venerer", "Ambusher", "Bomber",
             "Kamikaze", "Ambassador", "Spellslinger", "Traitor", "Blackmailer", "Bootlegger", "Hypnotist",
-            "Janitor", "Miner", "Undertaker", "Sniper",
+            "Janitor", "Miner", "Undertaker", "Sniper", "Ninja",
         }.ToDictionary(x => x + "Role", KillButton);
 
     // Roles added in Lil Wind 1.2.0.
@@ -70,6 +70,10 @@ public static class LilWindAssets
     public static LoadableAsset<Sprite> AlchemistBrewButton { get; } = Button("AlchemistBrewButton");
     public static LoadableAsset<Sprite> AlchemistSwapButton { get; } = Button("AlchemistSwapButton");
     public static LoadableAsset<Sprite> AlchemistCollectButton { get; } = Button("AlchemistCollectButton");
+
+    public static LoadableAsset<Sprite> NinjaIcon { get; } = Icon("NinjaIcon");
+    public static LoadableAsset<Sprite> NinjaMarkButton { get; } = Button("NinjaMarkButton");
+    public static LoadableAsset<Sprite> NinjaStrikeButton { get; } = Button("NinjaStrikeButton");
 
     private static LoadableAsset<AudioClip> Sound(string name) =>
         new LoadableAudioResourceAsset($"{Path}.Sounds.{name}.wav", TownOfUsPlugin.TouAssembly);
@@ -96,6 +100,7 @@ public static class LilWindAssets
     public static LoadableAsset<AudioClip> SniperIntroSound { get; } = Sound("SniperIntro");
     public static LoadableAsset<AudioClip> SniperAimSound { get; } = Sound("SniperAim");
     public static LoadableAsset<AudioClip> SniperShotSound { get; } = Sound("SniperShot");
+    public static LoadableAsset<AudioClip> NinjaSound { get; } = Sound("NinjaLowTaper");
     public static LoadableAsset<AudioClip> AlchemistIntroSound { get; } = Sound("AlchemistIntro");
     public static LoadableAsset<AudioClip> AlchemistCollectSound { get; } = Sound("AlchemistCollect");
     public static LoadableAsset<AudioClip> AlchemistSwapSound { get; } = Sound("AlchemistSwap");

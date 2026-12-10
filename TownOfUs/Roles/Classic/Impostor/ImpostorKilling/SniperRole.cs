@@ -138,9 +138,14 @@ public sealed class SniperRole(IntPtr cppPtr) : ImpostorRole(cppPtr), ITownOfUsR
         {
             return;
         }
-        Coroutines.Start(CoShowTrail(origin, direction));
-
         var local = PlayerControl.LocalPlayer;
+
+        // Only the impostor side sees where the bullet went.
+        if (local && (sniper.AmOwner || local.IsImpostorAligned()))
+        {
+            Coroutines.Start(CoShowTrail(origin, direction));
+        }
+
         if (local && (sniper.AmOwner || Vector2.Distance(local.GetTruePosition(), origin) <=
                 OptionGroupSingleton<SniperOptions>.Instance.SoundRange))
         {

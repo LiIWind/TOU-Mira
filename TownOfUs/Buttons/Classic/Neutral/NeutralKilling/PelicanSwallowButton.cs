@@ -16,7 +16,7 @@ public sealed class PelicanSwallowButton : TownOfUsKillRoleButton<PelicanRole, P
     public override Color TextOutlineColor => TownOfUsColors.Pelican;
 
     public override float Cooldown =>
-        Math.Clamp(OptionGroupSingleton<PelicanOptions>.Instance.SwallowCooldown + MapCooldown, 5f, 120f);
+        Math.Clamp(OptionGroupSingleton<PelicanOptions>.Instance.SwallowCooldown + MapCooldown, 1f, 120f);
 
     public override LoadableAsset<Sprite> Sprite => LilWindAssets.PelicanSwallowButton;
     public override bool ShouldPauseInVent => false;
@@ -69,7 +69,7 @@ public sealed class PelicanSwallowButton : TownOfUsKillRoleButton<PelicanRole, P
         PelicanRole.RpcSwallow(PlayerControl.LocalPlayer, target);
 
         // A shield or another protection stopped it: only the short cooldown, as with a saved kill.
-        _blocked = !PelicanRole.IsSwallowed(target);
+        _blocked = PelicanRole.LastSwallowBlocked;
     }
 
     public override PlayerControl? GetTarget()

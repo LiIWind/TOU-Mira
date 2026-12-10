@@ -768,20 +768,16 @@ public sealed class ParasiteRole(IntPtr cppPtr) : ImpostorRole(cppPtr), ITownOfU
                     // Flush CNT backlog first
                     NetTransformBacklogUtils.FlushBacklog(target);
 
-                    // Then snap to current authoritative position
+                    // Then snap to the authoritative position sent by the Parasite.
+                    // Every client must do this: otherwise the CNT resumes with the stale position from
+                    // before the takeover and the body spawns there when the kill RPC arrives.
                     if (target.AmOwner)
                     {
                         target.NetTransform.SnapTo(finalPos);
                     }
-                    else if (parasite != null && parasite.AmOwner)
-                    {
-                        // Controller can snap on behalf of victim
-                        NetTransformBacklogUtils.FlushAndSnap(target);
-                    }
                     else
                     {
-                        // Other clients just flush
-                        NetTransformBacklogUtils.FlushBacklog(target);
+                        NetTransformBacklogUtils.SnapLocallyTo(target, finalPos);
                     }
                 }
                 catch

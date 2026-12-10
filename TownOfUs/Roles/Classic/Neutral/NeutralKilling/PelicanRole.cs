@@ -41,6 +41,9 @@ public sealed class PelicanRole(IntPtr cppPtr)
     /// <summary>True only while <see cref="RpcSwallow"/> runs the protections, so other handlers can tell.</summary>
     public static bool IsSwallowInProgress { get; private set; }
 
+    /// <summary>True when the last swallow run on this client was stopped by a protection.</summary>
+    public static bool LastSwallowBlocked { get; private set; }
+
     public DoomableType DoomHintType => DoomableType.Death;
     public string IdPart => "Pelican";
 
@@ -183,6 +186,7 @@ public sealed class PelicanRole(IntPtr cppPtr)
     [MethodRpc((uint)TownOfUsRpc.PelicanSwallow)]
     public static void RpcSwallow(PlayerControl pelican, PlayerControl target)
     {
+        LastSwallowBlocked = true;
         if (LobbyBehaviour.Instance || pelican.Data.Role is not PelicanRole || pelican.HasDied() ||
             pelican == target || !CanBeSwallowed(target) || !CanSwallowMore(pelican))
         {
@@ -206,6 +210,7 @@ public sealed class PelicanRole(IntPtr cppPtr)
             IsSwallowInProgress = false;
         }
 
+        LastSwallowBlocked = ev.IsCancelled;
         if (ev.IsCancelled)
         {
             return;

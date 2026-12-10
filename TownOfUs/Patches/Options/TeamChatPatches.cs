@@ -11,6 +11,7 @@ using TownOfUs.Achievements;
 using TownOfUs.Assets;
 using TownOfUs.Modules;
 using TownOfUs.Options;
+using TownOfUs.Options.Modifiers.Alliance;
 using TownOfUs.Patches.Misc;
 using TownOfUs.Roles;
 using TownOfUs.Roles.Crewmate;
@@ -230,6 +231,22 @@ public static class TeamChatPatches
                 DisplayTextColor = TownOfUsColors.Vampire
             };
             ExtensionTeamChatRegistry.RegisterHandler(vampireHandler);
+
+            // Lovers chat - Priority 50
+            var loversHandler = new ExtensionTeamChatHandler
+            {
+                Priority = LoversChatPriority,
+                IsForced = false,
+                IsChatAvailable = () => MeetingHud.Instance &&
+                                        PlayerControl.LocalPlayer.IsLover() &&
+                                        !PlayerControl.LocalPlayer.Data.IsDead &&
+                                        OptionGroupSingleton<LoversOptions>.Instance.LoversMeetingChat,
+                SendMessage = (sender, msg) => RpcSendLoveChat(sender, msg),
+                GetDisplayText = () => MiraLocaleManager.Get("TouLoversChatDisplayName"),
+                DisplayTextColor = TownOfUsColors.Lover,
+                BackgroundColor = new Color(0.3f, 0.08f, 0.18f, 0.8f)
+            };
+            ExtensionTeamChatRegistry.RegisterHandler(loversHandler);
 
             _builtInChatsRegistered = true;
         }
@@ -1009,7 +1026,45 @@ public static class TeamChatPatches
             MiscUtils.AddTeamChat(player.Data,
                 $"<sprite name=\"TouMira.Modifier.Alliance.Lover.Masked\"><color=#{TownOfUsColors.Lover.ToHtmlStringRGBA()}>{MiraLocaleManager.Get("LoverChatTitle").Replace("<player>", player.Data.PlayerName)}</color>",
                 text, !player.AmOwner, blackoutText: false, bubbleType: BubbleType.Lover, onLeft: !player.AmOwner);
+
+            // Mark as unread if received during a meeting and the lovers chat is not being viewed
+            if (MeetingHud.Instance && !player.AmOwner)
+            {
+                var chats = TeamChatManager.GetAllAvailableChats();
+                var hasForcedChat = chats.Any(c => c.IsForced);
+                var currentChat = CurrentChatIndex >= 0 && CurrentChatIndex < chats.Count ? chats[CurrentChatIndex] : null;
+                if ((!TeamChatActive || currentChat == null || currentChat.Priority != LoversChatPriority) && !hasForcedChat)
+                {
+                    TeamChatManager.MarkChatAsUnread(LoversChatPriority);
+                }
+            }
         }
+    }
+
+    public const int LoversChatPriority = 50;
+
+    /// <summary>
+    /// Switches the local player's meeting chat to the lovers chat, if it is available.
+    /// </summary>
+    public static bool SelectLoversChat()
+    {
+        TeamChatManager.RegisterBuiltInChats();
+        var chats = TeamChatManager.GetAllAvailableChats();
+        var index = chats.FindIndex(c => c.Priority == LoversChatPriority);
+        if (index < 0)
+        {
+            return false;
+        }
+
+        CurrentChatIndex = index;
+        TeamChatActive = true;
+        TeamChatManager.MarkChatAsRead(LoversChatPriority);
+        if (HudManager.InstanceExists && HudManager.Instance.Chat != null)
+        {
+            UpdateChat();
+        }
+
+        return true;
     }
 
     [HarmonyPatch(typeof(ChatBubble), nameof(ChatBubble.SetName))]

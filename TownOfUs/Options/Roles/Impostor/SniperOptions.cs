@@ -16,7 +16,7 @@ public sealed class SniperOptions : AbstractRoleOptionGroup<SniperRole>
     public float AimDuration { get; set; } = 5f;
 
     [ModdedNumberOption("TouOptionSniperSoundRange", 0f, 30f, 1f, MiraNumberSuffixes.None, "0")]
-    public float SoundRange { get; set; } = 10f;
+    public float SoundRange { get; set; } = 0f;
 
     [ModdedToggleOption("TouOptionSniperKillOnlyWhenEmpty")]
     public bool KillOnlyWhenEmpty { get; set; } = false;

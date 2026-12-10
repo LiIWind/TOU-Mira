@@ -392,6 +392,10 @@ Fake Tasks:</string>
   <string name="JailorChatTitle">[player] (Jailor)</string>
   <string name="JaileeChatTitle">[player] (Jailed)</string>
   <string name="SystemChatTitle">System</string>
+  <string name="LilWindVersionKickMessage">[player] has Lil Wind [playerVersion], but the host has [hostVersion]. Kicked - update the mod to join.</string>
+  <string name="LilWindVersionDisconnect">Wrong Lil Wind version.
+You have [playerVersion], the host has [hostVersion].
+Install the same version as the host to join.</string>
   <string name="AnticheatChatTitle">Anticheat System</string>
   <string name="AnticheatIllegalRpcMessage">A non-lobby feature/ability was run by [player]. They may be cheating/exploiting.</string>
   <string name="AnticheatMessage">[player] is joining with these different mods:</string>
@@ -3253,6 +3257,7 @@ when the lights are sabotaged.</string>
   <string name="TouOptionLoversNeutralRoles">Neutral Roles Can Be Lovers</string>
   <string name="TouOptionLoversKillFactionTeammates">Lover Can Kill Faction Teammates</string>
   <string name="TouOptionLoversKillEachOther">Lovers Can Kill One Another</string>
+  <string name="TouOptionLoversMeetingChat">Lovers Chat In Meetings</string>
   <!-- Assailant Modifier Options -->
       <!-- Overclocker Options -->
         <string name="TouOptionOverclockerCooldown">Overclock Cooldown</string>
@@ -3870,6 +3875,7 @@ This change is permanent.</string>
   <string name="TouJailChatDisplayName">Jail Chat</string>
   <string name="TouImpostorChatDisplayName">Impostor Chat</string>
   <string name="TouVampireChatDisplayName">Vampire Chat</string>
+  <string name="TouLoversChatDisplayName">Lovers Chat</string>
   <string name="TouExtensionChatDisplayName">Extension Chat</string>
   <string name="TouDeadTeamChatsVisible">Jailor, Impostor, and Vampire Chat can be seen here.</string>
   <string name="TouTeamChatActive">[chat] is Active. Messages will be sent to this chat.</string>
@@ -4293,5 +4299,21 @@ No one can interact with you.</string>
   <string name="TouOptionAlchemistBrewCooldown">Brew Cooldown</string>
   <string name="TouOptionAlchemistSightDuration">Sight Potion Duration</string>
   <string name="TouOptionAlchemistCollectCooldown">Collect Cooldown</string>
+
+  <!-- Ninja - Impostor Killing (Lil Wind) -->
+  <string name="TownOfUsMira.Role.Ninja">Ninja</string>
+  <string name="TownOfUsMira.Role.Ninja.IntroBlurb">Mark them, then strike from the shadows</string>
+  <string name="TownOfUsMira.Role.Ninja.MedDescription">Mark a player, then teleport to them and kill them.</string>
+  <string name="TownOfUsMira.Role.Ninja.TabDescription">Mark a player nearby. Later, Strike teleports you to them wherever they are and kills them.</string>
+  <string name="TownOfUsMira.Role.Ninja.WikiDescription">The Ninja is an Impostor Killing role. With its own Mark button it marks a player within reach. While a player is marked, the button turns into Strike: the Ninja teleports to the marked player from anywhere on the map and kills them. With the option "Marked Players Teleport To Ninja" the Ninja stays in place and the marked player is pulled over instead. The mark is lost after a meeting, when the marked player dies and after a strike. Strike and the normal kill share one cooldown, and the Ninja can kill normally at any time.</string>
+  <string name="TownOfUsMira.Role.NinjaMark">Mark</string>
+  <string name="TownOfUsMira.Role.NinjaMark.WikiDescription">Mark a player within reach so you can strike them later.</string>
+  <string name="TownOfUsMira.Role.NinjaStrike">Strike</string>
+  <string name="TownOfUsMira.Role.NinjaStrike.WikiDescription">Teleport to the marked player from anywhere on the map and kill them.</string>
+  <string name="TownOfUsMira.Role.NinjaMarkNotif">You marked [player]. Strike to teleport to them and kill them.</string>
+  <string name="TownOfUsMira.Role.NinjaTabMarkedPlayer">Marked: [player]</string>
+  <string name="TouOptionNinjaMarkCooldown">Mark Cooldown</string>
+  <string name="TouOptionNinjaPlayersTeleportToNinja">Marked Players Teleport To Ninja</string>
+  <string name="TouOptionNinjaCanVent">Ninja Can Vent</string>
 
 </resources>

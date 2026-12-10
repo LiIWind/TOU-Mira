@@ -2,10 +2,14 @@ using MiraAPI.GameOptions;
 using MiraAPI.Networking;
 using MiraAPI.Utilities;
 using Reactor.Utilities;
+using Reactor.Utilities.Extensions;
+using TMPro;
 using TownOfUs.Networking;
 using TownOfUs.Options.Roles.Impostor;
 using TownOfUs.Roles.Impostor;
 using UnityEngine;
+using UnityEngine.UI;
+using Object = UnityEngine.Object;
 
 namespace TownOfUs.Modifiers.Impostor;
 
@@ -27,13 +31,20 @@ public sealed class ManipulatedModifier(byte manipulatorId) : DisabledModifier
     public override bool CanUseAbilities => true;
     public override bool CanUseConsoles => true;
     public override bool CanOpenMap => true;
-    // Only once the victim knows: before that nothing may give the manipulation away.
-    public override bool CanReport => !KillPhase;
+    // From the moment of infection: no reporting bodies (the emergency button is blocked in ManipulatorEvents).
+    // Doors, tasks and other consoles stay usable.
+    public override bool CanReport => false;
 
     /// <summary>True once the delay is over: the player now has to kill.</summary>
     public bool KillPhase => Duration - TimeRemaining >= OptionGroupSingleton<ManipulatorOptions>.Instance.ManipulateDelay;
 
     private bool _announced;
+
+    // On-screen countdown for the victim only, built from the Scatter timer prefab.
+    private GameObject? _timerUi;
+    private TextMeshProUGUI? _timerText;
+    private Image? _timerBar;
+    private float _tickTimer = 1f;
 
     public override string GetDescription()
     {
@@ -45,7 +56,14 @@ public sealed class ManipulatedModifier(byte manipulatorId) : DisabledModifier
     {
         base.FixedUpdate();
 
-        if (!Player.AmOwner || _announced || !KillPhase)
+        if (!Player.AmOwner)
+        {
+            return;
+        }
+
+        UpdateTimerUi();
+
+        if (_announced || !KillPhase)
         {
             return;
         }
@@ -79,7 +97,90 @@ public sealed class ManipulatedModifier(byte manipulatorId) : DisabledModifier
     public override void OnDeactivate()
     {
         base.OnDeactivate();
+        DestroyTimerUi();
         ClearManipulatorTarget();
+    }
+
+    private void UpdateTimerUi()
+    {
+        if (!KillPhase || Player.HasDied() || MeetingHud.Instance || ExileController.Instance)
+        {
+            if (_timerUi)
+            {
+                _timerUi!.SetActive(false);
+            }
+
+            _tickTimer = 1f;
+            return;
+        }
+
+        if (!_timerUi && !CreateTimerUi())
+        {
+            return;
+        }
+
+        var killTime = OptionGroupSingleton<ManipulatorOptions>.Instance.KillTime;
+        var remaining = Mathf.Max(TimeRemaining, 0f);
+        var seconds = Mathf.CeilToInt(remaining);
+        var color = seconds switch
+        {
+            > 10 => Color.yellow,
+            > 5 => new Color(1f, 0.5f, 0f),
+            _ => Color.red
+        };
+
+        _timerText!.text = MiraLocaleManager.Get("TownOfUsMira.Role.ManipulatedCountdown")
+            .Replace("<seconds>", $"{color.ToTextColor()}{seconds}s</color>");
+        _timerBar!.fillAmount = killTime > 0f ? Mathf.Clamp01(remaining / killTime) : 0f;
+        _timerBar.color = color;
+        _timerUi!.SetActive(true);
+
+        // Ticking in the last 10 seconds, faster pitch as time runs out.
+        if (seconds > 10)
+        {
+            _tickTimer = 1f;
+            return;
+        }
+
+        _tickTimer -= Time.fixedDeltaTime;
+        if (_tickTimer <= 0f)
+        {
+            _tickTimer = 1f;
+            SoundManager.Instance.PlaySoundImmediate(
+                GameManagerCreator.Instance.HideAndSeekManagerPrefab.FinalHideCountdownSFX, false, 1f,
+                1.5f - seconds / 20f, SoundManager.Instance.SfxChannel);
+        }
+    }
+
+    private bool CreateTimerUi()
+    {
+        if (!HudManager.Instance)
+        {
+            return false;
+        }
+
+        _timerUi = Object.Instantiate(TouAssets.ScatterUI.LoadAsset(), HudManager.Instance.transform);
+        // Below the Scatter timer so both fit when a player has both.
+        _timerUi.transform.localPosition = new Vector3(-3.22f, 1.66f, -10f);
+
+        var canvas = _timerUi.transform.FindChild("ScatterCanvas");
+        _timerText = canvas.FindChild("ScatterText").gameObject.GetComponent<TextMeshProUGUI>();
+        _timerText.gameObject.SetActive(true);
+        _timerBar = canvas.FindChild("ScatterBar").gameObject.GetComponent<Image>();
+        canvas.FindChild("ScatterIcon").gameObject.GetComponent<Image>().sprite = LilWindAssets.ManipulatorIcon.LoadAsset();
+        return true;
+    }
+
+    private void DestroyTimerUi()
+    {
+        if (_timerUi)
+        {
+            _timerUi!.Destroy();
+        }
+
+        _timerUi = null;
+        _timerText = null;
+        _timerBar = null;
     }
 
     private void ClearManipulatorTarget()

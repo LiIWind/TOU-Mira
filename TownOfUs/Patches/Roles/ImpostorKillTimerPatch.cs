@@ -20,6 +20,13 @@ public static class ImpostorKillTimerPatch
         {
             if (GameOptionsManager.Instance.CurrentGameOptions.GetFloat(FloatOptionNames.KillCooldown) <= 0f)
             {
+                // No cooldown at all: keep the timer and the button at 0.
+                __instance.killTimer = 0f;
+                if (__instance.AmOwner && HudManager.InstanceExists && HudManager.Instance.KillButton != null)
+                {
+                    HudManager.Instance.KillButton.SetCoolDown(0f, 1f);
+                }
+
                 return false;
             }
 

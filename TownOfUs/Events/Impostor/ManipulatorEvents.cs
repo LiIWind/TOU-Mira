@@ -24,12 +24,12 @@ public static class ManipulatorEvents
         manipulated.RemoveSelf();
     }
 
-    /// <summary>The manipulated player cannot call a meeting with the emergency button.</summary>
+    /// <summary>From the moment of infection the manipulated player cannot call a meeting with the emergency button.</summary>
     [RegisterEvent]
     public static void PlayerCanUseEventHandler(PlayerCanUseEvent @event)
     {
         var local = PlayerControl.LocalPlayer;
-        if (!local || !local.HasModifier<ManipulatedModifier>(x => x.KillPhase))
+        if (!local || !local.HasModifier<ManipulatedModifier>())
         {
             return;
         }

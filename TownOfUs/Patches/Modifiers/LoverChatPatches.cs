@@ -14,7 +14,8 @@ public static class LoverChatPatches
     [HarmonyPrefix]
     public static bool SendChatPatch(ChatController __instance)
     {
-        if (MeetingHud.Instance || ExileController.Instance || PlayerControl.LocalPlayer.Data.IsDead)
+        // During the ejection screen the message still goes to the lovers, never to the public chat.
+        if (MeetingHud.Instance || PlayerControl.LocalPlayer.Data.IsDead)
         {
             return true;
         }
