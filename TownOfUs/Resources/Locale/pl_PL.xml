@@ -1577,7 +1577,7 @@ Nie można z tobą wchodzić w interakcję.</string>
   <string name="TownOfUsMira.Role.Alchemist.IntroBlurb">Uwarz właściwą miksturę</string>
   <string name="TownOfUsMira.Role.Alchemist.MedDescription">Zbieraj składniki i warz mikstury.</string>
   <string name="TownOfUsMira.Role.Alchemist.TabDescription">Zadania dają Katalizator, ciała Fiolkę, naprawione sabotaże Esencję. Warz Tarczę, Wizję, Teleport albo Śmierć.</string>
-  <string name="TownOfUsMira.Role.Alchemist.WikiDescription">Alchemik to rola Załogi z grupy Wsparcie. Każde skończone zadanie daje Katalizator, Pobierz przy ciele daje Fiolkę Rozkładu (ciało nie jest zgłaszane, każde działa raz), a pomoc w naprawie dowolnego sabotażu daje Esencję. Mikstury działają od razu po uwarzeniu: Tarcza (2 Katalizatory) blokuje wszystkie ataki do najbliższego spotkania, Wizja (Katalizator i Esencja) daje większą wizję także przy zgaszonym świetle, Teleport (Fiolka i Esencja) zamienia miejscami z losowym graczem, a Śmierć (Katalizator i Fiolka) zabija najbliższego gracza, także załoganta.</string>
+  <string name="TownOfUsMira.Role.Alchemist.WikiDescription">Alchemik to rola Załogi z grupy Wsparcie. Każde skończone zadanie daje Katalizator, Pobierz przy ciele daje Fiolkę Rozkładu (ciało nie jest zgłaszane, każde działa raz), a pomoc w naprawie dowolnego sabotażu daje Esencję. Mikstury działają od razu po uwarzeniu: Tarcza (2 Katalizatory) blokuje wszystkie ataki do najbliższego spotkania, Wizja (Katalizator i Esencja) daje większą wizję także przy zgaszonym świetle, Teleport (Fiolka i Esencja) zamienia miejscami z losowym graczem, a Śmierć (Katalizator i Fiolka) zabija najbliższego gracza, także załoganta. To ceny domyślne; przepis każdej mikstury można zmienić w ustawieniach roli.</string>
   <string name="TownOfUsMira.Role.AlchemistCollect">Pobierz</string>
   <string name="TownOfUsMira.Role.AlchemistCollect.WikiDescription">Pobierz Fiolkę Rozkładu z ciała. Ciało zostaje i nie jest zgłaszane; każde ciało działa raz.</string>
   <string name="TownOfUsMira.Role.AlchemistBrew">Uwarz</string>
@@ -1592,6 +1592,18 @@ Nie można z tobą wchodzić w interakcję.</string>
   <string name="TouOptionAlchemistBrewCooldown">Cooldown Warzenia</string>
   <string name="TouOptionAlchemistSightDuration">Czas Mikstury Wizji</string>
   <string name="TouOptionAlchemistCollectCooldown">Cooldown Pobierania</string>
+  <string name="TouOptionAlchemistShieldCatalyst">Tarcza: Katalizator</string>
+  <string name="TouOptionAlchemistShieldDecay">Tarcza: Fiolka</string>
+  <string name="TouOptionAlchemistShieldEssence">Tarcza: Esencja</string>
+  <string name="TouOptionAlchemistSightCatalyst">Wizja: Katalizator</string>
+  <string name="TouOptionAlchemistSightDecay">Wizja: Fiolka</string>
+  <string name="TouOptionAlchemistSightEssence">Wizja: Esencja</string>
+  <string name="TouOptionAlchemistWarpCatalyst">Teleport: Katalizator</string>
+  <string name="TouOptionAlchemistWarpDecay">Teleport: Fiolka</string>
+  <string name="TouOptionAlchemistWarpEssence">Teleport: Esencja</string>
+  <string name="TouOptionAlchemistDeathCatalyst">Śmierć: Katalizator</string>
+  <string name="TouOptionAlchemistDeathDecay">Śmierć: Fiolka</string>
+  <string name="TouOptionAlchemistDeathEssence">Śmierć: Esencja</string>
 
   <!-- Ninja - Impostor Killing (Lil Wind) -->
   <string name="TownOfUsMira.Role.Ninja">Ninja</string>

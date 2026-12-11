@@ -14,6 +14,7 @@ public readonly record struct AlchemistIngredients(int Catalyst, int Decay, int 
 /// <summary>The Alchemist's recipes without any game types, so they can be tested outside the game.</summary>
 public static class AlchemistRecipes
 {
+    /// <summary>The default recipe; the role options can change each one.</summary>
     public static AlchemistIngredients Cost(AlchemistPotion potion)
     {
         return potion switch
@@ -28,7 +29,11 @@ public static class AlchemistRecipes
 
     public static bool CanAfford(AlchemistIngredients have, AlchemistPotion potion)
     {
-        var cost = Cost(potion);
+        return CanAfford(have, Cost(potion));
+    }
+
+    public static bool CanAfford(AlchemistIngredients have, AlchemistIngredients cost)
+    {
         return have.Catalyst >= cost.Catalyst && have.Decay >= cost.Decay && have.Essence >= cost.Essence;
     }
 
@@ -39,7 +44,16 @@ public static class AlchemistRecipes
             throw new InvalidOperationException($"Not enough ingredients for {potion}.");
         }
 
-        var cost = Cost(potion);
+        return Pay(have, Cost(potion));
+    }
+
+    public static AlchemistIngredients Pay(AlchemistIngredients have, AlchemistIngredients cost)
+    {
+        if (!CanAfford(have, cost))
+        {
+            throw new InvalidOperationException("Not enough ingredients.");
+        }
+
         return new AlchemistIngredients(have.Catalyst - cost.Catalyst, have.Decay - cost.Decay,
             have.Essence - cost.Essence);
     }

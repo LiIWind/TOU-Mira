@@ -4284,7 +4284,7 @@ No one can interact with you.</string>
   <string name="TownOfUsMira.Role.Alchemist.IntroBlurb">Brew the right potion</string>
   <string name="TownOfUsMira.Role.Alchemist.MedDescription">Gather ingredients and brew potions.</string>
   <string name="TownOfUsMira.Role.Alchemist.TabDescription">Tasks give Catalyst, bodies give Decay, fixed sabotages give Essence. Brew Shield, Sight, Warp or Death.</string>
-  <string name="TownOfUsMira.Role.Alchemist.WikiDescription">The Alchemist is a Crewmate Support role. Every finished task gives a Catalyst, Collect at a body gives a Decay vial (the body is not reported and each body works once), and helping fix any sabotage gives an Essence. Potions work as soon as they are brewed: Shield (2 Catalyst) blocks every attack until the next meeting, Sight (1 Catalyst, 1 Essence) gives bigger vision that ignores the lights, Warp (1 Decay, 1 Essence) swaps places with a random player, and Death (1 Catalyst, 1 Decay) kills the nearest player, crewmates included.</string>
+  <string name="TownOfUsMira.Role.Alchemist.WikiDescription">The Alchemist is a Crewmate Support role. Every finished task gives a Catalyst, Collect at a body gives a Decay vial (the body is not reported and each body works once), and helping fix any sabotage gives an Essence. Potions work as soon as they are brewed: Shield (2 Catalyst) blocks every attack until the next meeting, Sight (1 Catalyst, 1 Essence) gives bigger vision that ignores the lights, Warp (1 Decay, 1 Essence) swaps places with a random player, and Death (1 Catalyst, 1 Decay) kills the nearest player, crewmates included. These are the default costs; each potion's recipe can be changed in the role settings.</string>
   <string name="TownOfUsMira.Role.AlchemistCollect">Collect</string>
   <string name="TownOfUsMira.Role.AlchemistCollect.WikiDescription">Take a Decay vial from a body. The body stays and is not reported; each body can be used once.</string>
   <string name="TownOfUsMira.Role.AlchemistBrew">Brew</string>
@@ -4299,6 +4299,18 @@ No one can interact with you.</string>
   <string name="TouOptionAlchemistBrewCooldown">Brew Cooldown</string>
   <string name="TouOptionAlchemistSightDuration">Sight Potion Duration</string>
   <string name="TouOptionAlchemistCollectCooldown">Collect Cooldown</string>
+  <string name="TouOptionAlchemistShieldCatalyst">Shield: Catalyst</string>
+  <string name="TouOptionAlchemistShieldDecay">Shield: Decay</string>
+  <string name="TouOptionAlchemistShieldEssence">Shield: Essence</string>
+  <string name="TouOptionAlchemistSightCatalyst">Sight: Catalyst</string>
+  <string name="TouOptionAlchemistSightDecay">Sight: Decay</string>
+  <string name="TouOptionAlchemistSightEssence">Sight: Essence</string>
+  <string name="TouOptionAlchemistWarpCatalyst">Warp: Catalyst</string>
+  <string name="TouOptionAlchemistWarpDecay">Warp: Decay</string>
+  <string name="TouOptionAlchemistWarpEssence">Warp: Essence</string>
+  <string name="TouOptionAlchemistDeathCatalyst">Death: Catalyst</string>
+  <string name="TouOptionAlchemistDeathDecay">Death: Decay</string>
+  <string name="TouOptionAlchemistDeathEssence">Death: Essence</string>
 
   <!-- Ninja - Impostor Killing (Lil Wind) -->
   <string name="TownOfUsMira.Role.Ninja">Ninja</string>

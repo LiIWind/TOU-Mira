@@ -93,7 +93,7 @@ public sealed class SchrodingerCatRole(IntPtr cppPtr)
     public override void Initialize(PlayerControl player)
     {
         RoleBehaviourStubs.Initialize(this, player);
-        TransformsLeft = (int)OptionGroupSingleton<SchrodingerCatOptions>.Instance.Transforms;
+        TransformsLeft = (int)OptionGroupSingleton<SchrodingerCatOptions>.Instance.TransformCount;
         AlliedTeam = CatTeam.None;
         AllyId = SchrodingerCatRules.NoAlly;
     }

@@ -26,6 +26,9 @@ public sealed class AlchemistBrewButton : TownOfUsRoleButton<AlchemistRole>
 
     public override LoadableAsset<Sprite> Sprite => LilWindAssets.AlchemistBrewButton;
 
+    private static AlchemistIngredients CostOf(AlchemistPotion potion) =>
+        OptionGroupSingleton<AlchemistOptions>.Instance.CostOf(potion);
+
     private PlayerControl? _deathTarget;
     private string _shownName = string.Empty;
 
@@ -37,7 +40,7 @@ public sealed class AlchemistBrewButton : TownOfUsRoleButton<AlchemistRole>
         }
 
         var potion = Role.Selected;
-        var cost = AlchemistRecipes.Cost(potion);
+        var cost = CostOf(potion);
         var parts = new List<string>();
         if (cost.Catalyst > 0)
         {
@@ -52,6 +55,11 @@ public sealed class AlchemistBrewButton : TownOfUsRoleButton<AlchemistRole>
         if (cost.Essence > 0)
         {
             parts.Add($"{cost.Essence}E");
+        }
+
+        if (parts.Count == 0)
+        {
+            parts.Add("0");
         }
 
         var name = $"{AlchemistRole.PotionName(potion)} ({string.Join(" ", parts)})";
@@ -98,7 +106,7 @@ public sealed class AlchemistBrewButton : TownOfUsRoleButton<AlchemistRole>
         var death = Role.Selected == AlchemistPotion.Death;
         SetDeathOutline(death ? FindDeathTarget(PlayerControl.LocalPlayer.Data.Role.GetAbilityDistance()) : null);
 
-        return AlchemistRecipes.CanAfford(Role.Ingredients, Role.Selected) && (!death || _deathTarget != null);
+        return AlchemistRecipes.CanAfford(Role.Ingredients, CostOf(Role.Selected)) && (!death || _deathTarget != null);
     }
 
     public override void ClickHandler()
@@ -131,7 +139,7 @@ public sealed class AlchemistBrewButton : TownOfUsRoleButton<AlchemistRole>
     {
         var local = PlayerControl.LocalPlayer;
         var potion = Role.Selected;
-        if (!AlchemistRecipes.CanAfford(Role.Ingredients, potion))
+        if (!AlchemistRecipes.CanAfford(Role.Ingredients, CostOf(potion)))
         {
             return;
         }
@@ -139,12 +147,12 @@ public sealed class AlchemistBrewButton : TownOfUsRoleButton<AlchemistRole>
         switch (potion)
         {
             case AlchemistPotion.Shield:
-                Role.Ingredients = AlchemistRecipes.Pay(Role.Ingredients, potion);
+                Role.Ingredients = AlchemistRecipes.Pay(Role.Ingredients, CostOf(potion));
                 TouAudio.PlaySound(LilWindAssets.AlchemistBrewSound);
                 AlchemistRole.RpcShield(local);
                 break;
             case AlchemistPotion.Sight:
-                Role.Ingredients = AlchemistRecipes.Pay(Role.Ingredients, potion);
+                Role.Ingredients = AlchemistRecipes.Pay(Role.Ingredients, CostOf(potion));
                 TouAudio.PlaySound(LilWindAssets.AlchemistBrewSound);
                 if (local.TryGetModifier<AlchemistSightModifier>(out var old))
                 {
@@ -160,7 +168,7 @@ public sealed class AlchemistBrewButton : TownOfUsRoleButton<AlchemistRole>
                     return;
                 }
 
-                Role.Ingredients = AlchemistRecipes.Pay(Role.Ingredients, potion);
+                Role.Ingredients = AlchemistRecipes.Pay(Role.Ingredients, CostOf(potion));
                 TouAudio.PlaySound(LilWindAssets.AlchemistBrewSound);
                 var target = candidates[UnityEngine.Random.Range(0, candidates.Count)];
                 AlchemistRole.RpcWarp(local, target, local.transform.position, target.transform.position);
@@ -172,7 +180,7 @@ public sealed class AlchemistBrewButton : TownOfUsRoleButton<AlchemistRole>
                     return;
                 }
 
-                Role.Ingredients = AlchemistRecipes.Pay(Role.Ingredients, potion);
+                Role.Ingredients = AlchemistRecipes.Pay(Role.Ingredients, CostOf(potion));
                 TouAudio.PlaySound(LilWindAssets.AlchemistBrewSound);
                 local.RpcCustomMurder(victim, MeetingCheck.OutsideMeeting);
                 SetDeathOutline(null);
