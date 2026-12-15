@@ -3,5 +3,5 @@
   "MatchPlayerColor": false,
   "BlocksVisors": false,
   "InFront": true,
-  "NoBounce": false
+  "NoBounce": true
 }
