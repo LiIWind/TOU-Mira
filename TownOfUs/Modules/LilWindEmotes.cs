@@ -4,6 +4,7 @@ using MiraAPI.Keybinds;
 using Reactor.Networking.Attributes;
 using Reactor.Utilities;
 using Rewired;
+using TownOfUs.AnimationSystem;
 using TownOfUs.Modules.ControlSystem;
 using UnityEngine;
 
@@ -43,13 +44,13 @@ public static class LilWindEmotes
     private const float Ppu = 100f;
 
     // Sprite sizes in world units at Ppu (the front body image is 232x256).
-    private const float BodyHeight = 2.56f;
+    internal const float BodyHeight = 2.56f;
     private static readonly Vector2 HandOffset = new(1.18f, -0.27f);
 
-    private static readonly LoadableAsset<Sprite> FrontBody =
+    internal static readonly LoadableAsset<Sprite> FrontBody =
         new LoadableResourceAsset($"{Path}.EmoteFrontBody.png", TownOfUsPlugin.TouAssembly, Ppu);
 
-    private static readonly LoadableAsset<Sprite> FrontHighlight =
+    internal static readonly LoadableAsset<Sprite> FrontHighlight =
         new LoadableResourceAsset($"{Path}.EmoteFrontHighlight.png", TownOfUsPlugin.TouAssembly, Ppu);
 
     private static readonly LoadableAsset<Sprite> HandLeft =
@@ -58,7 +59,7 @@ public static class LilWindEmotes
     private static readonly LoadableAsset<Sprite> HandRight =
         new LoadableResourceAsset($"{Path}.EmoteHandRight.png", TownOfUsPlugin.TouAssembly, Ppu);
 
-    private static readonly LoadableAsset<Sprite> Torso =
+    internal static readonly LoadableAsset<Sprite> Torso =
         new LoadableResourceAsset($"{Path}.EmoteTorso.png", TownOfUsPlugin.TouAssembly, Ppu);
 
     private static readonly LoadableAsset<Sprite> LegLeft =
@@ -347,7 +348,8 @@ public static class LilWindEmotes
             return !IsMeetingOpen() || !icon || !icon!.gameObject.activeInHierarchy;
         }
 
-        return MeetingHud.Instance || ExileController.Instance || player.inVent || player.walkingToVent ||
+        return PelicanSwallowAnimation.IsPlaying(player) || MeetingHud.Instance || ExileController.Instance ||
+               player.inVent || player.walkingToVent ||
                player.onLadder || player.inMovingPlat;
     }
 
@@ -406,6 +408,30 @@ public static class LilWindEmotes
         {
             StopRequested.Add(player.PlayerId);
         }
+    }
+
+    internal static List<Renderer> OutfitRenderers(CosmeticsLayer cosmetics)
+    {
+        var renderers = new List<Renderer> { cosmetics.currentBodySprite.BodySprite };
+        if (cosmetics.skin && cosmetics.skin.layer)
+        {
+            renderers.Add(cosmetics.skin.layer);
+        }
+
+        if (cosmetics.visor && cosmetics.visor.Image)
+        {
+            renderers.Add(cosmetics.visor.Image);
+        }
+
+        if (cosmetics.hat)
+        {
+            foreach (var renderer in cosmetics.hat.GetComponentsInChildren<Renderer>(true))
+            {
+                renderers.Add(renderer);
+            }
+        }
+
+        return renderers;
     }
 
     private static IEnumerator CoEmote(PlayerControl player, LilWindEmote emote, PoolablePlayer? icon)
@@ -492,25 +518,7 @@ public static class LilWindEmotes
             DabShine = dabShine,
         };
 
-        var hidden = new List<Renderer> { bodySprite };
-        if (cosmetics.skin && cosmetics.skin.layer)
-        {
-            hidden.Add(cosmetics.skin.layer);
-        }
-
-        if (cosmetics.visor && cosmetics.visor.Image)
-        {
-            hidden.Add(cosmetics.visor.Image);
-        }
-
-        // All clothes go for the emote: the hat too, not only the skin and visor.
-        if (cosmetics.hat)
-        {
-            foreach (var renderer in cosmetics.hat.GetComponentsInChildren<Renderer>(true))
-            {
-                hidden.Add(renderer);
-            }
-        }
+        var hidden = OutfitRenderers(cosmetics);
 
         var time = 0f;
 

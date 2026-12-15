@@ -53,6 +53,7 @@
   <string name="EndSumSplit">Podzielone</string>
   <string name="EndSumHidden">Ukryte</string>
   <string name="GrenadierFlashColor">Kolor Oślepienia Grenadiera</string>
+  <string name="PelicanSwallowAnimation">Animacja połykania przez Pelikana</string>
   <string name="FlashWhite">Biały</string>
   <string name="FlashLightGray">Jasno Szary</string>
   <string name="FlashGray">Szary</string>
