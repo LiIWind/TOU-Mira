@@ -1,4 +1,5 @@
 using MiraAPI.Utilities;
+using TownOfUs.AnimationSystem;
 using TownOfUs.Roles.Neutral;
 using UnityEngine;
 using Object = UnityEngine.Object;
@@ -38,6 +39,8 @@ public sealed class PelicanSwallowedModifier(byte pelicanId) : DisabledModifier
     public override void OnActivate()
     {
         base.OnActivate();
+        // Capture the victim's position before hiding them and moving them off the map.
+        PelicanSwallowAnimation.Play(Pelican, Player);
         Hide(true);
 
         if (!Player.AmOwner)

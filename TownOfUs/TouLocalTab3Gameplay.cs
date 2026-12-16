@@ -79,6 +79,10 @@ public class TouLocalTabGameplay(ConfigFile config) : LocalSettingsTab(config)
     public ConfigEntry<GrenadeFlashColor> GrenadierFlashColor { get; private set; } =
         config.Bind("Role Visuals", "GrenadierFlashColor", GrenadeFlashColor.LightGray);
 
+    [LocalToggleSetting]
+    public ConfigEntry<bool> PelicanSwallowAnimation { get; private set; } =
+        config.Bind("Role Visuals", "PelicanSwallowAnimation", true);
+
     [LocalEnumSetting(names: ["SonarHeartbeats", "SonarArrows"])]
     public ConfigEntry<SonarTargetStyle> SonarTargetType { get; private set; } =
         config.Bind("Role Visuals", "SonarTargetType", SonarTargetStyle.Heartbeats);

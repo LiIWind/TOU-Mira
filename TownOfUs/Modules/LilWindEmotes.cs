@@ -49,7 +49,7 @@ public static class LilWindEmotes
     private const float Ppu = 100f;
 
     // Sprite sizes in world units at Ppu (the front body image is 232x256).
-    private const float BodyHeight = 2.56f;
+    internal const float BodyHeight = 2.56f;
     private static Sprite? _chest;
     private static Sprite? _leftLeg;
     private static Sprite? _rightLeg;
@@ -88,10 +88,13 @@ public static class LilWindEmotes
     private static readonly LoadableAsset<Sprite> TwerkShine =
         new LoadableResourceAsset($"{Path}.TwerkShine.png", TownOfUsPlugin.TouAssembly, Ppu);
 
-    private static readonly LoadableAsset<Sprite> FrontBody =
+    internal static readonly LoadableAsset<Sprite> Torso =
+        new LoadableResourceAsset($"{Path}.EmoteTorso.png", TownOfUsPlugin.TouAssembly, Ppu);
+
+    internal static readonly LoadableAsset<Sprite> FrontBody =
         new LoadableResourceAsset($"{Path}.EmoteFrontBody.png", TownOfUsPlugin.TouAssembly, Ppu);
 
-    private static readonly LoadableAsset<Sprite> FrontHighlight =
+    internal static readonly LoadableAsset<Sprite> FrontHighlight =
         new LoadableResourceAsset($"{Path}.EmoteFrontHighlight.png", TownOfUsPlugin.TouAssembly, Ppu);
 
     private static readonly LoadableAsset<Sprite> HandLeft =
@@ -371,7 +374,8 @@ public static class LilWindEmotes
             return !IsMeetingOpen() || !icon || !icon!.gameObject.activeInHierarchy;
         }
 
-        return MeetingHud.Instance || ExileController.Instance || player.inVent || player.walkingToVent ||
+        return PelicanSwallowAnimation.IsPlaying(player) || MeetingHud.Instance || ExileController.Instance ||
+               player.inVent || player.walkingToVent ||
                player.onLadder || player.inMovingPlat;
     }
 
@@ -432,7 +436,7 @@ public static class LilWindEmotes
         }
     }
 
-    private static List<Renderer> OutfitRenderers(CosmeticsLayer cosmetics)
+    internal static List<Renderer> OutfitRenderers(CosmeticsLayer cosmetics)
     {
         var renderers = new List<Renderer> { cosmetics.currentBodySprite.BodySprite };
         if (cosmetics.skin && cosmetics.skin.layer)
