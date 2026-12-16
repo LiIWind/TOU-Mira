@@ -24,7 +24,7 @@ internal readonly record struct EmotePart(float X, float Y, float Angle = 0f, fl
 /// <summary>One frame of the dance, independent of Unity and the frame rate.</summary>
 internal readonly record struct EmotePose(
     EmotePart Body, EmotePart LeftLeg, EmotePart RightLeg, EmotePart LeftHand, EmotePart RightHand,
-    EmotePart Tongue = default, bool LeftAlternate = false, bool RightAlternate = false, bool LeftBehind = false, bool RightBehind = false)
+    EmotePart Tongue = default, bool LeftAlternate = false, bool RightAlternate = false, int Fingers = 0, bool LeftBehind = false, bool RightBehind = false)
 {
     private const float Tau = 2f * MathF.PI;
     private const float HipY = -.64f;
@@ -32,8 +32,8 @@ internal readonly record struct EmotePose(
     internal static EmotePose Sample(LilWindEmote emote, float time) => emote switch
     {
         LilWindEmote.Floss => FlossPose.Sample(time),
-        LilWindEmote.Griddy => Griddy(time),
-        LilWindEmote.TakeTheL => TakeTheL(time),
+        LilWindEmote.Griddy => GriddyPose.Sample(time),
+        LilWindEmote.TakeTheL => TakeTheLPose.Sample(time),
         LilWindEmote.Neymar => Neymar(time),
         LilWindEmote.Dab => Dab(time),
         _ => SixSeven(time),
@@ -81,68 +81,6 @@ internal readonly record struct EmotePose(
         }
 
         return new EmotePose(body, new(0, 0), new(0, 0), Palm(-1f), Palm(1f));
-    }
-
-    private static EmotePose Griddy(float t)
-    {
-        // Heel up, toe out, quick tap. The hands swing wide, scoop in, then sit over the visor.
-        var beat = t / .36f;
-        var step = (int)beat;
-        var u = beat - step;
-        var side = step % 2 == 0 ? -1f : 1f;
-        var drive = Pulse(.02f, .54f, .98f, u);
-        var heel = Pulse(.05f, .39f, .81f, u);
-        var tap = Pulse(.39f, .76f, 1f, u);
-        var bounce = Pulse(.14f, .46f, .77f, u);
-        var dip = Pulse(0f, .12f, .34f, u) + Pulse(.76f, .87f, 1f, u);
-        var body = Chest(side * 7f * drive, .078f * dip - .039f * bounce, .052f * bounce);
-        EmotePart Foot(float s) => Leg(s, s == side ? 22f * drive - 6f * tap : 0f,
-            s == side ? .175f * heel + .068f * tap : 0f, .052f * bounce, 0f, s == side ? 1f + .14f * tap : 1f);
-
-        var cycle = beat % 2f;
-        var up = Ease(.48f, .98f, cycle) - Ease(1.34f, 1.92f, cycle);
-        var sweep = Pulse(.02f, .48f, .92f, cycle) + .68f * Pulse(1.36f, 1.70f, 2f, cycle);
-        var pop = Enter(t);
-        var goggles = up > .66f;
-        EmotePart Hand(float s)
-        {
-            var target = body.Point(-.03f + s * .464f, .536f);
-            var swing = s * .10f * MathF.Sin(beat * MathF.PI);
-            var low = new Vector2(s * (.75f + .38f * sweep) + swing, -.43f + .33f * sweep + swing);
-            var point = Vector2.Lerp(low, target, up);
-            var angle = s * (121f - 35f * sweep) * (1f - up) + body.Angle * up;
-            var size = (.73f + .27f * up) * pop;
-            return new EmotePart(point.X, point.Y, angle, size, size);
-        }
-
-        return new EmotePose(body, Foot(-1f), Foot(1f), Hand(-1f), Hand(1f),
-            LeftAlternate: goggles, RightAlternate: goggles);
-    }
-
-    private static EmotePose TakeTheL(float t)
-    {
-        var beat = t / .38f;
-        var step = (int)beat;
-        var u = beat - step;
-        var side = step % 2 == 0 ? -1f : 1f;
-        var crouch = Pulse(0f, .12f, .28f, u) + .7f * Pulse(.74f, .85f, 1f, u);
-        var kick = Ease(.12f, .45f, u) - Ease(.56f, .92f, u);
-        var air = Math.Clamp((u - .14f) / .64f, 0f, 1f);
-        var hop = .16f * 4f * air * (1f - air);
-        var shift = -side * .085f * kick;
-        var body = Chest(side * 10f * kick, .09f * crouch - .038f * kick, hop, shift);
-
-        // Hit the L above the visor while the other hand swings back across the hip.
-        var pop = Enter(t);
-        var brow = body.Point(-.53f, .82f - .23f * (1f - pop));
-        var left = new EmotePart(brow.X, brow.Y, body.Angle + side * 5f * kick, .81f * pop, .81f * pop);
-        var pump = side * Pulse(.13f, .55f, .98f, u);
-        var right = new EmotePart(.74f - .37f * pump, -.24f + hop + .095f * pump,
-            113f + 36f * pump, .66f * pop, .66f * pop);
-        EmotePart Foot(float s) => s == side
-            ? Leg(s, 53f * kick, .116f * kick, hop, shift, 1f + .26f * kick)
-            : Leg(s, -7f * kick, 0f, hop, shift);
-        return new EmotePose(body, Foot(-1f), Foot(1f), left, right);
     }
 
     private static EmotePose Neymar(float t)

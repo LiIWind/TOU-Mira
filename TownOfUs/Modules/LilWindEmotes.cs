@@ -63,9 +63,6 @@ public static class LilWindEmotes
     private static readonly LoadableAsset<Sprite> HandRight =
         new LoadableResourceAsset($"{Path}.EmoteHandRight.png", TownOfUsPlugin.TouAssembly, Ppu);
 
-    private static readonly LoadableAsset<Sprite> ThumbFistRight =
-        new LoadableResourceAsset($"{Path}.EmoteThumbFistRight.png", TownOfUsPlugin.TouAssembly, Ppu);
-
     private static readonly LoadableAsset<Sprite> FlossFist =
         new LoadableResourceAsset($"{Path}.FlossFist.png", TownOfUsPlugin.TouAssembly, Ppu);
 
@@ -81,20 +78,23 @@ public static class LilWindEmotes
     private static readonly LoadableAsset<Sprite> SideGloss =
         new LoadableResourceAsset($"{Path}.GriddyGloss.png", TownOfUsPlugin.TouAssembly, Ppu);
 
+    private static readonly LoadableAsset<Sprite> TakeLLeg =
+        new LoadableResourceAsset($"{Path}.TakeLLeg.png", TownOfUsPlugin.TouAssembly, Ppu);
+
     private static readonly LoadableAsset<Sprite> SideLeg =
         new LoadableResourceAsset($"{Path}.GriddyLeg.png", TownOfUsPlugin.TouAssembly, Ppu);
 
-    private static readonly LoadableAsset<Sprite> ThumbFistLeft =
-        new LoadableResourceAsset($"{Path}.EmoteThumbFistLeft.png", TownOfUsPlugin.TouAssembly, Ppu);
+    private static readonly LoadableAsset<Sprite> GriddyHands =
+        new LoadableResourceAsset($"{Path}.GriddyHands.png", TownOfUsPlugin.TouAssembly, Ppu);
 
-    private static readonly LoadableAsset<Sprite> OkLeft =
-        new LoadableResourceAsset($"{Path}.EmoteOkLeft.png", TownOfUsPlugin.TouAssembly, Ppu);
+    private static readonly Sprite?[] NearHands = new Sprite?[7];
+    private static readonly Sprite?[] FarHands = new Sprite?[7];
 
-    private static readonly LoadableAsset<Sprite> OkRight =
-        new LoadableResourceAsset($"{Path}.EmoteOkRight.png", TownOfUsPlugin.TouAssembly, Ppu);
+    private static readonly LoadableAsset<Sprite> TakeLHands =
+        new LoadableResourceAsset($"{Path}.TakeLHands.png", TownOfUsPlugin.TouAssembly, Ppu);
 
-    private static readonly LoadableAsset<Sprite> LHand =
-        new LoadableResourceAsset($"{Path}.EmoteLHandLeft.png", TownOfUsPlugin.TouAssembly, Ppu);
+    private static Sprite? _takeLFist;
+    private static Sprite? _takeLSign;
 
     // Neymar: thumbs in the ears with the fingers spread (A) and wiggling (B), and the tongue out.
     private static readonly LoadableAsset<Sprite> TauntHandA =
@@ -431,14 +431,16 @@ public static class LilWindEmotes
         try
         {
             // Use the same art for the world and the masked portraits. Resolve all sprites once per dance.
-            var side = emote == LilWindEmote.Floss;
+            var side = emote is LilWindEmote.Griddy or LilWindEmote.TakeTheL or LilWindEmote.Floss;
             var (left, right, altLeft, altRight) = HandSprites(emote);
             var body = NewRenderer("Body", root.transform, side ? SideBody.LoadAsset() :
                 Slice(ref _chest, FrontBody, new Rect(0, 55, 232, 201)));
             var highlight = NewRenderer("Highlight", root.transform, (side ? SideGloss : FrontHighlight).LoadAsset());
-            var leftLeg = NewRenderer("LeftLeg", root.transform, side ? SideLeg.LoadAsset() :
+            var kick = emote == LilWindEmote.TakeTheL;
+            var leg = kick ? TakeLLeg : SideLeg;
+            var leftLeg = NewRenderer("LeftLeg", root.transform, side ? leg.LoadAsset() :
                 Slice(ref _leftLeg, KickLegLeft, new Rect(0, 0, 106, 256)));
-            var rightLeg = NewRenderer("RightLeg", root.transform, side ? SideLeg.LoadAsset() :
+            var rightLeg = NewRenderer("RightLeg", root.transform, side ? leg.LoadAsset() :
                 Slice(ref _rightLeg, KickLegRight, new Rect(121, 0, 111, 256)));
             var outfit = side ? new GriddyOutfit(hidden, bodySprite, body.transform) : null;
             var leftHand = NewRenderer("LeftHand", root.transform, left);
@@ -468,6 +470,7 @@ public static class LilWindEmotes
                 renderer.maskInteraction = bodySprite.maskInteraction;
             }
 
+            var fingers = 0;
             var wasLeftAlternate = false;
             var wasRightAlternate = false;
             var time = 0f;
@@ -522,12 +525,20 @@ public static class LilWindEmotes
                 // Only the front-facing layers have cropped pivots.
                 Place(body, pose.Body, 0f, 0f, side ? 0f : .275f);
                 Place(highlight, pose.Body, -.0005f);
-                Place(leftLeg, pose.LeftLeg, .0005f, side ? 0f : -.63f);
-                Place(rightLeg, pose.RightLeg, side ? .0006f : .0005f, side ? 0f : .605f);
+                // The back kick crosses in front of the backpack.
+                Place(leftLeg, pose.LeftLeg, kick ? -.0003f : .0005f, side ? 0f : -.63f);
+                var rearDepth = side ? .0006f : .0005f;
+                Place(rightLeg, pose.RightLeg, kick ? -.0002f : rearDepth, side ? 0f : .605f);
                 var handZ = -.001f;
                 if (outfit != null)
                 {
                     handZ = outfit.Follow(root.transform, scale, facing, alpha, leftHand, rightHand, pose);
+                    if (pose.Fingers != fingers)
+                    {
+                        fingers = pose.Fingers;
+                        leftHand.sprite = NearHands[fingers];
+                        rightHand.sprite = FarHands[fingers];
+                    }
                 }
 
                 var nearZ = side ? handZ - .0001f : handZ;
@@ -623,15 +634,27 @@ public static class LilWindEmotes
     private static (Sprite Left, Sprite Right, Sprite? AltLeft, Sprite? AltRight) HandSprites(LilWindEmote emote) =>
         emote switch
         {
-            LilWindEmote.Griddy => (ThumbFistLeft.LoadAsset(), ThumbFistRight.LoadAsset(),
-                OkLeft.LoadAsset(), OkRight.LoadAsset()),
-            LilWindEmote.TakeTheL => (LHand.LoadAsset(), ThumbFistRight.LoadAsset(), null, null),
+            LilWindEmote.Griddy => GriddyHandSprites(),
+            LilWindEmote.TakeTheL => (Slice(ref _takeLFist, TakeLHands, new Rect(0, 128, 128, 128)),
+                Slice(ref _takeLSign, TakeLHands, new Rect(0, 0, 128, 128)), null, null),
             LilWindEmote.Neymar => (TauntHandA.LoadAsset(), TauntHandA.LoadAsset(),
                 TauntHandB.LoadAsset(), TauntHandB.LoadAsset()),
             LilWindEmote.Floss => (FlossFist.LoadAsset(), FlossFist.LoadAsset(), null, null),
             LilWindEmote.Dab => (DabArm(), DabArm(), null, null),
             _ => (HandLeft.LoadAsset(), HandRight.LoadAsset(), null, null),
         };
+
+    private static (Sprite, Sprite, Sprite?, Sprite?) GriddyHandSprites()
+    {
+        // The near hand is on the top row. Unity texture coordinates start in the lower left.
+        for (var i = 0; i < NearHands.Length; i++)
+        {
+            Slice(ref NearHands[i], GriddyHands, new Rect(i * 128, 128, 128, 128));
+            Slice(ref FarHands[i], GriddyHands, new Rect(i * 128, 0, 128, 128));
+        }
+
+        return (NearHands[0]!, FarHands[0]!, null, null);
+    }
 
     // A round-ended forearm in the player's colour mask. Both arms can swing independently
     // through the centre of the dab, without ever flipping or replacing the whole body.
