@@ -24,13 +24,14 @@ internal readonly record struct EmotePart(float X, float Y, float Angle = 0f, fl
 /// <summary>One frame of the dance, independent of Unity and the frame rate.</summary>
 internal readonly record struct EmotePose(
     EmotePart Body, EmotePart LeftLeg, EmotePart RightLeg, EmotePart LeftHand, EmotePart RightHand,
-    EmotePart Tongue = default, bool LeftAlternate = false, bool RightAlternate = false)
+    EmotePart Tongue = default, bool LeftAlternate = false, bool RightAlternate = false, bool LeftBehind = false, bool RightBehind = false)
 {
     private const float Tau = 2f * MathF.PI;
     private const float HipY = -.64f;
 
     internal static EmotePose Sample(LilWindEmote emote, float time) => emote switch
     {
+        LilWindEmote.Floss => FlossPose.Sample(time),
         LilWindEmote.Griddy => Griddy(time),
         LilWindEmote.TakeTheL => TakeTheL(time),
         LilWindEmote.Neymar => Neymar(time),
