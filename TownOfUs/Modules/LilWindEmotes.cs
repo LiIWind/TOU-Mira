@@ -32,7 +32,7 @@ public enum LilWindEmote : byte
 }
 
 /// <summary>
-/// Emotes: the player stops, turns to the camera and plays an animation that everyone sees, until it is stopped.
+/// Emotes: the player stops and plays an animation that everyone sees, until it is stopped.
 /// Moving cancels it, like petting a pet; choosing the same emote again stops it, and another emote switches to it. Ghosts can emote too (only other ghosts see it), and in a meeting the emote
 /// plays on the player's portrait.
 /// </summary>
@@ -61,17 +61,23 @@ public static class LilWindEmotes
     private static readonly LoadableAsset<Sprite> HandRight =
         new LoadableResourceAsset($"{Path}.EmoteHandRight.png", TownOfUsPlugin.TouAssembly, Ppu);
 
-    private static readonly LoadableAsset<Sprite> ThumbFistLeft =
-        new LoadableResourceAsset($"{Path}.EmoteThumbFistLeft.png", TownOfUsPlugin.TouAssembly, Ppu);
-
     private static readonly LoadableAsset<Sprite> ThumbFistRight =
         new LoadableResourceAsset($"{Path}.EmoteThumbFistRight.png", TownOfUsPlugin.TouAssembly, Ppu);
 
-    private static readonly LoadableAsset<Sprite> OkLeft =
-        new LoadableResourceAsset($"{Path}.EmoteOkLeft.png", TownOfUsPlugin.TouAssembly, Ppu);
+    private static readonly LoadableAsset<Sprite> SideBody =
+        new LoadableResourceAsset($"{Path}.GriddyBody.png", TownOfUsPlugin.TouAssembly, Ppu);
 
-    private static readonly LoadableAsset<Sprite> OkRight =
-        new LoadableResourceAsset($"{Path}.EmoteOkRight.png", TownOfUsPlugin.TouAssembly, Ppu);
+    private static readonly LoadableAsset<Sprite> SideGloss =
+        new LoadableResourceAsset($"{Path}.GriddyGloss.png", TownOfUsPlugin.TouAssembly, Ppu);
+
+    private static readonly LoadableAsset<Sprite> SideLeg =
+        new LoadableResourceAsset($"{Path}.GriddyLeg.png", TownOfUsPlugin.TouAssembly, Ppu);
+
+    private static readonly LoadableAsset<Sprite> GriddyHands =
+        new LoadableResourceAsset($"{Path}.GriddyHands.png", TownOfUsPlugin.TouAssembly, Ppu);
+
+    private static readonly Sprite?[] NearHands = new Sprite?[7];
+    private static readonly Sprite?[] FarHands = new Sprite?[7];
 
     private static readonly LoadableAsset<Sprite> LHand =
         new LoadableResourceAsset($"{Path}.EmoteLHandLeft.png", TownOfUsPlugin.TouAssembly, Ppu);
@@ -408,14 +414,16 @@ public static class LilWindEmotes
         try
         {
             // Use the same art for the world and the masked portraits. Resolve all sprites once per dance.
+            var side = emote == LilWindEmote.Griddy;
             var (left, right, altLeft, altRight) = HandSprites(emote);
-            var body = NewRenderer("Body", root.transform,
+            var body = NewRenderer("Body", root.transform, side ? SideBody.LoadAsset() :
                 Slice(ref _chest, FrontBody, new Rect(0, 55, 232, 201)));
-            var highlight = NewRenderer("Highlight", root.transform, FrontHighlight.LoadAsset());
-            var leftLeg = NewRenderer("LeftLeg", root.transform,
+            var highlight = NewRenderer("Highlight", root.transform, (side ? SideGloss : FrontHighlight).LoadAsset());
+            var leftLeg = NewRenderer("LeftLeg", root.transform, side ? SideLeg.LoadAsset() :
                 Slice(ref _leftLeg, KickLegLeft, new Rect(0, 0, 106, 256)));
-            var rightLeg = NewRenderer("RightLeg", root.transform,
+            var rightLeg = NewRenderer("RightLeg", root.transform, side ? SideLeg.LoadAsset() :
                 Slice(ref _rightLeg, KickLegRight, new Rect(121, 0, 111, 256)));
+            var outfit = side ? new GriddyOutfit(hidden, bodySprite, body.transform) : null;
             var leftHand = NewRenderer("LeftHand", root.transform, left);
             var rightHand = NewRenderer("RightHand", root.transform, right);
             var tongue = emote == LilWindEmote.Neymar
@@ -423,7 +431,7 @@ public static class LilWindEmotes
                 : null;
 
             var renderers = new List<SpriteRenderer>(7) { body, leftLeg, rightLeg, leftHand, rightHand };
-            var material = bodySprite.material;
+            var material = side ? bodySprite.sharedMaterial : bodySprite.material;
             foreach (var renderer in renderers)
             {
                 renderer.sharedMaterial = material;
@@ -443,6 +451,7 @@ public static class LilWindEmotes
                 renderer.maskInteraction = bodySprite.maskInteraction;
             }
 
+            var fingers = 0;
             var wasLeftAlternate = false;
             var wasRightAlternate = false;
             var time = 0f;
@@ -471,7 +480,12 @@ public static class LilWindEmotes
                 // Follow the real body: its size, its place, and whether it can be seen (Swooper, Shy...).
                 var bounds = bodySprite.bounds;
                 var scale = bounds.size.y / BodyHeight;
-                var alpha = bodySprite.enabled ? bodySprite.color.a : 0f;
+                var tint = bodySprite.color;
+                var alpha = bodySprite.enabled && bodySprite.gameObject.activeInHierarchy ? tint.a : 0f;
+                if (outfit is { BodyVisible: false } || scale <= 0f)
+                {
+                    alpha = 0f;
+                }
 
                 // A ghost is seen only by the dead.
                 var local = PlayerControl.LocalPlayer;
@@ -480,18 +494,34 @@ public static class LilWindEmotes
                     alpha = 0f;
                 }
 
-                root.transform.position = new Vector3(bounds.center.x, bounds.min.y + (BodyHeight * scale / 2f),
+                var facing = side && bodySprite.flipX ? -1f : 1f;
+                // The backpack shifts the centre of the side silhouette 10 px behind the hips.
+                var offset = side ? .10f * facing * scale : 0f;
+                root.transform.position = new Vector3(bounds.center.x + offset, bounds.center.y,
                     bodySprite.transform.position.z - 0.0001f);
-                root.transform.localScale = new Vector3(scale / parent.lossyScale.x, scale / parent.lossyScale.y, 1f);
+                var parentScale = parent.lossyScale;
+                root.transform.localScale = new Vector3(facing * scale / parentScale.x, scale / parentScale.y, 1f);
 
                 var pose = EmotePose.Sample(emote, time);
-                // Restore the original 232 x 256 pivot after slicing each layer.
-                Place(body, pose.Body, 0f, 0f, .275f);
+                // Only the front-facing layers have cropped pivots.
+                Place(body, pose.Body, 0f, 0f, side ? 0f : .275f);
                 Place(highlight, pose.Body, -.0005f);
-                Place(leftLeg, pose.LeftLeg, .0005f, -.63f);
-                Place(rightLeg, pose.RightLeg, .0005f, .605f);
-                Place(leftHand, pose.LeftHand, -.001f);
-                Place(rightHand, pose.RightHand, -.001f);
+                Place(leftLeg, pose.LeftLeg, .0005f, side ? 0f : -.63f);
+                Place(rightLeg, pose.RightLeg, side ? .0006f : .0005f, side ? 0f : .605f);
+                var handZ = -.001f;
+                if (outfit != null)
+                {
+                    handZ = outfit.Follow(root.transform, scale, facing, alpha, leftHand, rightHand);
+                    if (pose.Fingers != fingers)
+                    {
+                        fingers = pose.Fingers;
+                        leftHand.sprite = NearHands[fingers];
+                        rightHand.sprite = FarHands[fingers];
+                    }
+                }
+
+                Place(leftHand, pose.LeftHand, side ? handZ - .0001f : handZ);
+                Place(rightHand, pose.RightHand, handZ);
                 if (tongue)
                 {
                     Place(tongue!, pose.Tongue, -.0007f);
@@ -509,12 +539,22 @@ public static class LilWindEmotes
                     wasRightAlternate = pose.RightAlternate;
                 }
 
+                // Disguises can change the material mid-stride. The visor gloss stays untinted.
+                var currentMaterial = side ? bodySprite.sharedMaterial : material;
+                var layer = bodySprite.gameObject.layer;
                 foreach (var renderer in renderers)
                 {
-                    renderer.gameObject.layer = bodySprite.gameObject.layer;
-                    renderer.color = renderer.color.SetAlpha(alpha);
+                    renderer.gameObject.layer = layer;
+                    var tinted = side && renderer != highlight;
+                    if (tinted && currentMaterial != material)
+                    {
+                        renderer.sharedMaterial = currentMaterial;
+                    }
+
+                    renderer.color = (tinted ? tint : renderer.color).SetAlpha(alpha);
                 }
 
+                material = currentMaterial;
                 time += Time.deltaTime;
                 yield return null;
             }
@@ -572,14 +612,25 @@ public static class LilWindEmotes
     private static (Sprite Left, Sprite Right, Sprite? AltLeft, Sprite? AltRight) HandSprites(LilWindEmote emote) =>
         emote switch
         {
-            LilWindEmote.Griddy => (ThumbFistLeft.LoadAsset(), ThumbFistRight.LoadAsset(),
-                OkLeft.LoadAsset(), OkRight.LoadAsset()),
+            LilWindEmote.Griddy => GriddyHandSprites(),
             LilWindEmote.TakeTheL => (LHand.LoadAsset(), ThumbFistRight.LoadAsset(), null, null),
             LilWindEmote.Neymar => (TauntHandA.LoadAsset(), TauntHandA.LoadAsset(),
                 TauntHandB.LoadAsset(), TauntHandB.LoadAsset()),
             LilWindEmote.Dab => (DabArm(), DabArm(), null, null),
             _ => (HandLeft.LoadAsset(), HandRight.LoadAsset(), null, null),
         };
+
+    private static (Sprite, Sprite, Sprite?, Sprite?) GriddyHandSprites()
+    {
+        // The near hand is on the top row. Unity texture coordinates start in the lower left.
+        for (var i = 0; i < NearHands.Length; i++)
+        {
+            Slice(ref NearHands[i], GriddyHands, new Rect(i * 128, 128, 128, 128));
+            Slice(ref FarHands[i], GriddyHands, new Rect(i * 128, 0, 128, 128));
+        }
+
+        return (NearHands[0]!, FarHands[0]!, null, null);
+    }
 
     // A round-ended forearm in the player's colour mask. Both arms can swing independently
     // through the centre of the dab, without ever flipping or replacing the whole body.
