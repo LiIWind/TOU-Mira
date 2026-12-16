@@ -46,13 +46,13 @@ internal static class FlossPose
         }
 
         // Change depth only while the fist is clear of the silhouette.
-        var leftBehind = phase is > 1f and < 13f;
+        var leftBehind = phase is > 15f and < 27f;
         var rightBehind = phase is > 7f and < 21f;
         var roll = Curve(a.Roll, b.Roll, c.Roll, d.Roll);
         var reach = Math.Min(1f, seconds * 12f);
         EmotePart Hand(float x, float y, float side, bool behind)
         {
-            var centre = side < 0f ? 7f : 14f;
+            var centre = side < 0f ? 21f : 14f;
             var depth = behind ? Math.Min(1f, 6f - MathF.Abs(phase - centre)) : 0f;
             // Tuck the rear fist up behind the waist as it crosses the gap between the boots.
             y += depth * Math.Max(0f, -y - 28f) * Math.Clamp((90f - MathF.Abs(x)) / 54f, 0f, 1f);
