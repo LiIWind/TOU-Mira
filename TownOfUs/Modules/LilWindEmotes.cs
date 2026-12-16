@@ -53,7 +53,15 @@ public static class LilWindEmotes
     private static Sprite? _chest;
     private static Sprite? _leftLeg;
     private static Sprite? _rightLeg;
-    private static Sprite? _dabArm;
+
+    private static readonly LoadableAsset<Sprite> DabFrames =
+        new LoadableResourceAsset($"{Path}.DabFrames.png", TownOfUsPlugin.TouAssembly, Ppu);
+
+    private static readonly LoadableAsset<Sprite> DabGloss =
+        new LoadableResourceAsset($"{Path}.DabGloss.png", TownOfUsPlugin.TouAssembly, Ppu);
+
+    private static readonly Sprite?[] DabBodies = new Sprite?[50];
+    private static readonly Sprite?[] DabReflections = new Sprite?[100];
 
     private static readonly Vector2 HandOffset = new(1.18f, -0.27f);
     private static readonly Vector2 EarLeft = new(-0.55f, 0.48f);
@@ -528,6 +536,14 @@ public static class LilWindEmotes
                 highlight.transform.localPosition = new Vector3(0f, 0f, -.0005f);
             }
 
+            var dab = emote == LilWindEmote.Dab;
+            if (dab)
+            {
+                leftLeg.enabled = rightLeg.enabled = false;
+                leftHand.enabled = rightHand.enabled = false;
+                highlight.transform.localPosition = new Vector3(0f, .45f, -.0005f);
+            }
+
             var wasLeftAlternate = false;
             var wasRightAlternate = false;
             var time = 0f;
@@ -598,6 +614,18 @@ public static class LilWindEmotes
                         renderer.color = renderer.color.SetAlpha(alpha);
                     }
 
+                    time += Time.deltaTime;
+                    yield return null;
+                    continue;
+                }
+
+                if (dab)
+                {
+                    AnimateDab(time, body, highlight);
+                    body.sharedMaterial = bodySprite.sharedMaterial;
+                    body.color = bodySprite.color.SetAlpha(alpha);
+                    highlight.color = Color.white.SetAlpha(alpha);
+                    body.gameObject.layer = highlight.gameObject.layer = bodySprite.gameObject.layer;
                     time += Time.deltaTime;
                     yield return null;
                     continue;
@@ -741,7 +769,6 @@ public static class LilWindEmotes
             LilWindEmote.Neymar => (TauntHandA.LoadAsset(), TauntHandB.LoadAsset(), null, null),
             LilWindEmote.Floss => (FlossFist.LoadAsset(), FlossFist.LoadAsset(), null, null),
             LilWindEmote.OrangeJustice => (OrangeHand(0), OrangeHand(0), null, null),
-            LilWindEmote.Dab => (DabArm(), DabArm(), null, null),
             _ => (HandLeft.LoadAsset(), HandRight.LoadAsset(), null, null),
         };
 
@@ -757,48 +784,20 @@ public static class LilWindEmotes
         return (NearHands[0]!, FarHands[0]!, null, null);
     }
 
-    // A round-ended forearm in the player's colour mask. Both arms can swing independently
-    // through the centre of the dab, without ever flipping or replacing the whole body.
-    private static Sprite DabArm()
+    private static void AnimateDab(float time, SpriteRenderer body, SpriteRenderer highlight)
     {
-        if (_dabArm)
-        {
-            return _dabArm!;
-        }
+        // Each side lasts 72 ticks at 60 Hz. Ticks 24 through 46 share the held pose.
+        var tick = (int)(time * 60f) % 144;
+        var phase = tick % 72;
+        var frame = phase <= 24 ? phase : Math.Max(24, phase - 22);
+        body.flipX = tick >= 72;
+        body.sprite = Slice(ref DabBodies[frame], DabFrames,
+            new Rect(frame % 7 * 280, (7 - frame / 7) * 256, 280, 256));
 
-        static float Distance(float x, float y) => MathF.Sqrt(x * x + y * y);
-
-        const int width = 136;
-        const int height = 48;
-        var pixels = new Color[width * height];
-        for (var y = 0; y < height; y++)
-        {
-            for (var x = 0; x < width; x++)
-            {
-                var dx = x + .5f - width / 2f;
-                var dy = y + .5f - height / 2f;
-                var shaft = Math.Max(0f, Math.Abs(dx) - 44f);
-                var fist = Distance(dx - 44f, dy);
-                var edge = Math.Min(Distance(shaft, dy) - 20f, fist - 23f);
-                var light = Math.Min(Distance(shaft, dy - 4f) - 10.5f, Distance(dx - 44f, dy - 4f) - 13f);
-                var crease = dx < 35f && dy < 0f && fist is > 17f and < 22f;
-                var fill = crease ? 0f : Math.Clamp(-5.5f - edge, 0f, 1f);
-                var red = Math.Clamp(.5f - light, 0f, fill);
-                pixels[y * width + x] = new Color(red, 0f, fill - red, Math.Clamp(.5f - edge, 0f, 1f));
-            }
-        }
-
-        var texture = new Texture2D(width, height, TextureFormat.RGBA32, false)
-        {
-            hideFlags = HideFlags.HideAndDontSave,
-            wrapMode = TextureWrapMode.Clamp,
-        };
-        texture.SetPixels(pixels);
-        texture.Apply(false, true);
-        _dabArm = Sprite.Create(texture, new Rect(0, 0, width, height), new Vector2(.5f, .5f),
-            Ppu, 0, SpriteMeshType.FullRect);
-        _dabArm.hideFlags = HideFlags.HideAndDontSave;
-        return _dabArm;
+        // The glint stays on the lit side of the visor and is masked by the moving glove.
+        var gloss = body.flipX ? frame + 50 : frame;
+        highlight.sprite = Slice(ref DabReflections[gloss], DabGloss,
+            new Rect(gloss % 10 * 192, (9 - gloss / 10) * 80, 192, 80));
     }
 
     private static void AnimateFront(LilWindEmote emote, float time, Transform root,
