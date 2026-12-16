@@ -32,7 +32,7 @@ internal readonly record struct EmotePose(
     internal static EmotePose Sample(LilWindEmote emote, float time) => emote switch
     {
         LilWindEmote.Griddy => Griddy(time),
-        LilWindEmote.TakeTheL => TakeTheL(time),
+        LilWindEmote.TakeTheL => TakeTheLPose.Sample(time),
         LilWindEmote.Neymar => Neymar(time),
         LilWindEmote.Dab => Dab(time),
         _ => SixSeven(time),
@@ -116,32 +116,6 @@ internal readonly record struct EmotePose(
 
         return new EmotePose(body, Foot(-1f), Foot(1f), Hand(-1f), Hand(1f),
             LeftAlternate: goggles, RightAlternate: goggles);
-    }
-
-    private static EmotePose TakeTheL(float t)
-    {
-        var beat = t / .38f;
-        var step = (int)beat;
-        var u = beat - step;
-        var side = step % 2 == 0 ? -1f : 1f;
-        var crouch = Pulse(0f, .12f, .28f, u) + .7f * Pulse(.74f, .85f, 1f, u);
-        var kick = Ease(.12f, .45f, u) - Ease(.56f, .92f, u);
-        var air = Math.Clamp((u - .14f) / .64f, 0f, 1f);
-        var hop = .16f * 4f * air * (1f - air);
-        var shift = -side * .085f * kick;
-        var body = Chest(side * 10f * kick, .09f * crouch - .038f * kick, hop, shift);
-
-        // Hit the L above the visor while the other hand swings back across the hip.
-        var pop = Enter(t);
-        var brow = body.Point(-.53f, .82f - .23f * (1f - pop));
-        var left = new EmotePart(brow.X, brow.Y, body.Angle + side * 5f * kick, .81f * pop, .81f * pop);
-        var pump = side * Pulse(.13f, .55f, .98f, u);
-        var right = new EmotePart(.74f - .37f * pump, -.24f + hop + .095f * pump,
-            113f + 36f * pump, .66f * pop, .66f * pop);
-        EmotePart Foot(float s) => s == side
-            ? Leg(s, 53f * kick, .116f * kick, hop, shift, 1f + .26f * kick)
-            : Leg(s, -7f * kick, 0f, hop, shift);
-        return new EmotePose(body, Foot(-1f), Foot(1f), left, right);
     }
 
     private static EmotePose Neymar(float t)
