@@ -55,6 +55,13 @@ public static class LilWindEmotes
     private static Sprite? _rightLeg;
     private static Sprite? _dabArm;
 
+    private static readonly Vector2 HandOffset = new(1.18f, -0.27f);
+    private static readonly Vector2 EarLeft = new(-0.55f, 0.48f);
+    private static readonly Vector2 EarRight = new(0.49f, 0.48f);
+    private static readonly Vector2 ThumbTip = new(0.6f, -0.16f);
+    private static readonly Vector2 TonguePosition = new(-0.03f, -0.215f);
+    private const float WiggleFrame = 0.2f;
+
     private static readonly LoadableAsset<Sprite> OrangeJusticeHands =
         new LoadableResourceAsset($"{Path}.OrangeJusticeHands.png", TownOfUsPlugin.TouAssembly, Ppu);
 
@@ -460,9 +467,15 @@ public static class LilWindEmotes
         {
             // Use the same art for the world and the masked portraits. Resolve all sprites once per dance.
             var side = emote is LilWindEmote.Griddy or LilWindEmote.TakeTheL or LilWindEmote.Floss or LilWindEmote.OrangeJustice;
+            var front = emote is LilWindEmote.Neymar or LilWindEmote.SixSeven;
             var (left, right, altLeft, altRight) = HandSprites(emote);
-            var body = NewRenderer("Body", root.transform, side ? SideBody.LoadAsset() :
-                Slice(ref _chest, FrontBody, new Rect(0, 55, 232, 201)));
+            var torso = (front, side) switch
+            {
+                (true, _) => FrontBody.LoadAsset(),
+                (_, true) => SideBody.LoadAsset(),
+                _ => Slice(ref _chest, FrontBody, new Rect(0, 55, 232, 201)),
+            };
+            var body = NewRenderer("Body", root.transform, torso);
             var highlight = NewRenderer("Highlight", root.transform, (side ? SideGloss : FrontHighlight).LoadAsset());
             var kick = emote == LilWindEmote.TakeTheL;
             var leg = kick ? TakeLLeg : SideLeg;
@@ -507,6 +520,12 @@ public static class LilWindEmotes
                 {
                     renderer.enabled = renderer == body;
                 }
+            }
+
+            if (front)
+            {
+                leftLeg.enabled = rightLeg.enabled = false;
+                highlight.transform.localPosition = new Vector3(0f, 0f, -.0005f);
             }
 
             var wasLeftAlternate = false;
@@ -566,6 +585,19 @@ public static class LilWindEmotes
                     body.sharedMaterial = bodySprite.sharedMaterial;
                     body.gameObject.layer = bodySprite.gameObject.layer;
                     body.color = bodySprite.color.SetAlpha(alpha);
+                    time += Time.deltaTime;
+                    yield return null;
+                    continue;
+                }
+
+                if (front)
+                {
+                    AnimateFront(emote, time, root.transform, leftHand, rightHand, tongue);
+                    foreach (var renderer in renderers)
+                    {
+                        renderer.color = renderer.color.SetAlpha(alpha);
+                    }
+
                     time += Time.deltaTime;
                     yield return null;
                     continue;
@@ -706,8 +738,7 @@ public static class LilWindEmotes
             LilWindEmote.Griddy => GriddyHandSprites(),
             LilWindEmote.TakeTheL => (Slice(ref _takeLFist, TakeLHands, new Rect(0, 128, 128, 128)),
                 Slice(ref _takeLSign, TakeLHands, new Rect(0, 0, 128, 128)), null, null),
-            LilWindEmote.Neymar => (TauntHandA.LoadAsset(), TauntHandA.LoadAsset(),
-                TauntHandB.LoadAsset(), TauntHandB.LoadAsset()),
+            LilWindEmote.Neymar => (TauntHandA.LoadAsset(), TauntHandB.LoadAsset(), null, null),
             LilWindEmote.Floss => (FlossFist.LoadAsset(), FlossFist.LoadAsset(), null, null),
             LilWindEmote.OrangeJustice => (OrangeHand(0), OrangeHand(0), null, null),
             LilWindEmote.Dab => (DabArm(), DabArm(), null, null),
@@ -768,6 +799,91 @@ public static class LilWindEmotes
             Ppu, 0, SpriteMeshType.FullRect);
         _dabArm.hideFlags = HideFlags.HideAndDontSave;
         return _dabArm;
+    }
+
+    private static void AnimateFront(LilWindEmote emote, float time, Transform root,
+        SpriteRenderer leftHand, SpriteRenderer rightHand, SpriteRenderer? tongue)
+    {
+        var left = leftHand.transform;
+        var right = rightHand.transform;
+        switch (emote)
+        {
+            case LilWindEmote.Neymar:
+            {
+                // Thumbs in the ears, fingers wiggling, tongue out, swaying from side to side.
+                const float popTime = 0.12f;
+                var pop = Mathf.Clamp01(time / popTime);
+                var frame = Mathf.FloorToInt(time / WiggleFrame);
+                var handA = TauntHandA.LoadAsset();
+                var handB = TauntHandB.LoadAsset();
+
+                // The hands wiggle in turn.
+                leftHand.sprite = frame % 2 == 0 ? handA : handB;
+                rightHand.sprite = frame % 2 == 0 ? handB : handA;
+
+                var sway = Mathf.Sin(time * Mathf.PI * 2f * 1.1f);
+
+                // The hands lean forward and back on the thumbs: turning towards the camera narrows them, and they
+                // tip a little as they go. The two hands lean in turn.
+                var leanLeft = Mathf.Sin(time * Mathf.PI * 2f * 0.9f);
+                var leanRight = Mathf.Sin((time * Mathf.PI * 2f * 0.9f) + Mathf.PI);
+
+                // The right hand is the left one mirrored, so its thumb points at the head too.
+                SetEarHand(left, EarLeft, 1f, leanLeft, sway, pop);
+                SetEarHand(right, EarRight, -1f, leanRight, sway, pop);
+
+                if (tongue)
+                {
+                    // Pokes out, then wobbles.
+                    var stretch = 1f + (Mathf.Sin(time * Mathf.PI * 2f * 2.5f) * 0.1f);
+                    var tongueLength = pop * stretch;
+                    var tongueTransform = tongue!.transform;
+                    var height = tongue.sprite.bounds.size.y;
+
+                    // Kept hanging from its top edge, under the visor.
+                    tongueTransform.localPosition = new Vector3(TonguePosition.x,
+                        TonguePosition.y + (height * (1f - tongueLength) / 2f), -0.0007f);
+                    tongueTransform.localScale = new Vector3(pop, tongueLength, 1f);
+                    tongueTransform.localRotation = Quaternion.Euler(0f, 0f, sway * -4f);
+                }
+
+                root.localRotation = Quaternion.Euler(0f, 0f, sway * 4f);
+                root.localPosition += new Vector3(0f, Mathf.Abs(sway) * 0.03f, 0f);
+                break;
+            }
+
+            case LilWindEmote.SixSeven:
+            {
+                // Hands pop out, then go up and down in turn, palms up.
+                const float popTime = 0.15f;
+                var pop = Mathf.Clamp01(time / popTime);
+                var wave = Mathf.Sin(time * Mathf.PI * 2f * 2.2f);
+                const float lift = 0.25f;
+
+                left.localPosition = new Vector3(-HandOffset.x, HandOffset.y + (wave * lift), -0.001f);
+                right.localPosition = new Vector3(HandOffset.x, HandOffset.y - (wave * lift), -0.001f);
+                left.localRotation = Quaternion.Euler(0f, 0f, wave * 6f);
+                right.localRotation = Quaternion.Euler(0f, 0f, wave * 6f);
+                left.localScale = Vector3.one * pop;
+                right.localScale = Vector3.one * pop;
+
+                // A small bob with the rhythm.
+                var bob = Mathf.Abs(wave) * 0.04f;
+                root.localPosition += new Vector3(0f, bob, 0f);
+                break;
+            }
+        }
+    }
+
+    // Places a hand with its thumb tip on the ear and leans it around that point.
+    private static void SetEarHand(Transform hand, Vector2 ear, float side, float lean, float sway, float pop)
+    {
+        var scale = new Vector3(side * pop * (0.85f + (0.15f * lean)), pop, 1f);
+        var rotation = Quaternion.Euler(0f, 0f, (-side * ((lean * 12f) + 6f)) + (sway * 3f));
+        var tip = rotation * new Vector3(ThumbTip.x * scale.x, ThumbTip.y * scale.y, 0f);
+        hand.localPosition = new Vector3(ear.x - tip.x, ear.y - tip.y, -0.001f);
+        hand.localRotation = rotation;
+        hand.localScale = scale;
     }
 
     private static void Place(SpriteRenderer renderer, EmotePart part, float z, float offsetX = 0f, float offsetY = 0f)

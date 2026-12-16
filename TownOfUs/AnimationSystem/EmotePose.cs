@@ -35,9 +35,8 @@ internal readonly record struct EmotePose(
         LilWindEmote.OrangeJustice => OrangeJusticePose.Sample(time),
         LilWindEmote.Griddy => GriddyPose.Sample(time),
         LilWindEmote.TakeTheL => TakeTheLPose.Sample(time),
-        LilWindEmote.Neymar => Neymar(time),
         LilWindEmote.Dab => Dab(time),
-        _ => SixSeven(time),
+        _ => throw new ArgumentOutOfRangeException(nameof(emote)),
     };
 
     private static float Ease(float from, float to, float t)
@@ -62,54 +61,6 @@ internal readonly record struct EmotePose(
         var hip = side < 0f ? -.38f : .36f;
         return new EmotePart(0f, 0f, side * kick, 1f, length)
             .Pin(hip, HipY, new Vector2(hip + shift, HipY + hop + lift));
-    }
-
-    private static EmotePose SixSeven(float t)
-    {
-        // Elbows lead the palms. Reverse the wrists slightly after the change of direction.
-        var beat = Tau * t / .60f;
-        var wave = MathF.Sin(beat);
-        var weight = MathF.Sin(beat - .38f);
-        var pop = Enter(t);
-        var body = Chest(5.5f * weight, .052f * MathF.Cos(beat * 2f - .5f));
-        EmotePart Palm(float side)
-        {
-            var rise = -side * wave;
-            var x = side * (1.04f + .15f * MathF.Cos(beat) * side + .06f * rise);
-            var y = -.07f + .46f * rise - .34f * (1f - pop);
-            var size = pop * (.91f + .08f * rise);
-            return new EmotePart(x, y, 13f * MathF.Sin(beat - .75f) - side * 4f, size, size);
-        }
-
-        return new EmotePose(body, new(0, 0), new(0, 0), Palm(-1f), Palm(1f));
-    }
-
-    private static EmotePose Neymar(float t)
-    {
-        var phase = Tau * t / .92f;
-        var sway = MathF.Sin(phase);
-        var body = Chest(8f * sway, .047f * MathF.Cos(2f * phase - .4f));
-        var pop = Enter(t);
-        var wiggle = MathF.Sin(phase * 3f - .42f);
-
-        // Both drawings have different thumb tips. Keep each planted on the moving head.
-        EmotePart Hand(float s, bool curled)
-        {
-            var ear = body.Point(-.03f + .52f * s, .48f);
-            var tilt = body.Angle + 8f * s + 14f * wiggle;
-            var width = -.88f * s * pop * (1f + .11f * s * wiggle);
-            return new EmotePart(0f, 0f, tilt, width, .92f * pop)
-                .Pin(curled ? .57f : .60f, -.16f, ear);
-        }
-
-        // The tongue trails the head, with its top edge fixed below the visor.
-        var outTime = Enter(t - .065f);
-        var stretch = 1.09f + .16f * MathF.Sin(2f * phase - 1f);
-        var tongue = new EmotePart(0f, 0f, -13f * MathF.Sin(phase - .68f), outTime, outTime * stretch)
-            .Pin(0f, .205f, body.Point(-.03f, -.01f));
-        var curled = wiggle > 0f;
-        return new EmotePose(body, new(0, 0), new(0, 0), Hand(-1f, curled), Hand(1f, !curled),
-            tongue, curled, !curled);
     }
 
     private static EmotePose Dab(float t)
