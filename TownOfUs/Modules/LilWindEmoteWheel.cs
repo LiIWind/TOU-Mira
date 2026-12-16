@@ -15,7 +15,7 @@ public static class LilWindEmoteWheel
     private const float OuterRadius = 2.1f;
     private const float InnerRadius = 0.6f;
     private const float IconRadius = (OuterRadius + InnerRadius) / 2f;
-    private const float IconScale = 0.32f;
+    private const float IconScale = 0.26f;
     private const int PixelsPerUnit = 100;
 
     private static readonly Dictionary<string, Sprite> Sprites = [];

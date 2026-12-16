@@ -13,6 +13,8 @@ namespace TownOfUs.Modules;
 public static class LilWindEmoteKeybinds
 {
     public static MiraKeybind Floss { get; } = new("Emote: Floss", KeyboardKeyCode.Alpha5);
+    public static MiraKeybind OrangeJustice { get; } = new("Emote: Orange Justice", KeyboardKeyCode.Alpha4);
+    public static MiraKeybind Twerk { get; } = new("Emote: Twerk", KeyboardKeyCode.Alpha3);
     public static MiraKeybind SixSeven { get; } = new("Emote: 67", KeyboardKeyCode.Alpha6);
     public static MiraKeybind Griddy { get; } = new("Emote: Griddy", KeyboardKeyCode.Alpha7);
     public static MiraKeybind TakeTheL { get; } = new("Emote: Take the L", KeyboardKeyCode.Alpha8);
@@ -31,6 +33,8 @@ public enum LilWindEmote : byte
     Neymar = 3,
     Dab = 4,
     Floss = 5,
+    OrangeJustice = 6,
+    Twerk = 7,
 }
 
 /// <summary>
@@ -50,6 +54,24 @@ public static class LilWindEmotes
     private static Sprite? _leftLeg;
     private static Sprite? _rightLeg;
     private static Sprite? _dabArm;
+
+    private static readonly LoadableAsset<Sprite> OrangeJusticeHands =
+        new LoadableResourceAsset($"{Path}.OrangeJusticeHands.png", TownOfUsPlugin.TouAssembly, Ppu);
+
+    private static readonly LoadableAsset<Sprite> OrangeJusticeIcon =
+        new LoadableResourceAsset($"{Path}.OrangeJusticeIcon.png", TownOfUsPlugin.TouAssembly, Ppu);
+
+    private static readonly LoadableAsset<Sprite> OrangeJusticeShine =
+        new LoadableResourceAsset($"{Path}.OrangeJusticeShine.png", TownOfUsPlugin.TouAssembly, Ppu);
+
+    private static readonly LoadableAsset<Sprite> TwerkFrames =
+        new LoadableResourceAsset($"{Path}.TwerkFrames.png", TownOfUsPlugin.TouAssembly, Ppu);
+
+    private static readonly LoadableAsset<Sprite> TwerkIcon =
+        new LoadableResourceAsset($"{Path}.TwerkIcon.png", TownOfUsPlugin.TouAssembly, Ppu);
+
+    private static readonly LoadableAsset<Sprite> TwerkShine =
+        new LoadableResourceAsset($"{Path}.TwerkShine.png", TownOfUsPlugin.TouAssembly, Ppu);
 
     private static readonly LoadableAsset<Sprite> FrontBody =
         new LoadableResourceAsset($"{Path}.EmoteFrontBody.png", TownOfUsPlugin.TouAssembly, Ppu);
@@ -115,7 +137,7 @@ public static class LilWindEmotes
 
     /// <summary>The emotes in the order of the wheel, clockwise from the top.</summary>
     public static readonly LilWindEmote[] All =
-        [LilWindEmote.SixSeven, LilWindEmote.Griddy, LilWindEmote.TakeTheL, LilWindEmote.Neymar, LilWindEmote.Dab, LilWindEmote.Floss];
+        [LilWindEmote.SixSeven, LilWindEmote.Griddy, LilWindEmote.TakeTheL, LilWindEmote.Neymar, LilWindEmote.Dab, LilWindEmote.Floss, LilWindEmote.OrangeJustice, LilWindEmote.Twerk];
 
     private static readonly LoadableAsset<Sprite> IconHighlight =
         new LoadableResourceAsset($"{Path}.EmoteIconHighlight.png", TownOfUsPlugin.TouAssembly, Ppu);
@@ -165,6 +187,8 @@ public static class LilWindEmotes
 
         _registered = true;
         LilWindEmoteKeybinds.Floss.OnActivate(() => TryStart(LilWindEmote.Floss));
+        LilWindEmoteKeybinds.OrangeJustice.OnActivate(() => TryStart(LilWindEmote.OrangeJustice));
+        LilWindEmoteKeybinds.Twerk.OnActivate(() => TryStart(LilWindEmote.Twerk));
         LilWindEmoteKeybinds.SixSeven.OnActivate(() => TryStart(LilWindEmote.SixSeven));
         LilWindEmoteKeybinds.Griddy.OnActivate(() => TryStart(LilWindEmote.Griddy));
         LilWindEmoteKeybinds.TakeTheL.OnActivate(() => TryStart(LilWindEmote.TakeTheL));
@@ -188,6 +212,8 @@ public static class LilWindEmotes
         LilWindEmote.Griddy => "Griddy",
         LilWindEmote.TakeTheL => "Take the L",
         LilWindEmote.Neymar => "Neymar",
+        LilWindEmote.OrangeJustice => "Orange Justice",
+        LilWindEmote.Twerk => "Twerk",
         LilWindEmote.Dab => "Dab",
         LilWindEmote.Floss => "Floss",
         _ => emote.ToString(),
@@ -203,6 +229,8 @@ public static class LilWindEmotes
         LilWindEmote.TakeTheL => (IconTakeTheL.LoadAsset(), IconTakeTheLHighlight.LoadAsset(), null),
         LilWindEmote.Neymar => (IconNeymar.LoadAsset(), IconNeymarTongue.LoadAsset(), null),
         LilWindEmote.Floss => (FlossIcon.LoadAsset(), FlossShine.LoadAsset(), null),
+        LilWindEmote.OrangeJustice => (OrangeJusticeIcon.LoadAsset(), OrangeJusticeShine.LoadAsset(), null),
+        LilWindEmote.Twerk => (TwerkIcon.LoadAsset(), TwerkShine.LoadAsset(), null),
         LilWindEmote.Dab => (IconDab.LoadAsset(), IconDabHighlight.LoadAsset(), null),
         _ => (IconSixSeven.LoadAsset(), IconHighlight.LoadAsset(), null),
     };
@@ -431,7 +459,7 @@ public static class LilWindEmotes
         try
         {
             // Use the same art for the world and the masked portraits. Resolve all sprites once per dance.
-            var side = emote is LilWindEmote.Griddy or LilWindEmote.TakeTheL or LilWindEmote.Floss;
+            var side = emote is LilWindEmote.Griddy or LilWindEmote.TakeTheL or LilWindEmote.Floss or LilWindEmote.OrangeJustice;
             var (left, right, altLeft, altRight) = HandSprites(emote);
             var body = NewRenderer("Body", root.transform, side ? SideBody.LoadAsset() :
                 Slice(ref _chest, FrontBody, new Rect(0, 55, 232, 201)));
@@ -471,6 +499,16 @@ public static class LilWindEmotes
             }
 
             var fingers = 0;
+            // The rear view has its own outline, including the legs and backpack.
+            var rearView = emote == LilWindEmote.Twerk;
+            if (rearView)
+            {
+                foreach (var renderer in renderers)
+                {
+                    renderer.enabled = renderer == body;
+                }
+            }
+
             var wasLeftAlternate = false;
             var wasRightAlternate = false;
             var time = 0f;
@@ -521,6 +559,18 @@ public static class LilWindEmotes
                 var parentScale = parent.lossyScale;
                 root.transform.localScale = new Vector3(facing * scale / parentScale.x, scale / parentScale.y, 1f);
 
+                if (rearView)
+                {
+                    body.sprite = TwerkFrame(time);
+                    body.flipX = bodySprite.flipX;
+                    body.sharedMaterial = bodySprite.sharedMaterial;
+                    body.gameObject.layer = bodySprite.gameObject.layer;
+                    body.color = bodySprite.color.SetAlpha(alpha);
+                    time += Time.deltaTime;
+                    yield return null;
+                    continue;
+                }
+
                 var pose = EmotePose.Sample(emote, time);
                 // Only the front-facing layers have cropped pivots.
                 Place(body, pose.Body, 0f, 0f, side ? 0f : .275f);
@@ -533,7 +583,12 @@ public static class LilWindEmotes
                 if (outfit != null)
                 {
                     handZ = outfit.Follow(root.transform, scale, facing, alpha, leftHand, rightHand, pose);
-                    if (pose.Fingers != fingers)
+                    if (emote == LilWindEmote.OrangeJustice && pose.Fingers != fingers)
+                    {
+                        fingers = pose.Fingers;
+                        leftHand.sprite = rightHand.sprite = OrangeHand(fingers);
+                    }
+                    else if (emote == LilWindEmote.Griddy && pose.Fingers != fingers)
                     {
                         fingers = pose.Fingers;
                         leftHand.sprite = NearHands[fingers];
@@ -618,6 +673,20 @@ public static class LilWindEmotes
         return player.AmOwner;
     }
 
+    private static readonly Sprite?[] OrangeFrames = new Sprite?[3];
+
+    private static Sprite OrangeHand(int index) =>
+        Slice(ref OrangeFrames[index], OrangeJusticeHands, new Rect(index * 96, 0, 96, 96));
+
+    private static readonly Sprite?[] RearFrames = new Sprite?[24];
+
+    private static Sprite TwerkFrame(float time)
+    {
+        // The reference repeats after 23 ticks at 60 Hz. The atlas is packed top to bottom.
+        var index = (int)(time * (60f * RearFrames.Length / 23f)) % RearFrames.Length;
+        return Slice(ref RearFrames[index], TwerkFrames, new Rect(index % 6 * 256, (3 - index / 6) * 256, 256, 256));
+    }
+
     // The nine rows bridging the legs move with the chest. Letting them rotate with a
     // kicking leg exposes a black tab under the body. Each slice reuses its source texture.
     private static Sprite Slice(ref Sprite? cached, LoadableAsset<Sprite> art, Rect rect)
@@ -640,6 +709,7 @@ public static class LilWindEmotes
             LilWindEmote.Neymar => (TauntHandA.LoadAsset(), TauntHandA.LoadAsset(),
                 TauntHandB.LoadAsset(), TauntHandB.LoadAsset()),
             LilWindEmote.Floss => (FlossFist.LoadAsset(), FlossFist.LoadAsset(), null, null),
+            LilWindEmote.OrangeJustice => (OrangeHand(0), OrangeHand(0), null, null),
             LilWindEmote.Dab => (DabArm(), DabArm(), null, null),
             _ => (HandLeft.LoadAsset(), HandRight.LoadAsset(), null, null),
         };

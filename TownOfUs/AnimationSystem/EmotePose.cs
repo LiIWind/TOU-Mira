@@ -32,6 +32,7 @@ internal readonly record struct EmotePose(
     internal static EmotePose Sample(LilWindEmote emote, float time) => emote switch
     {
         LilWindEmote.Floss => FlossPose.Sample(time),
+        LilWindEmote.OrangeJustice => OrangeJusticePose.Sample(time),
         LilWindEmote.Griddy => GriddyPose.Sample(time),
         LilWindEmote.TakeTheL => TakeTheLPose.Sample(time),
         LilWindEmote.Neymar => Neymar(time),
