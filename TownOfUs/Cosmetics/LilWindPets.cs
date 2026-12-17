@@ -3,9 +3,8 @@ using CorsacCosmetics.Cosmetics.AssetReaders;
 using CorsacCosmetics.Cosmetics.Pets;
 using CorsacCosmetics.Cosmetics.Sources;
 using HarmonyLib;
-using MiraAPI.Utilities.Assets;
 using Reactor.Utilities.Extensions;
-using TownOfUs.Assets;
+using TownOfUs.AnimationSystem;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
@@ -26,7 +25,7 @@ public static class LilWindPets
 
     // BodyHeight: the height of the body in the world. Drop: how far down the picture goes, so the feet stand on the
     // shadow the game draws under the bundle pet.
-    // HandFrames: how many hand_N.png frames replace the player's petting hand for this pet (0 keeps the usual hand).
+    // HandFrames: how many hand_N.png frames replace the player's petting hand for this pet.
     private sealed record PetDefinition(string Id, string Name, string Template, float BodyHeight, float Drop,
         int HandFrames = 0)
     {
@@ -46,12 +45,16 @@ public static class LilWindPets
         new("petted", 4, 8f, true),
     ];
 
+    private static readonly PetDefinition Ronaldo = new("Ronaldo", MiraLocaleManager.Get("LilWindPetRonaldo"),
+        "BlackMinipostorPet.prefab", 0.43f, 0.323f);
+
     private static readonly PetDefinition[] Pets =
     [
         new("CuffedCrewmate", "Zakuty Crewmate", "BlackMinipostorPet.prefab", 0.37f, 0.323f),
         // Taller than the crewmate pet because the height includes the hat. Petting it throws a coin at it instead of
         // the usual stroke.
         new("Rabbi", "Rabin", "BlackMinipostorPet.prefab", 0.46f, 0.323f, HandFrames: 6),
+        Ronaldo,
     ];
 
     private static readonly Dictionary<string, PetDefinition> ByTemplateName = [];
@@ -141,6 +144,39 @@ public static class LilWindPets
             return;
         }
 
+        if (pet == Ronaldo)
+        {
+            // Two banks of 18 poses. Only the shirt number is pre-flipped in the second bank.
+            var sheet = SpriteTools.LoadTextureFromResourcePath($"{Path}.{pet.Id}.Player.png", TownOfUsPlugin.TouAssembly);
+            sheet.hideFlags = HideFlags.HideAndDontSave;
+            var pivot = new Vector2(.5f, (FeetPixels + pet.Drop / scale * pixelsPerUnit) / 196f);
+            var start = 0;
+            foreach (var anim in Anims)
+            {
+                if (anim.Name == "petted")
+                {
+                    // The kick and pool have their own clock. Show idle if the short pet clip outlasts the hand.
+                    pet.Frames[anim.Name] = pet.Frames["idle"];
+                    continue;
+                }
+
+                var sprites = new Sprite[anim.Count * 2];
+                for (var i = 0; i < sprites.Length; i++)
+                {
+                    var frame = start + i % anim.Count + (i >= anim.Count ? 18 : 0);
+                    var rect = new Rect(frame % 6 * 216, (5 - frame / 6) * 196, 216, 196);
+                    var sprite = Sprite.Create(sheet, rect, pivot, pixelsPerUnit, 0, SpriteMeshType.FullRect);
+                    sprite.hideFlags = HideFlags.HideAndDontSave;
+                    sprites[i] = sprite;
+                }
+
+                pet.Frames[anim.Name] = sprites;
+                start += anim.Count;
+            }
+
+            return;
+        }
+
         foreach (var anim in Anims)
         {
             var frames = new Sprite[anim.Count];
@@ -189,7 +225,7 @@ public static class LilWindPets
             return;
         }
 
-        if (pet.HandFrames > 0)
+        if (pet.HandFrames > 0 || (pet == Ronaldo && (__instance.beingPet || Hands.Count > 0)))
         {
             TrackPettingHands(__instance, pet);
         }
@@ -222,7 +258,12 @@ public static class LilWindPets
         var info = Anims.First(x => x.Name == anim);
         var frames = pet.Frames[anim];
         var index = Mathf.FloorToInt((Time.time - state.Start) * info.Fps);
-        index = info.Loop ? index % frames.Length : Mathf.Min(index, frames.Length - 1);
+        index = info.Loop ? index % info.Count : Mathf.Min(index, info.Count - 1);
+        if (pet == Ronaldo && (main.flipX ^ (main.transform.lossyScale.x < 0f)))
+        {
+            index += info.Count;
+        }
+
         main.sprite = frames[index];
 
         // The bundle pet may have more parts; only our picture is shown.
@@ -259,6 +300,7 @@ public static class LilWindPets
         public PetDefinition Pet { get; } = pet;
         public float Start { get; } = start;
         public SpriteRenderer? Overlay { get; set; }
+        public RonaldoDive? Dive { get; init; }
     }
 
     private static readonly Dictionary<IntPtr, HandState> Hands = [];
@@ -270,7 +312,18 @@ public static class LilWindPets
     {
         Restore(__instance);
         var definition = pet ? Find(pet) : null;
-        if (definition is { HandFrames: > 0 })
+        if (definition == Ronaldo)
+        {
+            // Start with the hand. The pet's own clip starts six frames later and ends before the splash.
+            if (!Hands.Values.Any(state => state.Dive?.Pet == pet))
+            {
+                Hands[__instance.Pointer] = new HandState(__instance, Ronaldo, Time.time)
+                {
+                    Dive = new RonaldoDive(pet, Ronaldo.Drop),
+                };
+            }
+        }
+        else if (definition is { HandFrames: > 0 })
         {
             Hands[__instance.Pointer] = new HandState(__instance, definition, Time.time);
         }
@@ -279,6 +332,18 @@ public static class LilWindPets
     [HarmonyPatch(typeof(PlayerPettingHand), nameof(PlayerPettingHand.StopPetting))]
     [HarmonyPostfix]
     public static void StopPettingPostfix(PlayerPettingHand __instance) => Restore(__instance);
+
+    // Release the player's renderers before another animation captures their visibility.
+    internal static void StopDive(PlayerControl player)
+    {
+        foreach (var state in Hands.Values)
+        {
+            if (state.Dive is { Finished: false } dive && dive.Pet && dive.Pet.TargetPlayer == player)
+            {
+                dive.Dispose();
+            }
+        }
+    }
 
     // After the game's hand animation has set its own picture for this frame. The hand that started petting is used
     // as it is: a player has more than one (one on the cosmetics, one on the body).
@@ -305,6 +370,7 @@ public static class LilWindPets
         var hand = state.Hand;
         if (!hand)
         {
+            state.Dive?.Dispose();
             Hands.Remove(state.Hand.Pointer);
             return;
         }
@@ -313,6 +379,25 @@ public static class LilWindPets
         if (!renderer || !hand.gameObject.activeInHierarchy)
         {
             Restore(hand);
+            return;
+        }
+
+        if (state.Dive is { } dive)
+        {
+            // Hold the finished state until the hand stops so the fallback cannot restart the kick.
+            try
+            {
+                if (!dive.Finished && !dive.Update(hand, Time.time - state.Start))
+                {
+                    dive.Dispose();
+                }
+            }
+            catch (Exception e)
+            {
+                dive.Dispose();
+                Warning($"Could not play the Ronaldo dive: {e}");
+            }
+
             return;
         }
 
@@ -380,10 +465,9 @@ public static class LilWindPets
             var known = Hands.TryGetValue(hand!.Pointer, out var state) && state.Pet == definition;
             if (pet.beingPet && hand.gameObject.activeInHierarchy && !known)
             {
-                Restore(hand);
-                Hands[hand.Pointer] = new HandState(hand, definition, Time.time);
+                StartPetPostfix(hand, pet);
             }
-            else if (!pet.beingPet && known)
+            else if (!pet.beingPet && known && (state!.Dive == null || !player.petting))
             {
                 Restore(hand);
             }
@@ -397,6 +481,7 @@ public static class LilWindPets
             return;
         }
 
+        state.Dive?.Dispose();
         if (state.Overlay)
         {
             state.Overlay!.gameObject.Destroy();

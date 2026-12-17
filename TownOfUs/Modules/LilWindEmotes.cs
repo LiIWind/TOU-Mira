@@ -4,6 +4,7 @@ using Reactor.Networking.Attributes;
 using Reactor.Utilities;
 using Rewired;
 using TownOfUs.AnimationSystem;
+using TownOfUs.Cosmetics;
 using TownOfUs.Modules.ControlSystem;
 using UnityEngine;
 
@@ -112,13 +113,13 @@ public static class LilWindEmotes
     private static readonly LoadableAsset<Sprite> FlossShine =
         new LoadableResourceAsset($"{Path}.FlossShine.png", TownOfUsPlugin.TouAssembly, Ppu);
 
-    private static readonly LoadableAsset<Sprite> SideBody =
+    internal static readonly LoadableAsset<Sprite> SideBody =
         new LoadableResourceAsset($"{Path}.GriddyBody.png", TownOfUsPlugin.TouAssembly, Ppu);
 
-    private static readonly LoadableAsset<Sprite> SideGloss =
+    internal static readonly LoadableAsset<Sprite> SideGloss =
         new LoadableResourceAsset($"{Path}.GriddyGloss.png", TownOfUsPlugin.TouAssembly, Ppu);
 
-    private static readonly LoadableAsset<Sprite> TakeLLeg =
+    internal static readonly LoadableAsset<Sprite> TakeLLeg =
         new LoadableResourceAsset($"{Path}.TakeLLeg.png", TownOfUsPlugin.TouAssembly, Ppu);
 
     private static readonly LoadableAsset<Sprite> SideLeg =
@@ -421,6 +422,7 @@ public static class LilWindEmotes
             return;
         }
 
+        LilWindPets.StopDive(player);
         StopRequested.Remove(player.PlayerId);
         Running.Add(player.PlayerId);
         Current[player.PlayerId] = emote;
@@ -764,11 +766,13 @@ public static class LilWindEmotes
         return cached!;
     }
 
+    internal static Sprite TakeLFist => Slice(ref _takeLFist, TakeLHands, new Rect(0, 128, 128, 128));
+
     private static (Sprite Left, Sprite Right, Sprite? AltLeft, Sprite? AltRight) HandSprites(LilWindEmote emote) =>
         emote switch
         {
             LilWindEmote.Griddy => GriddyHandSprites(),
-            LilWindEmote.TakeTheL => (Slice(ref _takeLFist, TakeLHands, new Rect(0, 128, 128, 128)),
+            LilWindEmote.TakeTheL => (TakeLFist,
                 Slice(ref _takeLSign, TakeLHands, new Rect(0, 0, 128, 128)), null, null),
             LilWindEmote.Neymar => (TauntHandA.LoadAsset(), TauntHandB.LoadAsset(), null, null),
             LilWindEmote.Floss => (FlossFist.LoadAsset(), FlossFist.LoadAsset(), null, null),
@@ -889,7 +893,7 @@ public static class LilWindEmotes
         hand.localScale = scale;
     }
 
-    private static void Place(SpriteRenderer renderer, EmotePart part, float z, float offsetX = 0f, float offsetY = 0f)
+    internal static void Place(SpriteRenderer renderer, EmotePart part, float z, float offsetX = 0f, float offsetY = 0f)
     {
         var transform = renderer.transform;
         var center = part.Point(offsetX, offsetY);
@@ -898,7 +902,7 @@ public static class LilWindEmotes
         transform.localScale = new Vector3(part.Width, part.Height, 1f);
     }
 
-    private static SpriteRenderer NewRenderer(string name, Transform parent, Sprite sprite)
+    internal static SpriteRenderer NewRenderer(string name, Transform parent, Sprite sprite)
     {
         var go = new GameObject(name);
         go.transform.SetParent(parent, false);
