@@ -1,5 +1,6 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <resources>
+  <string name="LilWindPetRonaldo">Cristiano Ronaldo</string>
   <string name="ReverseSkeldMapName">dlekS</string>
   <string name="ReverseSkeldMapTooltip">ehT dlekS: the medium-sized ship you know and (maybe) love, but flipped!</string>
   <string name="DiscordServer">Discord Server</string>

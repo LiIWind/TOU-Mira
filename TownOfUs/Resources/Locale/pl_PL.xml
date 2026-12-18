@@ -1,5 +1,6 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <resources>
+  <string name="LilWindPetRonaldo">Cristiano Ronaldo</string>
   <string name="FoolsMode">Tryb Prima Aprilis</string>
   <string name="SeparateChatBubbles">Rozdzielone Dymki Czatu</string>
   <string name="ColorPlayerName">Kolorowa Nazwa Gracza</string>
