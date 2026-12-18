@@ -56,7 +56,7 @@ public static class LilWindVersionCheck
             return;
         }
 
-        // Peers may predate our join. Only a received mod list can establish a mismatch.
+        // A peer who joined before us may never have sent us its mod list.
         foreach (var player in PlayerControl.AllPlayerControls.ToArray())
         {
             if (!player || player.AmOwner || player.OwnerId < 0 || (player.Data && player.Data.Disconnected))
@@ -64,11 +64,32 @@ public static class LilWindVersionCheck
                 continue;
             }
 
-            if (Versions.TryGetValue(player.OwnerId, out var saved) && saved.NetId == player.NetId && player.Data)
+            if (player.Data && Versions.TryGetValue(player.OwnerId, out var saved) && saved.NetId == player.NetId)
             {
                 CheckAndKick(player, saved.Version);
             }
+            else
+            {
+                Coroutines.Start(CoCheckUnknownPeer(LobbyBehaviour.Instance, player, player.OwnerId, player.NetId));
+            }
         }
+    }
+
+    private static IEnumerator CoCheckUnknownPeer(LobbyBehaviour lobby, PlayerControl player, int ownerId, uint netId)
+    {
+        // Allow peers to observe the new host and resend their mod lists first.
+        yield return new WaitForSeconds(2f);
+        if (!lobby || lobby != LobbyBehaviour.Instance || !AmongUsClient.Instance || !AmongUsClient.Instance.AmHost ||
+            !PlayerControl.LocalPlayer || !player || player.AmOwner || player.OwnerId != ownerId ||
+            player.NetId != netId || !player.Data || player.Data.Disconnected ||
+            (Versions.TryGetValue(ownerId, out var saved) && saved.NetId == netId))
+        {
+            yield break;
+        }
+
+        // Older builds already compare this message locally, even if they never resend a mod list.
+        // Silence alone must never start a kick.
+        RpcLilWindVersionMismatch(PlayerControl.LocalPlayer, player.PlayerId, TownOfUsPlugin.LilWindVersion);
     }
 
     /// <summary>
@@ -128,7 +149,7 @@ public static class LilWindVersionCheck
             return;
         }
 
-        if (hostVersion == TownOfUsPlugin.LilWindVersion)
+        if (string.IsNullOrWhiteSpace(hostVersion) || hostVersion == TownOfUsPlugin.LilWindVersion)
         {
             return;
         }
