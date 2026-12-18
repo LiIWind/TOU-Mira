@@ -23,37 +23,34 @@ public static class PelicanEvents
     [RegisterEvent]
     public static void StartMeetingEventHandler(StartMeetingEvent @event)
     {
-        if (!PlayerControl.LocalPlayer || !PlayerControl.LocalPlayer.IsHost())
-        {
-            return;
-        }
-
-        if (ModifierUtils.GetActiveModifiers<PelicanSwallowedModifier>().Any())
-        {
-            Coroutines.Start(CoKillSwallowedInMeeting());
-        }
+        Coroutines.Start(CoKillSwallowedInMeeting(@event.MeetingHud));
     }
 
-    private static IEnumerator CoKillSwallowedInMeeting()
+    private static IEnumerator CoKillSwallowedInMeeting(MeetingHud meeting)
     {
         yield return new WaitForSeconds(4.5f);
 
-        if (!MeetingHud.Instance)
+        // A swallow sent just before the meeting can arrive after the intro, even if the belly was empty.
+        var sent = new HashSet<byte>();
+        while (meeting && MeetingHud.Instance == meeting)
         {
-            yield break;
-        }
-
-        foreach (var swallowed in ModifierUtils.GetActiveModifiers<PelicanSwallowedModifier>().ToList())
-        {
-            var victim = swallowed.Player;
-            var pelican = swallowed.Pelican;
-            if (!victim || victim.HasDied() || !pelican)
+            if (PlayerControl.LocalPlayer && PlayerControl.LocalPlayer.IsHost())
             {
-                continue;
+                foreach (var swallowed in ModifierUtils.GetActiveModifiers<PelicanSwallowedModifier>().ToList())
+                {
+                    var victim = swallowed.Player;
+                    var pelican = swallowed.Pelican;
+                    if (!victim || victim.HasDied() || !pelican || !sent.Add(victim.PlayerId))
+                    {
+                        continue;
+                    }
+
+                    pelican!.RpcMeetingMurder(victim, MeetingAnimation.PlayerNameplateAnimation,
+                        CustomTouMurderRpcs.GetRandomMeetingAnim(DeathAnimType.Nameplate), causeOfDeath: "Swallowed");
+                }
             }
 
-            pelican!.RpcMeetingMurder(victim, MeetingAnimation.PlayerNameplateAnimation,
-                CustomTouMurderRpcs.GetRandomMeetingAnim(DeathAnimType.Nameplate), causeOfDeath: "Swallowed");
+            yield return new WaitForSeconds(0.25f);
         }
     }
 

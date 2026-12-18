@@ -28,7 +28,7 @@ public sealed class WatchButton : TownOfUsRoleButton<LookoutRole>, ILegacyCapabl
     // The cooldown and a use are only spent once a player is picked; closing the menu costs nothing.
     public override void ClickHandler()
     {
-        if (!CanUse())
+        if (!CanClick())
         {
             return;
         }
@@ -52,7 +52,8 @@ public sealed class WatchButton : TownOfUsRoleButton<LookoutRole>, ILegacyCapabl
             plr =>
             {
                 playerMenu.ForceClose();
-                if (plr == null || !CanStillWatch())
+                if (!plr || !plr.Data || plr.Data.Disconnected || plr.HasDied() || !CanStillWatch() ||
+                    Timer > 0f || (LimitedUses && UsesLeft <= 0))
                 {
                     return;
                 }

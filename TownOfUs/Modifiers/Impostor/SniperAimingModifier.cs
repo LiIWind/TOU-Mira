@@ -75,7 +75,8 @@ public sealed class SniperAimingModifier : TimedModifier
     }
 
     // Swallowed by a Pelican, frozen or otherwise unable to use abilities.
-    private bool Disabled => Player.HasModifier<DisabledModifier>(x => !x.CanUseAbilities);
+    private bool Disabled => Player.killTimer > 0f || CustomButtonSingleton<SniperAimButton>.Instance.Timer > 0f ||
+                             Player.HasModifier<DisabledModifier>(x => !x.CanUseAbilities);
 
     public void Fire()
     {

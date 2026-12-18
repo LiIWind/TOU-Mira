@@ -23,6 +23,7 @@ namespace TownOfUs.Roles.Crewmate;
 public sealed class VigilanteRole(IntPtr cppPtr) : CrewmateRole(cppPtr), ITouCrewRole, IWikiDiscoverable, IDoomable
 {
     private MeetingMenu meetingMenu;
+    private bool _guessPending;
 
     public int MaxKills { get; set; }
     public int SafeShotsLeft { get; set; }
@@ -95,6 +96,7 @@ public sealed class VigilanteRole(IntPtr cppPtr) : CrewmateRole(cppPtr), ITouCre
     public override void OnMeetingStart()
     {
         RoleBehaviourStubs.OnMeetingStart(this);
+        _guessPending = false;
 
         var meeting = MeetingHud.Instance;
         if (Player.AmOwner && meeting != null)
@@ -125,9 +127,24 @@ public sealed class VigilanteRole(IntPtr cppPtr) : CrewmateRole(cppPtr), ITouCre
         }
     }
 
+    internal void ResolveGuess(bool succeeded)
+    {
+        _guessPending = false;
+        if (!succeeded)
+        {
+            return;
+        }
+
+        MaxKills = Math.Max(0, MaxKills - 1);
+        if (Player.AmOwner && MaxKills == 0)
+        {
+            meetingMenu?.HideButtons();
+        }
+    }
+
     public void ClickGuess(PlayerVoteArea voteArea, MeetingHud meetingHud)
     {
-        if (meetingHud.state == MeetingHud.MeetingStates.Discussion)
+        if (_guessPending || MaxKills <= 0 || meetingHud.state == MeetingHud.MeetingStates.Discussion)
         {
             return;
         }
@@ -160,7 +177,7 @@ public sealed class VigilanteRole(IntPtr cppPtr) : CrewmateRole(cppPtr), ITouCre
                     _ => role.Role == cachedMod.CachedRole.Role || role.Role == realRole.Role,
                 };
             }
-            var victim = pickVictim ? player : Player;
+            var victim = ChooseVictim(pickVictim);
 
             if (ClickHandler(victim) && victim == Player)
             {
@@ -171,7 +188,7 @@ public sealed class VigilanteRole(IntPtr cppPtr) : CrewmateRole(cppPtr), ITouCre
         void ClickModifierHandle(BaseModifier modifier)
         {
             var pickVictim = player.HasModifier(modifier.TypeId);
-            var victim = pickVictim ? player : Player;
+            var victim = ChooseVictim(pickVictim);
 
             if (ClickHandler(victim) && victim == Player)
             {
@@ -179,10 +196,19 @@ public sealed class VigilanteRole(IntPtr cppPtr) : CrewmateRole(cppPtr), ITouCre
             }
         }
 
+        PlayerControl ChooseVictim(bool correct) =>
+            correct && (!Player.IsEvilCrew() || player.IsTrueCrew()) ? player : Player;
+
         bool ClickHandler(PlayerControl victim)
         {
-            if (!OptionGroupSingleton<VigilanteOptions>.Instance.VigilanteMultiKill || MaxKills == 0 ||
-                victim == Player)
+            if (_guessPending || MaxKills <= 0 || Player.HasDied() || !player || player.HasDied() ||
+                !meetingHud || meetingHud != MeetingHud.Instance)
+            {
+                shapeMenu.Close();
+                return false;
+            }
+
+            if (!OptionGroupSingleton<VigilanteOptions>.Instance.VigilanteMultiKill || victim == Player)
             {
                 meetingMenu.HideButtons();
             }
@@ -214,6 +240,7 @@ public sealed class VigilanteRole(IntPtr cppPtr) : CrewmateRole(cppPtr), ITouCre
                 return false;
             }
 
+            _guessPending = true;
             Player.RpcMeetingMurder(victim, MeetingAnimation.PlayerNameplateAnimation, CustomTouMurderRpcs.GetRandomMeetingAnim(DeathAnimType.Nameplate),
                 causeOfDeath: victim != Player ? "Guess" : "Misguess");
 

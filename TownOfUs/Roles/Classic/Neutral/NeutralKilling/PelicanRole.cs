@@ -9,6 +9,7 @@ using MiraAPI.Patches.Stubs;
 using MiraAPI.Roles;
 using Reactor.Networking.Attributes;
 using TownOfUs.Modifiers.Neutral;
+using TownOfUs.Modules;
 using TownOfUs.Networking;
 using TownOfUs.Options.Roles.Neutral;
 using UnityEngine;
@@ -216,6 +217,9 @@ public sealed class PelicanRole(IntPtr cppPtr)
             return;
         }
 
+        // Every observer receives the swallow, but only the participants play the animation.
+        LilWindEmotes.StopLocal(pelican);
+        LilWindEmotes.StopLocal(target);
         target.AddModifier<PelicanSwallowedModifier>(pelican.PlayerId);
 
         if (pelican.AmOwner || target.AmOwner)

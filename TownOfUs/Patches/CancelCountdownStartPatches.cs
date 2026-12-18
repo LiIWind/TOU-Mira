@@ -50,7 +50,7 @@ internal static class CancelCountdownStart
         CancelStartButton.OnClick = new Button.ButtonClickedEvent();
         CancelStartButton.OnClick.AddListener((UnityAction)(() =>
         {
-            if (__instance.countDownTimer < 4f)
+            if (AmongUsClient.Instance.AmHost && __instance.startState == GameStartManager.StartingStates.Countdown)
             {
                 // Otherwise the countdown after a draft would start again.
                 DraftApplier.Clear();

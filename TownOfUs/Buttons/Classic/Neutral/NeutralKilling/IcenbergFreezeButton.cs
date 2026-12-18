@@ -22,7 +22,7 @@ public sealed class IcenbergFreezeButton : TownOfUsRoleButton<IcenbergRole>
     // The cooldown starts only once a player is picked; closing the menu costs nothing.
     public override void ClickHandler()
     {
-        if (!CanUse())
+        if (!CanClick())
         {
             return;
         }
@@ -45,7 +45,7 @@ public sealed class IcenbergFreezeButton : TownOfUsRoleButton<IcenbergRole>
             plr =>
             {
                 playerMenu.ForceClose();
-                if (plr == null || !CanStillFreeze())
+                if (plr == null || !CanStillFreeze() || Timer > 0f || !IcenbergRole.ShownInMenu(plr))
                 {
                     return;
                 }

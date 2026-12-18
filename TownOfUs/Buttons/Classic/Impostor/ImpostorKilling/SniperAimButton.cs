@@ -32,7 +32,8 @@ public sealed class SniperAimButton : TownOfUsRoleButton<SniperRole>
             return;
         }
 
-        if (!CanUse() || PlayerControl.LocalPlayer.inVent || Role is not { BulletsLeft: > 0 })
+        if (!CanClick() || PlayerControl.LocalPlayer.inVent || PlayerControl.LocalPlayer.killTimer > 0f ||
+            Role is not { BulletsLeft: > 0 })
         {
             return;
         }

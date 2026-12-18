@@ -430,7 +430,16 @@ public static class LilWindEmotes
     [MethodRpc((uint)TownOfUsRpc.LilWindEmoteStop)]
     public static void RpcStopEmote(PlayerControl player)
     {
-        if (player && IsEmoting(player))
+        if (player)
+        {
+            StopLocal(player);
+        }
+    }
+
+    internal static void StopLocal(PlayerControl player)
+    {
+        Pending.Remove(player.PlayerId);
+        if (IsEmoting(player))
         {
             StopRequested.Add(player.PlayerId);
         }

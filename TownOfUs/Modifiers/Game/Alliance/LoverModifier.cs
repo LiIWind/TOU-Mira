@@ -93,65 +93,40 @@ public sealed class LoverModifier : AllianceGameModifier, IWikiDiscoverable, IAs
             var impTargetPercent = (int)loveOpt.LovingImpPercent;
 
             var players = PlayerControl.AllPlayerControls.ToArray()
-                .Where(x => !x.HasDied() && !x.HasModifier<ExecutionerTargetModifier>() &&
+                .Where(x => x && x.Data && !x.Data.Disconnected && !x.HasDied() && !x.HasModifier<ExecutionerTargetModifier>() &&
                             !x.HasModifier<AllianceGameModifier>() &&
                             !SpectatorRole.TrackedSpectators.Contains(x.Data.PlayerName) &&
                             (x.Data.Role is not IUnlovable unlovable || !unlovable.IsUnlovable) && (loveOpt.NeutralLovers || !x.IsNeutral())).ToList();
-            players.Shuffle();
-
-            Random rndIndex1 = new();
-            var randomLover = players[rndIndex1.Next(0, players.Count)];
-            players.Remove(randomLover);
-
-            var crewmates = new List<PlayerControl>();
-            var impostors = new List<PlayerControl>();
-
-            foreach (var player in players.SelectMany(_ => players))
+            if (players.Count < 2)
             {
-                if (player.IsImpostor() || (player.Is(RoleAlignment.NeutralKilling) &&
-                                            loveOpt.NeutralLovers))
-                {
-                    impostors.Add(player);
-                }
-                else if (player.Is(ModdedRoleTeams.Crewmate) ||
-                         ((player.Is(RoleAlignment.NeutralBenign) || player.Is(RoleAlignment.NeutralEvil) || player.Is(RoleAlignment.NeutralOutlier)) &&
-                          loveOpt.NeutralLovers))
-                {
-                    crewmates.Add(player);
-                }
-            }
-
-            if (crewmates.Count < 2 || impostors.Count < 1)
-            {
-                Error("Not enough players to select lovers");
                 return;
             }
 
-            if (randomLover.IsImpostor())
+            var randomLover = players[rnd.Next(players.Count)];
+            var partner = PickPartner(randomLover, players, impTargetPercent);
+            if (partner)
             {
-                impostors = impostors.Where(player => !player.IsImpostor()).ToList();
-                players = players.Where(player => !player.IsImpostor()).ToList();
+                RpcSetOtherLover(randomLover, partner!);
             }
-
-            if (impTargetPercent > 0f)
-            {
-                Random rnd2 = new();
-                var chance2 = rnd2.Next(0, 100);
-
-                if (chance2 < impTargetPercent)
-                {
-                    players = impostors;
-                }
-            }
-            else
-            {
-                players = crewmates;
-            }
-
-            Random rndIndex = new();
-            var randomTarget = players[rndIndex.Next(0, players.Count)];
-            RpcSetOtherLover(randomLover, randomTarget);
         }
+    }
+
+    private static PlayerControl? PickPartner(PlayerControl first, List<PlayerControl> players, int killerChance)
+    {
+        var allowNeutrals = OptionGroupSingleton<LoversOptions>.Instance.NeutralLovers;
+        var eligible = players.Where(p => p != first && !p.Data.Disconnected &&
+            (!first.IsImpostor() || !p.IsImpostor()) && (allowNeutrals || !p.IsNeutral())).ToList();
+        var killers = eligible.Where(p => p.IsImpostor() || p.Is(RoleAlignment.NeutralKilling)).ToList();
+        if (killerChance == 0)
+        {
+            eligible = eligible.Except(killers).ToList();
+        }
+        else if (killers.Count > 0 && Random.Shared.Next(100) < killerChance)
+        {
+            eligible = killers;
+        }
+
+        return eligible.Count == 0 ? null : eligible[Random.Shared.Next(eligible.Count)];
     }
 
     public List<CustomButtonWikiDescription> Abilities { get; } = [];
@@ -194,53 +169,13 @@ public sealed class LoverModifier : AllianceGameModifier, IWikiDiscoverable, IAs
         var players = PlayerControl.AllPlayerControls.ToArray()
             .Where(x => !x.HasDied() && !x.HasModifier<ExecutionerTargetModifier>() &&
                         (x.Data.Role is not IUnlovable unlovable || !unlovable.IsUnlovable)).ToList();
-        players.Shuffle();
-
-        players.Remove(localPlr);
-
-        var crewmates = new List<PlayerControl>();
-        var impostors = new List<PlayerControl>();
-
-        foreach (var player in players.SelectMany(_ => players))
+        var randomTarget = PickPartner(localPlr, players, impTargetPercent);
+        if (!randomTarget)
         {
-            if (player.IsImpostor() || (player.Is(RoleAlignment.NeutralKilling) &&
-                                        OptionGroupSingleton<LoversOptions>.Instance.NeutralLovers))
-            {
-                impostors.Add(player);
-            }
-            else if (player.Is(ModdedRoleTeams.Crewmate) ||
-                     ((player.Is(RoleAlignment.NeutralBenign) || player.Is(RoleAlignment.NeutralEvil) || player.Is(RoleAlignment.NeutralOutlier)) &&
-                      OptionGroupSingleton<LoversOptions>.Instance.NeutralLovers))
-            {
-                crewmates.Add(player);
-            }
+            yield break;
         }
 
-        if (localPlr.IsImpostor())
-        {
-            impostors = impostors.Where(player => !player.IsImpostor()).ToList();
-            players = players.Where(player => !player.IsImpostor()).ToList();
-        }
-
-        if (impTargetPercent > 0f && impostors.Count != 0)
-        {
-            Random rnd = new();
-            var chance2 = rnd.Next(1, 101);
-
-            if (chance2 <= impTargetPercent)
-            {
-                players = impostors;
-            }
-        }
-        else
-        {
-            players = crewmates;
-        }
-
-        Random rndIndex = new();
-        var randomTarget = players[rndIndex.Next(0, players.Count)];
-
-        var sourceModifier = randomTarget.AddModifier<LoverModifier>();
+        var sourceModifier = randomTarget!.AddModifier<LoverModifier>();
         yield return new WaitForSeconds(0.01f);
         sourceModifier!.OtherLover = localPlr;
         sourceModifier.LoverDcString = MiraLocaleManager.Get("TownOfUsMira.Modifier.LoverInfoDisconnected")

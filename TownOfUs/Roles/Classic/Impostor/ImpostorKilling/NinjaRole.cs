@@ -111,9 +111,18 @@ public sealed class NinjaRole(IntPtr cppPtr) : ImpostorRole(cppPtr), ITownOfUsRo
         }
     }
 
+    public void FixedUpdate()
+    {
+        if (Player && Player.AmOwner && Marked is not null)
+        {
+            CheckDeadMarked();
+        }
+    }
+
     public void CheckDeadMarked()
     {
-        if (Marked != null && (Marked.HasDied() || Marked.Data == null || Marked.Data.Disconnected))
+        if (Marked is not null && (!Marked || !Marked.Data || Marked.Data.Disconnected || Marked.HasDied() ||
+                                   SchrodingerCatRole.IsAlliedWith(Marked, Player)))
         {
             Clear();
         }

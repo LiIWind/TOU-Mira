@@ -18,18 +18,87 @@ public static class LilWindVersionCheck
     public const byte VersionKey = byte.MaxValue;
 
     private const float KickDelay = 2f;
+    private static readonly Dictionary<int, (uint NetId, string? Version)> Versions = [];
+    private static int _hostId;
+
+    internal static void BeginLobby()
+    {
+        Versions.Clear();
+        _hostId = AmongUsClient.Instance ? AmongUsClient.Instance.HostId : -1;
+    }
+
+    // The join announcement is broadcast to every peer. Keep it even before we become host.
+    internal static void Remember(PlayerControl player, Dictionary<byte, string> list)
+    {
+        Versions[player.OwnerId] = (player.NetId, list.GetValueOrDefault(VersionKey));
+    }
+
+    internal static void CheckHostChange()
+    {
+        var client = AmongUsClient.Instance;
+        if (!client || client.HostId == _hostId || client.HostId < 0 || !LobbyBehaviour.Instance ||
+            !PlayerControl.LocalPlayer || !PlayerControl.LocalPlayer.Data || !HudManager.InstanceExists)
+        {
+            return;
+        }
+
+        var previousHost = _hostId;
+        _hostId = client.HostId;
+        if (previousHost < 0)
+        {
+            return;
+        }
+
+        if (!client.AmHost)
+        {
+            // The new host may have joined after us.
+            Patches.PlayerJoinPatch.SendModInfo();
+            return;
+        }
+
+        foreach (var player in PlayerControl.AllPlayerControls.ToArray())
+        {
+            if (!player || player.AmOwner || player.OwnerId < 0 || (player.Data && player.Data.Disconnected))
+            {
+                continue;
+            }
+
+            if (Versions.TryGetValue(player.OwnerId, out var saved) && saved.NetId == player.NetId && player.Data)
+            {
+                CheckAndKick(player, saved.Version);
+            }
+            else
+            {
+                Coroutines.Start(CoWaitForVersion(LobbyBehaviour.Instance, player, player.OwnerId));
+            }
+        }
+    }
+
+    private static IEnumerator CoWaitForVersion(LobbyBehaviour lobby, PlayerControl player, int clientId)
+    {
+        // Give peers time to resend their version. Old clients may never send another join announcement.
+        yield return new WaitForSeconds(6f);
+        if (!lobby || lobby != LobbyBehaviour.Instance || !AmongUsClient.Instance || !AmongUsClient.Instance.AmHost ||
+            !player || player.OwnerId != clientId || !player.Data || player.Data.Disconnected ||
+            (Versions.TryGetValue(clientId, out var saved) && saved.NetId == player.NetId))
+        {
+            yield break;
+        }
+
+        Versions[clientId] = (player.NetId, null);
+        CheckAndKick(player, null);
+    }
 
     /// <summary>
     ///     Host side: returns true and starts the kick when the player has a different version (or none).
     /// </summary>
-    internal static bool CheckAndKick(PlayerControl client, Dictionary<byte, string> list)
+    internal static bool CheckAndKick(PlayerControl client, string? clientVersion)
     {
         if (client == null || client.AmOwner || !AmongUsClient.Instance || !AmongUsClient.Instance.AmHost)
         {
             return false;
         }
 
-        list.TryGetValue(VersionKey, out var clientVersion);
         if (clientVersion == TownOfUsPlugin.LilWindVersion)
         {
             return false;
@@ -48,11 +117,11 @@ public static class LilWindVersionCheck
         // Tell the player why, so they leave with a readable message. Older versions don't know this RPC,
         // so the host also kicks them after a short delay.
         RpcLilWindVersionMismatch(PlayerControl.LocalPlayer, client.PlayerId, TownOfUsPlugin.LilWindVersion);
-        Coroutines.Start(CoKick(client.OwnerId));
+        Coroutines.Start(CoKick(client, client.OwnerId));
         return true;
     }
 
-    private static IEnumerator CoKick(int clientId)
+    private static IEnumerator CoKick(PlayerControl player, int clientId)
     {
         yield return new WaitForSeconds(KickDelay);
 
@@ -61,8 +130,9 @@ public static class LilWindVersionCheck
             yield break;
         }
 
-        var stillHere = AmongUsClient.Instance.allClients.ToArray().Any(c => c.Id == clientId);
-        if (stillHere)
+        if (player && player.OwnerId == clientId && player.Data && !player.Data.Disconnected &&
+            Versions.TryGetValue(clientId, out var current) && current.NetId == player.NetId &&
+            current.Version != TownOfUsPlugin.LilWindVersion)
         {
             AmongUsClient.Instance.KickPlayer(clientId, false);
         }

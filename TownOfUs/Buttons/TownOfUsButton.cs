@@ -172,16 +172,27 @@ public abstract class TownOfUsButton : CustomActionButton
 
     public override void SetUses(int amount)
     {
-        base.SetUses(amount);
-        TownOfUsColors.UseBasic = false;
-        if (TextOutlineColor != Color.clear)
+        if (!Button || !Button!.usesRemainingSprite)
         {
-            SetTextOutline(TextOutlineColor);
-            Button!.usesRemainingSprite.color = TextOutlineColor;
+            UsesLeft = Math.Max(0, amount);
+            return;
         }
 
-        TownOfUsColors.UseBasic =
-            LocalSettingsTabSingleton<TouLocalTabPlayers>.Instance.UseCrewmateTeamColorToggle.Value;
+        base.SetUses(amount);
+        var previous = TownOfUsColors.UseBasic;
+        try
+        {
+            TownOfUsColors.UseBasic = false;
+            if (TextOutlineColor != Color.clear)
+            {
+                SetTextOutline(TextOutlineColor);
+                Button.usesRemainingSprite.color = TextOutlineColor;
+            }
+        }
+        finally
+        {
+            TownOfUsColors.UseBasic = previous;
+        }
     }
 
     public override bool CanUse()
@@ -460,16 +471,27 @@ public abstract class TownOfUsTargetButton<T> : CustomActionButton<T> where T : 
 
     public override void SetUses(int amount)
     {
-        base.SetUses(amount);
-        TownOfUsColors.UseBasic = false;
-        if (TextOutlineColor != Color.clear)
+        if (!Button || !Button!.usesRemainingSprite)
         {
-            SetTextOutline(TextOutlineColor);
-            Button!.usesRemainingSprite.color = TextOutlineColor;
+            UsesLeft = Math.Max(0, amount);
+            return;
         }
 
-        TownOfUsColors.UseBasic =
-            LocalSettingsTabSingleton<TouLocalTabPlayers>.Instance.UseCrewmateTeamColorToggle.Value;
+        base.SetUses(amount);
+        var previous = TownOfUsColors.UseBasic;
+        try
+        {
+            TownOfUsColors.UseBasic = false;
+            if (TextOutlineColor != Color.clear)
+            {
+                SetTextOutline(TextOutlineColor);
+                Button.usesRemainingSprite.color = TextOutlineColor;
+            }
+        }
+        finally
+        {
+            TownOfUsColors.UseBasic = previous;
+        }
     }
 
     public override void ClickHandler()

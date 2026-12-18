@@ -18,6 +18,10 @@ namespace TownOfUs.Patches;
 [HarmonyPatch]
 public static class LobbyBehaviourPatches
 {
+    [HarmonyPatch(typeof(GameStartManager), nameof(GameStartManager.Update))]
+    [HarmonyPostfix]
+    public static void CheckHostChange() => LilWindVersionCheck.CheckHostChange();
+
     [HarmonyPatch(typeof(LobbyBehaviour), nameof(LobbyBehaviour.Start))]
     [HarmonyPatch(typeof(TutorialManager), nameof(TutorialManager.Awake))]
     [HarmonyPostfix]

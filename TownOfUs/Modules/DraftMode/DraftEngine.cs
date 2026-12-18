@@ -250,7 +250,11 @@ public static class DraftEngine
                 {
                     SpreadOffers[slot] = spreadOffer;
                 }
+            }
 
+            // Reserve enough choices for the other players in this batch before dealing any cards.
+            foreach (var slot in batch)
+            {
                 Seen[slot] = [];
                 ResetTimer(slot);
                 Offer(slot);

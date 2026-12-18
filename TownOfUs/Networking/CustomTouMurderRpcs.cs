@@ -18,6 +18,7 @@ using TownOfUs.Modules;
 using TownOfUs.Modules.Components;
 using TownOfUs.Modules.RainbowMod;
 using TownOfUs.Roles;
+using TownOfUs.Roles.Crewmate;
 using TownOfUs.Roles.Neutral;
 using UnityEngine;
 using Enum = System.Enum;
@@ -1146,6 +1147,13 @@ public static class CustomTouMurderRpcs
             return;
         }
 
+        if (causeOfDeath is "Guess" or "Misguess" && source.Data.Role is VigilanteRole vigilante &&
+            (source.HasDied() || vigilante.MaxKills <= 0 ||
+             (source != target && source.IsEvilCrew() && !target.IsTrueCrew())))
+        {
+            murderResultFlags = MurderResultFlags.FailedError;
+        }
+
         RpcConfirmMeetingMurder(
             PlayerControl.LocalPlayer,
             source,
@@ -1173,7 +1181,18 @@ public static class CustomTouMurderRpcs
             return;
         }
 
-        if (!host.IsHost() || target.HasDied())
+        if (!host.IsHost())
+        {
+            return;
+        }
+
+        // Spend a guess on host confirmation, before the death animation and only for meeting guesses.
+        if (causeOfDeath is "Guess" or "Misguess" && source.Data.Role is VigilanteRole vigilante)
+        {
+            vigilante.ResolveGuess(!target.HasDied() && murderResultFlags.HasFlag(MurderResultFlags.Succeeded));
+        }
+
+        if (target.HasDied())
         {
             return;
         }

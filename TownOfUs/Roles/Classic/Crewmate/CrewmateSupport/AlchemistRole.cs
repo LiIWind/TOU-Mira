@@ -6,8 +6,10 @@ using MiraAPI.Patches.Stubs;
 using MiraAPI.Roles;
 using Reactor.Networking.Attributes;
 using TownOfUs.Buttons.Crewmate;
+using TownOfUs.Interfaces;
 using TownOfUs.Modifiers.Crewmate;
 using TownOfUs.Modules.LilWindRoles;
+using TownOfUs.Roles.Neutral;
 using UnityEngine;
 
 namespace TownOfUs.Roles.Crewmate;
@@ -140,6 +142,11 @@ public sealed class AlchemistRole(IntPtr cppPtr) : CrewmateRole(cppPtr), ITownOf
         }
     }
 
+    internal static bool CanWarp(PlayerControl player) =>
+        player && player.Data && !player.Data.Disconnected && !player.HasDied() &&
+        !player.inVent && !player.walkingToVent && !player.onLadder && !player.inMovingPlat &&
+        !PelicanRole.IsSwallowed(player) && !player.HasModifierOfType<IUntransportable>();
+
     [MethodRpc((uint)TownOfUsRpc.AlchemistWarp)]
     public static void RpcWarp(PlayerControl alchemist, PlayerControl target, Vector2 alchemistPos, Vector2 targetPos)
     {
@@ -149,7 +156,8 @@ public sealed class AlchemistRole(IntPtr cppPtr) : CrewmateRole(cppPtr), ITownOf
             return;
         }
 
-        if (MeetingHud.Instance || ExileController.Instance || !target || target.HasDied())
+        if (MeetingHud.Instance || ExileController.Instance || target == alchemist ||
+            !CanWarp(alchemist) || !CanWarp(target))
         {
             return;
         }

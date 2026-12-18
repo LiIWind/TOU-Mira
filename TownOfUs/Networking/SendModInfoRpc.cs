@@ -60,6 +60,7 @@ internal sealed class SendClientModInfoRpc(TownOfUsPlugin plugin, uint id)
             return;
         }
 
+        LilWindVersionCheck.Remember(innerNetObject, data);
         ReceiveClientModInfo(innerNetObject, data);
     }
 
@@ -137,7 +138,7 @@ internal sealed class SendClientModInfoRpc(TownOfUsPlugin plugin, uint id)
 
         if (!client.AmOwner && PlayerControl.LocalPlayer.IsHost() && HudManager.InstanceExists)
         {
-            if (LilWindVersionCheck.CheckAndKick(client, list))
+            if (LilWindVersionCheck.CheckAndKick(client, list.GetValueOrDefault(LilWindVersionCheck.VersionKey)))
             {
                 return;
             }

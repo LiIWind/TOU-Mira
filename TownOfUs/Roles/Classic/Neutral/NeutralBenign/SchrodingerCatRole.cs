@@ -109,16 +109,32 @@ public sealed class SchrodingerCatRole(IntPtr cppPtr)
         return false;
     }
 
+    private static readonly HashSet<byte> CheckingWins = [];
+
     public override bool DidWin(GameOverReason gameOverReason)
     {
-        var teamWon = AlliedTeam is CatTeam.Crew or CatTeam.Impostor &&
-                      PlayerControl.AllPlayerControls.ToArray().Any(x =>
-                          x && x != Player && x.Data != null && AsCat(x) == null && TeamOf(x) == AlliedTeam &&
-                          PlayerWon(x, gameOverReason));
-        var ally = Ally;
-        var allyWon = ally != null && ally && ally.Data != null && PlayerWon(ally, gameOverReason);
+        // A Fairy or Mercenary can depend on the very Cat that joined them.
+        var id = Player.PlayerId;
+        if (!CheckingWins.Add(id))
+        {
+            return false;
+        }
 
-        return SchrodingerCatRules.Wins(AlliedTeam, !Player.HasDied(), teamWon, allyWon);
+        try
+        {
+            var teamWon = AlliedTeam is CatTeam.Crew or CatTeam.Impostor &&
+                          PlayerControl.AllPlayerControls.ToArray().Any(x =>
+                              x && x != Player && x.Data != null && AsCat(x) == null && TeamOf(x) == AlliedTeam &&
+                              PlayerWon(x, gameOverReason));
+            var ally = Ally;
+            var allyWon = ally != null && ally && ally.Data != null && PlayerWon(ally, gameOverReason);
+
+            return SchrodingerCatRules.Wins(AlliedTeam, !Player.HasDied(), teamWon, allyWon);
+        }
+        finally
+        {
+            CheckingWins.Remove(id);
+        }
     }
 
     private static bool PlayerWon(PlayerControl player, GameOverReason gameOverReason)

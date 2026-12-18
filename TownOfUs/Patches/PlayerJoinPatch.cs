@@ -27,6 +27,7 @@ public static class PlayerJoinPatch
 
     internal static void Postfix()
     {
+        LilWindVersionCheck.BeginLobby();
         SpectatorRole.TrackedSpectators.Clear();
         SpectatorRole.TrackedPlayers.Clear();
         SpectatorRole.FixedCam = false;
@@ -64,6 +65,21 @@ public static class PlayerJoinPatch
         Coroutines.Start(CoSendJoinMsg());
     }
 
+    internal static void SendModInfo()
+    {
+        var mods = IL2CPPChainloader.Instance.Plugins;
+        var modDictionary = new Dictionary<byte, string>() { {0, Application.version}};
+        byte modByte = 1;
+        foreach (var mod in mods)
+        {
+            modDictionary.Add(modByte, $"{mod.Value.Metadata.Name}: {mod.Value.Metadata.Version}");
+            modByte++;
+        }
+        modDictionary[LilWindVersionCheck.VersionKey] = TownOfUsPlugin.LilWindVersion;
+
+        Rpc<SendClientModInfoRpc>.Instance.Send(PlayerControl.LocalPlayer, modDictionary);
+    }
+
     internal static IEnumerator CoSendJoinMsg()
     {
         while (!AmongUsClient.Instance)
@@ -89,17 +105,7 @@ public static class PlayerJoinPatch
             yield break;
         }
 
-        var mods = IL2CPPChainloader.Instance.Plugins;
-        var modDictionary = new Dictionary<byte, string>() { {0, Application.version}};
-        byte modByte = 1;
-        foreach (var mod in mods)
-        {
-            modDictionary.Add(modByte, $"{mod.Value.Metadata.Name}: {mod.Value.Metadata.Version}");
-            modByte++;
-        }
-        modDictionary[LilWindVersionCheck.VersionKey] = TownOfUsPlugin.LilWindVersion;
-
-        Rpc<SendClientModInfoRpc>.Instance.Send(PlayerControl.LocalPlayer, modDictionary);
+        SendModInfo();
 
         TouRoleManagerPatches.ReplaceRoleManager = false;
         SpectatorRole.TrackedPlayers.Clear();

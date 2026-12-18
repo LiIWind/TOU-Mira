@@ -59,7 +59,8 @@ public sealed class FairyRole(IntPtr cppPtr) : NeutralRole(cppPtr), ITownOfUsRol
 
         foreach (var ga in gas)
         {
-            var filtered = PlayerControl.AllPlayerControls.Where(x => !x.IsRole<FairyRole>() && !x.Is(RoleAlignment.NeutralOutlier) && !x.HasDied() &&
+            var filtered = PlayerControl.AllPlayerControls.Where(x => x && x.Data && !x.Data.Disconnected &&
+                            !x.IsRole<FairyRole>() && !x.Is(RoleAlignment.NeutralOutlier) && !x.HasDied() &&
                             !x.HasModifier<ExecutionerTargetModifier>() && !x.HasModifier<AllianceGameModifier>() &&
                             !SpectatorRole.TrackedSpectators.Contains(x.GetBestPlayerDenomination()))
                 .ToList();
@@ -81,8 +82,12 @@ public sealed class FairyRole(IntPtr cppPtr) : NeutralRole(cppPtr), ITownOfUsRol
 
             filtered = [.. filtered.Where(x => !x.Is(RoleAlignment.NeutralEvil))];
 
-            Random rndIndex = new();
-            var randomTarget = filtered[rndIndex.Next(0, filtered.Count)];
+            if (filtered.Count == 0)
+            {
+                continue;
+            }
+
+            var randomTarget = filtered[Random.Shared.Next(filtered.Count)];
 
             var textlogtarget = $"Setting Fairy Target: {randomTarget.Data.PlayerName}";
             MiscUtils.LogInfo(TownOfUsEventHandlers.LogLevel.Info, textlogtarget);

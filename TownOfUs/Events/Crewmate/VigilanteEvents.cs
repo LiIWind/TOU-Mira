@@ -12,12 +12,10 @@ public static class VigilanteEvents
     {
         var source = @event.Source;
 
-        if (source.Data.Role is not VigilanteRole vigi)
+        if (source.Data.Role is not VigilanteRole)
         {
             return;
         }
-
-        vigi.MaxKills--;
 
         var target = @event.Target;
 

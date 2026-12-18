@@ -1,4 +1,6 @@
+using HarmonyLib;
 using MiraAPI.Events;
+using MiraAPI.Networking;
 using MiraAPI.Events.Vanilla.Gameplay;
 using MiraAPI.Events.Vanilla.Usables;
 using MiraAPI.Modifiers;
@@ -6,6 +8,7 @@ using TownOfUs.Modifiers.Impostor;
 
 namespace TownOfUs.Events.Impostor;
 
+[HarmonyPatch]
 public static class ManipulatorEvents
 {
     /// <summary>
@@ -15,8 +18,15 @@ public static class ManipulatorEvents
     [RegisterEvent]
     public static void AfterMurderEventHandler(AfterMurderEvent @event)
     {
-        var source = @event.Source;
-        if (source == @event.Target || !source.TryGetModifier<ManipulatedModifier>(out var manipulated))
+        ReleaseAfterKill(@event.Source, @event.Target);
+    }
+
+    // Mira only schedules this coroutine for a successful kill. The animation can outlast the timer.
+    [HarmonyPatch(typeof(CustomMurderRpc), nameof(CustomMurderRpc.CoPerformCustomKill))]
+    [HarmonyPrefix]
+    public static void ReleaseAfterKill(PlayerControl source, PlayerControl target)
+    {
+        if (source == target || !source.TryGetModifier<ManipulatedModifier>(out var manipulated))
         {
             return;
         }

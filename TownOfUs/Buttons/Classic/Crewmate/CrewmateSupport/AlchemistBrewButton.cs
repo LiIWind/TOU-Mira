@@ -6,7 +6,6 @@ using TownOfUs.Modifiers.Crewmate;
 using TownOfUs.Modules.LilWindRoles;
 using TownOfUs.Options.Roles.Crewmate;
 using TownOfUs.Roles.Crewmate;
-using TownOfUs.Roles.Neutral;
 using UnityEngine;
 
 namespace TownOfUs.Buttons.Crewmate;
@@ -106,7 +105,8 @@ public sealed class AlchemistBrewButton : TownOfUsRoleButton<AlchemistRole>
         var death = Role.Selected == AlchemistPotion.Death;
         SetDeathOutline(death ? FindDeathTarget(PlayerControl.LocalPlayer.Data.Role.GetAbilityDistance()) : null);
 
-        return AlchemistRecipes.CanAfford(Role.Ingredients, CostOf(Role.Selected)) && (!death || _deathTarget != null);
+        return (Role.Selected != AlchemistPotion.Warp || AlchemistRole.CanWarp(PlayerControl.LocalPlayer)) &&
+               AlchemistRecipes.CanAfford(Role.Ingredients, CostOf(Role.Selected)) && (!death || _deathTarget != null);
     }
 
     public override void ClickHandler()
@@ -130,9 +130,8 @@ public sealed class AlchemistBrewButton : TownOfUsRoleButton<AlchemistRole>
     private static List<PlayerControl> WarpCandidates()
     {
         var local = PlayerControl.LocalPlayer;
-        return PlayerControl.AllPlayerControls.ToArray().Where(x =>
-            x && x != local && x.Data != null && !x.Data.Disconnected && !x.HasDied() && !x.inVent &&
-            !PelicanRole.IsSwallowed(x)).ToList();
+        return PlayerControl.AllPlayerControls.ToArray()
+            .Where(x => x != local && AlchemistRole.CanWarp(x)).ToList();
     }
 
     protected override void OnClick()
