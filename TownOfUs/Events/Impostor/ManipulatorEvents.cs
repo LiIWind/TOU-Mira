@@ -1,7 +1,6 @@
 using HarmonyLib;
 using MiraAPI.Events;
 using MiraAPI.Networking;
-using MiraAPI.Events.Vanilla.Gameplay;
 using MiraAPI.Events.Vanilla.Usables;
 using MiraAPI.Modifiers;
 using TownOfUs.Modifiers.Impostor;
@@ -11,17 +10,15 @@ namespace TownOfUs.Events.Impostor;
 [HarmonyPatch]
 public static class ManipulatorEvents
 {
-    /// <summary>
-    /// Runs on every client. Any successful kill by the manipulated player frees them; a kill stopped by a shield
-    /// never reaches this event, so it does not count.
-    /// </summary>
-    [RegisterEvent]
-    public static void AfterMurderEventHandler(AfterMurderEvent @event)
+    // Resolve each successful kill once, before its animation. By AfterMurderEvent the
+    // killer may already be under a different manipulation.
+    [HarmonyPatch(typeof(KillAnimation), nameof(KillAnimation.CoPerformKill))]
+    [HarmonyPrefix]
+    public static void ReleaseAfterVanillaKill(PlayerControl source, PlayerControl target)
     {
-        ReleaseAfterKill(@event.Source, @event.Target);
+        ReleaseAfterKill(source, target);
     }
 
-    // Mira only schedules this coroutine for a successful kill. The animation can outlast the timer.
     [HarmonyPatch(typeof(CustomMurderRpc), nameof(CustomMurderRpc.CoPerformCustomKill))]
     [HarmonyPrefix]
     public static void ReleaseAfterKill(PlayerControl source, PlayerControl target)

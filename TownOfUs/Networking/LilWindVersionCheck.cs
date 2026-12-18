@@ -56,6 +56,7 @@ public static class LilWindVersionCheck
             return;
         }
 
+        // Peers may predate our join. Only a received mod list can establish a mismatch.
         foreach (var player in PlayerControl.AllPlayerControls.ToArray())
         {
             if (!player || player.AmOwner || player.OwnerId < 0 || (player.Data && player.Data.Disconnected))
@@ -67,26 +68,7 @@ public static class LilWindVersionCheck
             {
                 CheckAndKick(player, saved.Version);
             }
-            else
-            {
-                Coroutines.Start(CoWaitForVersion(LobbyBehaviour.Instance, player, player.OwnerId));
-            }
         }
-    }
-
-    private static IEnumerator CoWaitForVersion(LobbyBehaviour lobby, PlayerControl player, int clientId)
-    {
-        // Give peers time to resend their version. Old clients may never send another join announcement.
-        yield return new WaitForSeconds(6f);
-        if (!lobby || lobby != LobbyBehaviour.Instance || !AmongUsClient.Instance || !AmongUsClient.Instance.AmHost ||
-            !player || player.OwnerId != clientId || !player.Data || player.Data.Disconnected ||
-            (Versions.TryGetValue(clientId, out var saved) && saved.NetId == player.NetId))
-        {
-            yield break;
-        }
-
-        Versions[clientId] = (player.NetId, null);
-        CheckAndKick(player, null);
     }
 
     /// <summary>

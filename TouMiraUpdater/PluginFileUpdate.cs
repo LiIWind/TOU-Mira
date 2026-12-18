@@ -80,6 +80,12 @@ internal sealed class PluginFileUpdate : IDisposable
         }
 
         File.Delete(Marker(id));
+
+        // Recovery took its directory snapshot before rollback moved added DLLs back to .new.
+        foreach (var target in targets)
+        {
+            TryDelete($"{target}.{id}.new");
+        }
     }
 
     public void Recover()
