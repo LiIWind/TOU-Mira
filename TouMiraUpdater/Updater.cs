@@ -41,7 +41,16 @@ internal static class Updater
 
     public static void Start()
     {
-        CleanUp();
+        try
+        {
+            using var update = new PluginFileUpdate(Paths.PluginPath, Dlls);
+            update.Recover();
+        }
+        catch (Exception e)
+        {
+            UpdaterPlugin.Logger.LogWarning($"Could not recover the previous update: {e.Message}");
+        }
+
         foreach (var dll in Dlls)
         {
             try
@@ -103,24 +112,6 @@ internal static class Updater
         Install = Task.Run(() => InstallAsync(release));
     }
 
-    // Files of an earlier switch. They are not loaded any more.
-    private static void CleanUp()
-    {
-        try
-        {
-            foreach (var file in Directory.EnumerateFiles(Paths.PluginPath, "*.*", SearchOption.AllDirectories)
-                         .Where(x => x.EndsWith(".old", StringComparison.OrdinalIgnoreCase) || x.EndsWith(".new", StringComparison.OrdinalIgnoreCase))
-                         .Where(x => Dlls.Any(dll => Path.GetFileName(x).StartsWith(dll, StringComparison.OrdinalIgnoreCase))))
-            {
-                File.Delete(file);
-            }
-        }
-        catch (Exception e)
-        {
-            UpdaterPlugin.Logger.LogWarning($"Could not remove old files: {e.Message}");
-        }
-    }
-
     /// <summary>Where the DLL is now, or the plugin folder when it is missing.</summary>
     private static string LocalPath(string dll) =>
         Directory.EnumerateFiles(Paths.PluginPath, dll, SearchOption.AllDirectories).FirstOrDefault()
@@ -173,50 +164,26 @@ internal static class Updater
 
     private static async Task InstallAsync(ModRelease release)
     {
-        // Everything is downloaded and checked first, so a failed download changes nothing.
-        var staged = new List<(string Target, string Temp)>();
-        try
+        using var update = new PluginFileUpdate(Paths.PluginPath, Dlls);
+        update.Recover();
+        foreach (var file in release.Files.Values)
         {
-            foreach (var file in release.Files.Values)
+            var target = LocalPath(file.Name);
+            if (file.Sha256 != null && File.Exists(target) && Hash(await File.ReadAllBytesAsync(target)) == file.Sha256)
             {
-                var target = LocalPath(file.Name);
-                if (file.Sha256 != null && File.Exists(target) && Hash(await File.ReadAllBytesAsync(target)) == file.Sha256)
-                {
-                    continue;
-                }
-
-                var bytes = await Http.GetByteArrayAsync(file.Url);
-                if (file.Sha256 != null && Hash(bytes) != file.Sha256)
-                {
-                    throw new InvalidDataException($"{file.Name} pobrał się z błędem. Spróbuj jeszcze raz.");
-                }
-
-                var temp = target + ".new";
-                await File.WriteAllBytesAsync(temp, bytes);
-                staged.Add((target, temp));
-            }
-        }
-        catch
-        {
-            foreach (var (_, temp) in staged)
-            {
-                File.Delete(temp);
+                continue;
             }
 
-            throw;
-        }
-
-        foreach (var (target, temp) in staged)
-        {
-            if (File.Exists(target))
+            var bytes = await Http.GetByteArrayAsync(file.Url);
+            if (file.Sha256 != null && Hash(bytes) != file.Sha256)
             {
-                // Unique, because the file of an earlier switch in this session may still be loaded.
-                File.Move(target, $"{target}.{DateTime.UtcNow.Ticks}.old");
+                throw new InvalidDataException($"{file.Name} pobrał się z błędem. Spróbuj jeszcze raz.");
             }
 
-            File.Move(temp, target);
+            await update.StageAsync(target, bytes);
         }
 
+        update.Commit();
         PendingTag = release.Tag;
         UpdaterPlugin.Logger.LogInfo($"Installed {release.Tag}, used after a restart.");
     }
