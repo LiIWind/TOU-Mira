@@ -68,7 +68,7 @@ public partial class TownOfUsPlugin : BasePlugin, IMiraPlugin
     /// <summary>
     ///     Raised with every release on GitHub. <see cref="Version"/> stays the one of Town of Us, which the code checks.
     /// </summary>
-    public const string LilWindVersion = "1.2.2";
+    public const string LilWindVersion = "1.2.3-beta";
 
     /// <inheritdoc />
     public string OptionsTitleText => "TOU Mira";
