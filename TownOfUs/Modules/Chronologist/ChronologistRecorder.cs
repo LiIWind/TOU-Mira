@@ -72,7 +72,9 @@ internal sealed class ChronologistRecorder(float seconds)
         var skin = grey ? "skin_None" : outfit.SkinId;
         var visor = grey ? "visor_EmptyVisor" : outfit.VisorId;
         if (hat == null || skin == null || visor == null) return hidden;
-        var scale = p.transform.localScale;
+        // The intro prefab and a live player have different transform hierarchies.
+        var scale = sprite.transform.lossyScale;
+        if (Mathf.Abs(scale.x) < .0001f || Mathf.Abs(scale.y) < .0001f) return hidden;
         var alpha = sprite.color.a;
         if (!looks.TryGetValue(id, out var look) || look.ColorId != color || look.HatId != hat ||
             look.SkinId != skin || look.VisorId != visor || look.Camouflaged != grey ||
@@ -81,7 +83,17 @@ internal sealed class ChronologistRecorder(float seconds)
             looks[id] = look = new(color, hat, skin, visor, grey, scale.x, scale.y, alpha);
         }
         var pos = p.transform.position;
-        return new(id, pos.x, pos.y, true, sprite.flipX, look);
+        var offset = sprite.transform.position - pos;
+        var motion = ReplayMotion.Idle;
+        if (p.MyPhysics && p.MyPhysics.Animations)
+        {
+            var animations = p.MyPhysics.Animations;
+            if (p.onLadder && animations.Animator && animations.group != null)
+                motion = animations.Animator.GetCurrentAnimation() == animations.group.ClimbDownAnim
+                    ? ReplayMotion.ClimbDown : ReplayMotion.ClimbUp;
+            else if (animations.IsPlayingRunAnimation()) motion = ReplayMotion.Run;
+        }
+        return new(id, pos.x, pos.y, true, sprite.flipX, look, offset.x, offset.y, motion);
     }
 
     public void Death(PlayerControl victim, bool kill, float now)

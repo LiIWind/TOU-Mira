@@ -1,3 +1,4 @@
+using PowerTools;
 using TownOfUs.Modules.LilWindRoles;
 using TownOfUs.Utilities.Appearances;
 using UnityEngine;
@@ -26,6 +27,10 @@ internal sealed class ChronologistRenderer : IDisposable
     private sealed class Figure
     {
         private readonly PoolablePlayer model;
+        private readonly PlayerAnimationGroup animations;
+        private readonly SpriteAnim body;
+        private ReplayMotion? motion;
+        private bool skinLoaded;
         private Look? current;
         private bool flipped;
         private SpriteRenderer[] sprites = Array.Empty<SpriteRenderer>();
@@ -34,6 +39,15 @@ internal sealed class ChronologistRenderer : IDisposable
         public Figure(Transform parent)
         {
             model = Object.Instantiate(HudManager.Instance.IntroPrefab.PlayerPrefab, parent);
+            animations = PlayerControl.LocalPlayer.MyPhysics.Animations.group;
+            model.SetBodyType(animations.BodyType);
+            var sprite = model.cosmetics.currentBodySprite.BodySprite;
+            body = sprite.GetComponent<SpriteAnim>();
+            if (!body)
+            {
+                if (!sprite.GetComponent<Animator>()) sprite.gameObject.AddComponent<Animator>();
+                body = sprite.gameObject.AddComponent<SpriteAnim>();
+            }
             model.gameObject.SetActive(false);
             model.cosmetics.SetMaskType(PlayerMaterial.MaskType.None);
             model.cosmetics.nameText.gameObject.SetActive(false);
@@ -48,14 +62,64 @@ internal sealed class ChronologistRenderer : IDisposable
             if (current == null) return;
             model.gameObject.SetActive(false);
             current = null;
+            motion = null;
+        }
+
+        private void Animate(ReplayMotion next, bool changed)
+        {
+            if (motion != next)
+            {
+                var clip = next switch
+                {
+                    ReplayMotion.Run => animations.RunAnim,
+                    ReplayMotion.ClimbUp => animations.ClimbUpAnim,
+                    ReplayMotion.ClimbDown => animations.ClimbDownAnim,
+                    _ => animations.IdleAnim
+                };
+                if (clip) body.Play(clip);
+            }
+
+            var cosmetics = model.cosmetics;
+            var loaded = cosmetics.HasSkinLoaded();
+            if (motion != next || changed || (loaded && !skinLoaded))
+            {
+                switch (next)
+                {
+                    case ReplayMotion.Run: cosmetics.AnimateSkinRun(); break;
+                    case ReplayMotion.ClimbUp: cosmetics.AnimateClimb(false); break;
+                    case ReplayMotion.ClimbDown: cosmetics.AnimateClimb(true); break;
+                    default: cosmetics.AnimateSkinIdle(); break;
+                }
+            }
+            skinLoaded = loaded;
+            motion = next;
+        }
+
+        private void MatchBody(Pose pose, Look look)
+        {
+            // Match the sprite's world scale and pivot, including any scale inherited from the ship.
+            var rootTransform = model.transform;
+            var actual = body.transform.lossyScale;
+            if (Mathf.Abs(actual.x) > .0001f && Mathf.Abs(actual.y) > .0001f)
+            {
+                var scale = rootTransform.localScale;
+                scale.x *= Mathf.Abs(look.ScaleX / actual.x);
+                scale.y *= Mathf.Abs(look.ScaleY / actual.y);
+                rootTransform.localScale = scale;
+            }
+            var offset = body.transform.position - rootTransform.position;
+            rootTransform.position = Position(pose.X, pose.Y) +
+                new Vector3(pose.BodyOffsetX - offset.x, pose.BodyOffsetY - offset.y);
         }
 
         public void Show(Pose pose)
         {
             var look = pose.Appearance!;
             var alpha = look.Alpha * .45f;
-            var changed = current != look;
-            model.transform.position = Position(pose.X, pose.Y);
+            // Alpha and size can change every frame. Reapplying the skin would restart its animation.
+            var changed = current == null || current.ColorId != look.ColorId || current.HatId != look.HatId ||
+                current.SkinId != look.SkinId || current.VisorId != look.VisorId ||
+                current.Camouflaged != look.Camouflaged;
             if (changed)
             {
                 model.gameObject.SetActive(true);
@@ -63,7 +127,7 @@ internal sealed class ChronologistRenderer : IDisposable
                 {
                     ColorId = look.ColorId, HatId = look.HatId, SkinId = look.SkinId, VisorId = look.VisorId,
                     PlayerName = "", NameVisible = false, PetId = "pet_EmptyPet",
-                    Size = new Vector3(look.ScaleX, look.ScaleY, 1),
+                    Size = Vector3.one,
                     RendererColor = new Color(1, 1, 1, alpha),
                     PlayerMaterialColor = look.Camouflaged ? Color.grey : null
                 });
@@ -74,6 +138,8 @@ internal sealed class ChronologistRenderer : IDisposable
                 flipped = pose.FlipX;
                 model.SetFlipX(flipped);
             }
+            Animate(pose.Motion, changed);
+            MatchBody(pose, look);
 
             // Cosmetics may finish loading after the outfit has been assigned.
             if (changed || Time.time >= refreshAt)
