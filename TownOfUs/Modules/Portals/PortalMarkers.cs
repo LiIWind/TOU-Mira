@@ -14,8 +14,9 @@ internal sealed class PortalMarkers
 
         var root = new GameObject(blue ? "Portal A" : "Portal B");
         roots.Add(root);
-        root.transform.position = new Vector3(feet.x, feet.y, feet.y / 1000f + .001f);
-        root.transform.localScale = new Vector3(radius, radius * .62f, 1);
+        var halfHeight = radius / .62f;
+        root.transform.position = new Vector3(feet.x, feet.y + halfHeight, feet.y / 1000f + .001f);
+        root.transform.localScale = new Vector3(radius, halfHeight, 1);
         var swirl = new GameObject("Vortex");
         swirl.transform.SetParent(root.transform, false);
         var renderer = swirl.AddComponent<SpriteRenderer>();
@@ -24,7 +25,7 @@ internal sealed class PortalMarkers
         renderer.sprite = sprite;
     }
 
-    // Rotate the circular sprite inside a fixed ellipse so the rim stays on the floor.
+    // Only the vortex rotates. The upright rim stays anchored at the player's feet.
     internal void Animate()
     {
         for (var i = 0; i < roots.Count; i++)
