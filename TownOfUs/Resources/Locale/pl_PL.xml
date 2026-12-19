@@ -1625,4 +1625,17 @@ Nie można z tobą wchodzić w interakcję.</string>
   <string name="TouOptionLoversMeetingChat">Czat Kochanków Na Spotkaniach</string>
   <string name="TouLoversChatDisplayName">Czat Kochanków</string>
 
+  <string name="TownOfUsMira.Role.Portalmaster">Portalista</string>
+  <string name="TownOfUsMira.Role.Portalmaster.IntroBlurb">Połącz dwa miejsca i zastaw pułapkę.</string>
+  <string name="TownOfUsMira.Role.Portalmaster.MedDescription">Stawiaj ukryte portale działające w obie strony.</string>
+  <string name="TownOfUsMira.Role.Portalmaster.TabDescription">Postaw A i B pod stopami. Każdy, kto wejdzie w portal, trafi na drugi koniec.</string>
+  <string name="TownOfUsMira.Role.Portalmaster.WikiDescription">Tylko ty widzisz portale. Raz na rundę możesz połączyć dwa miejsca. Przejście działa w obie strony dla wszystkich żywych graczy, także dla ciebie. Po skoku trzeba zejść z portalu i odczekać czas ochrony przed powrotem. Para znika na początku spotkania, gdy giniesz, opuszczasz grę lub tracisz rolę.</string>
+  <string name="TownOfUsMira.Role.PortalmasterPlaceA">Postaw A</string>
+  <string name="TownOfUsMira.Role.PortalmasterPlaceB">Postaw B</string>
+  <string name="TownOfUsMira.Role.PortalmasterPlace.WikiDescription">Postaw niebieski portal A, a po krótkiej przerwie pomarańczowy B. Gracz stojący na portalu w chwili połączenia musi z niego zejść i wejść ponownie.</string>
+  <string name="TouOptionPortalmasterPlacementDelay">Odstęp między ustawieniami portali</string>
+  <string name="TouOptionPortalmasterRadius">Promień wejścia</string>
+  <string name="TouOptionPortalmasterImmunity">Ochrona po teleportacji</string>
+  <string name="TouOptionPortalmasterCanVent">Portalista może korzystać z wentylacji</string>
+  <string name="DiedToPortalmaster">Zabity przez Portalistę</string>
 </resources>
