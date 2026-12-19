@@ -4342,4 +4342,17 @@ No one can interact with you.</string>
   <string name="TouOptionNinjaPlayersTeleportToNinja">Marked Players Teleport To Ninja</string>
   <string name="TouOptionNinjaCanVent">Ninja Can Vent</string>
 
+  <string name="TownOfUsMira.Role.Portalmaster">Portalmaster</string>
+  <string name="TownOfUsMira.Role.Portalmaster.IntroBlurb">Link two locations and set a trap.</string>
+  <string name="TownOfUsMira.Role.Portalmaster.MedDescription">Place hidden two-way portals.</string>
+  <string name="TownOfUsMira.Role.Portalmaster.TabDescription">Place A and B at your feet. Anyone entering one portal emerges at the other.</string>
+  <string name="TownOfUsMira.Role.Portalmaster.WikiDescription">Only you can see your portals. Once per round you can link two locations. All living players, including you, can travel both ways. After a jump, step off the portal and wait for immunity to expire before returning. The pair disappears when a meeting starts or you die, disconnect or lose your role.</string>
+  <string name="TownOfUsMira.Role.PortalmasterPlaceA">Place A</string>
+  <string name="TownOfUsMira.Role.PortalmasterPlaceB">Place B</string>
+  <string name="TownOfUsMira.Role.PortalmasterPlace.WikiDescription">Place the blue portal A, then the orange portal B after a short delay. Anyone standing on either portal when they link must step off and enter again.</string>
+  <string name="TouOptionPortalmasterPlacementDelay">Delay Between Placements</string>
+  <string name="TouOptionPortalmasterRadius">Entry Radius</string>
+  <string name="TouOptionPortalmasterImmunity">Immunity After Teleporting</string>
+  <string name="TouOptionPortalmasterCanVent">Portalmaster Can Vent</string>
+  <string name="DiedToPortalmaster">Killed by the Portalmaster</string>
 </resources>
