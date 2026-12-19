@@ -52,7 +52,7 @@ public static class PlayerSpeedPatch
         }
 
         if (pc.HasModifier<PlumberTrappedModifier>() || pc.HasModifier<LookoutViewingModifier>() ||
-            pc.HasModifier<PelicanSwallowedModifier>() ||
+            pc.HasModifier<ChronologistViewingModifier>() || pc.HasModifier<PelicanSwallowedModifier>() ||
             pc.HasModifier<SniperAimingModifier>())
         {
             __result = 0f;

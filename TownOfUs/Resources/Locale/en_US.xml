@@ -1116,6 +1116,18 @@ execute them if you so desire</string>
   <string name="TownOfUsMira.Role.JailorExecutedNotCrew">[player] was not a crewmate! You can no longer jail anyone!</string>
   <string name="TownOfUsMira.Role.JailorExecutedEvil">[player] was successfully executed!</string>
   <string name="TownOfUsMira.Role.JailorEvilTabInfo">You can execute crewmates.</string>
+  <string name="TownOfUsMira.Role.Chronologist">Chronologist</string>
+  <string name="TownOfUsMira.Role.Chronologist.IntroBlurb">See what just happened</string>
+  <string name="TownOfUsMira.Role.Chronologist.MedDescription">Replay nearby movement and kills.</string>
+  <string name="TownOfUsMira.Role.Chronologist.TabDescription">Stand where you want to investigate and start a replay.</string>
+  <string name="TownOfUsMira.Role.Chronologist.WikiDescription">The Chronologist is a Crewmate. During playback you stand still and can still be killed. Figures wear their recorded outfits, so disguises can fool you.</string>
+  <string name="TownOfUsMira.Role.ChronologistReplay">Replay</string>
+  <string name="TownOfUsMira.Role.ChronologistReplay.WikiDescription">Watch the last few seconds nearby. A red flash marks a kill. Replays are limited per game.</string>
+  <string name="TouOptionChronologistHistorySeconds">Replay duration</string>
+  <string name="TouOptionChronologistReplayRadius">Replay radius</string>
+  <string name="TouOptionChronologistReplayCooldown">Replay cooldown</string>
+  <string name="TouOptionChronologistMaxUses">Replays per game</string>
+
   <!-- Lookout - Crewmate Investigative -->
     <!-- Lookout Wiki / Abilities -->
     <string name="TownOfUsMira.Role.Lookout">Lookout</string>

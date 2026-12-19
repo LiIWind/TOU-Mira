@@ -1228,6 +1228,18 @@ Zabił [time]s temu.</string>
 Zabił [time]s temu.</string>
   <string name="TownOfUsMira.Role.MedicBodyKillerLightColor">Wygląda na to, że zabójca jest jasnego koloru!
 Zabił [time]s temu.</string>
+  <string name="TownOfUsMira.Role.Chronologist">Chronolog</string>
+  <string name="TownOfUsMira.Role.Chronologist.IntroBlurb">Odkryj, co wydarzyło się przed chwilą</string>
+  <string name="TownOfUsMira.Role.Chronologist.MedDescription">Odtwórz ruchy graczy i zabójstwa w pobliżu.</string>
+  <string name="TownOfUsMira.Role.Chronologist.TabDescription">Stań w miejscu, które chcesz zbadać, i uruchom powtórkę.</string>
+  <string name="TownOfUsMira.Role.Chronologist.WikiDescription">Chronolog należy do załogi. Podczas powtórki stoi w miejscu i nadal może zginąć. Widzi sylwetki w strojach z chwili nagrania. Przebranie może go zmylić.</string>
+  <string name="TownOfUsMira.Role.ChronologistReplay">Odtwórz</string>
+  <string name="TownOfUsMira.Role.ChronologistReplay.WikiDescription">Obejrzyj ostatnie sekundy w okolicy. Czerwony błysk oznacza zabójstwo. Liczba powtórek na grę jest ograniczona.</string>
+  <string name="TouOptionChronologistHistorySeconds">Długość powtórki</string>
+  <string name="TouOptionChronologistReplayRadius">Promień powtórki</string>
+  <string name="TouOptionChronologistReplayCooldown">Czas odnowienia powtórki</string>
+  <string name="TouOptionChronologistMaxUses">Powtórki na grę</string>
+
   <string name="TownOfUsMira.Role.Lookout">Obserwator</string>
   <string name="TownOfUsMira.Role.Lookout.IntroBlurb">Miej oczy szeroko otwarte</string>
   <string name="TownOfUsMira.Role.Lookout.TabDescription">Obserwuj kogokolwiek na mapie i patrz jego oczami</string>
