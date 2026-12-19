@@ -2,7 +2,9 @@ namespace TownOfUs.Modules.LilWindRoles;
 
 internal sealed record Look(int ColorId, string HatId, string SkinId, string VisorId,
     bool Camouflaged, float ScaleX, float ScaleY, float Alpha);
-internal readonly record struct Pose(byte Id, float X, float Y, bool Visible, bool FlipX, Look? Appearance);
+internal enum ReplayMotion { Idle, Run, ClimbUp, ClimbDown }
+internal readonly record struct Pose(byte Id, float X, float Y, bool Visible, bool FlipX, Look? Appearance,
+    float BodyOffsetX = 0, float BodyOffsetY = 0, ReplayMotion Motion = ReplayMotion.Idle);
 internal readonly record struct Sample(float Time, Pose Pose);
 internal readonly record struct DeathMark(float Time, byte VictimId, int LifeId, float X, float Y,
     byte? ApparentAttackerId = null, Pose? Attacker = null);
@@ -142,7 +144,16 @@ internal sealed class ReplayClip(float start, float end, float x, float y, float
             else if (b.Pose.Visible)
             {
                 var u = (time - a.Time) / (b.Time - a.Time);
-                pose = pose with { X = pose.X + dx * u, Y = pose.Y + dy * u };
+                // Use actual displacement between snapshots, even if a remote animator is a frame behind.
+                var motion = pose.Motion;
+                if (motion is ReplayMotion.Idle or ReplayMotion.Run)
+                    motion = dx * dx + dy * dy > .0001f ? ReplayMotion.Run : ReplayMotion.Idle;
+                pose = pose with
+                {
+                    X = pose.X + dx * u, Y = pose.Y + dy * u, Motion = motion,
+                    BodyOffsetX = pose.BodyOffsetX + (b.Pose.BodyOffsetX - pose.BodyOffsetX) * u,
+                    BodyOffsetY = pose.BodyOffsetY + (b.Pose.BodyOffsetY - pose.BodyOffsetY) * u
+                };
             }
         }
         return Contains(pose.X, pose.Y);
