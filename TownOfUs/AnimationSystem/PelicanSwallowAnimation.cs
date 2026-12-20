@@ -64,7 +64,6 @@ internal static class PelicanSwallowAnimation
         var pelicanId = pelican.PlayerId;
         var victimId = victim.PlayerId;
         var height = body.bounds.size.y;
-        var side = target.center.x >= body.bounds.center.x ? -1f : 1f;
         var hidden = LilWindEmotes.OutfitRenderers(pelican.cosmetics);
         hidden.RemoveAll(r => !r || (r.forceRenderingOff && !LilWindEmotes.IsEmoting(pelican)));
         var root = new GameObject("PelicanSwallow");
@@ -132,7 +131,7 @@ internal static class PelicanSwallowAnimation
             var fill = Stroke("Suit", 4, suit.GetColor(ShaderID.BodyColor), .405f);
             fill.transform.localPosition = Vector3.up * (.035f * height);
 
-            for (var t = 0f; t < 1f; t += Time.deltaTime)
+            for (var t = 0f; t < 1f; t += Time.deltaTime / PelicanSwallowPose.Duration)
             {
                 if (!root || !Visible(body) || pelican.HasDied() || victim.HasDied() || MeetingHud.Instance ||
                     ExileController.Instance || pelican.inVent || pelican.onLadder || pelican.inMovingPlat ||
@@ -157,24 +156,29 @@ internal static class PelicanSwallowAnimation
                     }
                 }
 
-                var pose = new PelicanSwallowPose(t, delta.x, delta.y, side, target.size.y / height);
+                var pose = new PelicanSwallowPose(t, delta.x, -delta.y, target.size.y / height);
                 root.transform.position = origin;
-                head.localPosition = new Vector3(pose.HeadX, pose.HeadY, 0f) * height;
-                head.localScale = new Vector3(pose.Width, pose.Height, 1f) * (height / LilWindEmotes.BodyHeight);
-                mouth.enabled = pose.MouthFrame >= 0;
+                var (tipX, tipY) = pose.Spine(1f);
+                // The front-facing torso sprite is centred below the visor.
+                head.localRotation = Quaternion.Euler(0f, 0f, -pose.Face * pose.Turn * Mathf.Rad2Deg);
+                head.localPosition = (new Vector3(pose.Face * tipX, -tipY, 0f) +
+                                      head.localRotation * Vector3.down * .18f) * height;
+                head.localScale = new Vector3(1f + .13f * pose.Open + .16f * pose.Gulp, 1f - .11f * pose.Gulp, 1f)
+                                  * (height / LilWindEmotes.BodyHeight);
+                mouth.enabled = pose.Open > 0f;
                 if (mouth.enabled)
                 {
-                    mouth.sprite = frames[pose.MouthFrame];
+                    mouth.sprite = frames[Mathf.RoundToInt(pose.Open * (frames.Length - 1))];
                 }
 
                 prey.gameObject.SetActive(pose.Eaten < 1f);
-                prey.localPosition = new Vector3(delta.x, delta.y + .065f * pose.Eaten, 0f) * height;
-                prey.localScale = Vector3.one * (target.size.y / LilWindEmotes.BodyHeight * (1f - .93f * pose.Eaten));
-                prey.localRotation = Quaternion.Euler(0f, 0f, -side * 26f * pose.Eaten);
+                prey.localPosition = new Vector3(pose.Face * pose.X, -pose.Y, 0f) * height;
+                prey.localScale = Vector3.one * (height / LilWindEmotes.BodyHeight * pose.Scale);
+                prey.localRotation = Quaternion.Euler(0f, 0f, pose.Face * 26f * pose.Eaten);
                 for (var i = 0; i <= Segments; i++)
                 {
                     var (x, y) = pose.Spine((float)i / Segments);
-                    var point = new Vector3(x, y, 0f) * height;
+                    var point = new Vector3(pose.Face * x, -y, 0f) * height;
                     outline.SetPosition(i, point);
                     shadow.SetPosition(i, point);
                     fill.SetPosition(i, point);

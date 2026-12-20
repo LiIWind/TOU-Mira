@@ -1,20 +1,15 @@
 namespace TownOfUs.AnimationSystem;
 
-/// <summary>One second of motion, in units of the Pelican's sprite height. Y points up.</summary>
+// Normalized time in the player's local plane. +X faces the target, +Y points down.
+// The origin is at mid-height, and one unit is one standing player.
 internal readonly struct PelicanSwallowPose
 {
     internal const int FrameCount = 8;
-    private readonly float _bend;
-    private readonly float _arch;
+    internal const float Duration = .5f;
+    internal readonly float Open, Fold, Turn, Eaten, Gulp, Throat, X, Y, Scale, Face;
+    private readonly float _across, _down, _length, _arch, _rest;
 
-    internal readonly float HeadX;
-    internal readonly float HeadY;
-    internal readonly float Width;
-    internal readonly float Height;
-    internal readonly float Eaten;
-    internal readonly int MouthFrame;
-
-    internal PelicanSwallowPose(float time, float x, float y, float side, float victimSize)
+    internal PelicanSwallowPose(float time, float x, float y, float size)
     {
         float Ease(float from, float to)
         {
@@ -22,42 +17,34 @@ internal readonly struct PelicanSwallowPose
             return t * t * (3f - 2f * t);
         }
 
-        var crouch = Ease(0f, .065f) * (1f - Ease(.065f, .14f));
-        var lift = Ease(.055f, .235f) * (1f - Ease(.79f, .99f));
-        var reach = Ease(.06f, .315f) * (1f - Ease(.68f, .94f));
-        var dive = Ease(.32f, .49f) * (1f - Ease(.57f, .74f));
-        var open = Ease(.135f, .315f) * (1f - Ease(.46f, .555f));
-        var gulp = Ease(.48f, .565f) * (1f - Ease(.565f, .715f));
-        Eaten = Ease(.395f, .545f);
-        MouthFrame = time is > .075f and < .795f ? (int)MathF.Round(open * (FrameCount - 1)) : -1;
-        Width = 1f + .13f * crouch + .13f * open + .16f * gulp;
-        Height = 1f - .12f * crouch + .045f * lift - .11f * gulp;
+        Face = x < 0 ? -1 : 1;
+        x = Math.Abs(x);
+        var distance = MathF.Sqrt(x * x + y * y);
+        _across = distance < .001f ? 1f : x / distance;
+        _down = distance < .001f ? 0f : y / distance;
+        _length = Math.Min(1.43f, distance);
+        _arch = Math.Clamp(.41f * _length, .16f, .56f) * (1f - .29f * _down * _down);
+        Open = Ease(.02f, .255f) * (1f - Ease(.455f, .605f));
+        Fold = Ease(.115f, .55f) * (1f - Ease(.615f, .97f));
+        var angle = Math.Min(2.19f, MathF.PI * .5f + MathF.Atan2(_down, _across));
+        Turn = angle * Ease(.185f, .535f) * (1f - Ease(.63f, .93f));
+        _rest = (.144f + .11f * Open) * (1f - Fold) * (1f - Fold);
 
-        // Pass beside a player directly above us. During the bite X is locked to the victim,
-        // even if the Pelican is moving. The mouth sits below the centre of the head.
-        var clearance = Math.Clamp(1f - Math.Abs(x) / 1.42f, 0f, 1f);
-        var swing = Math.Clamp(y, 0f, 1f) * MathF.Sin(MathF.PI * reach);
-        // For a lower target, rise first and swing out past our own feet on the way down.
-        var lower = Math.Clamp(-y, 0f, 1f);
-        var around = Ease(.115f, .29f) * (1f - Ease(.32f, .435f)) +
-                     Ease(.615f, .735f) * (1f - Ease(.75f, .91f));
-        HeadX = x * reach + side * clearance * (swing + .89f * lower * around);
-        var hover = (.55f + .49f * victimSize + Math.Max(0f, y)) * lift +
-                    Math.Min(y, 0f) * Ease(.2f, .35f) * (1f - Ease(.71f, .82f)) * .64f;
-        HeadY = hover * (1f - dive) + (y + .17f) * dive - .075f * crouch;
-
-        // Bow out to one side for near-vertical targets instead of folding through the feet.
-        _bend = side * 1.16f * clearance * reach;
-        _arch = Math.Max(HeadY + .09f, 0f) + (.15f + .65f * dive) * reach;
+        Eaten = Ease(.39f, .575f);
+        var pull = Ease(.32f, .56f);
+        X = x + (_length * _across - x) * pull;
+        Y = y + (_length * _down - y) * pull;
+        Scale = size * (1f - .94f * Eaten);
+        Gulp = Ease(.55f, .655f) * (1f - Ease(.745f, .925f));
+        Throat = .90f - .62f * Ease(.575f, .91f);
     }
 
     internal (float X, float Y) Spine(float u)
     {
-        const float hip = -.07f;
-        var end = HeadY + .09f;
-        var v = 1f - u;
-        var control = _arch + (hip * v + end * u - _arch) * Math.Abs(_bend) * .65f;
-        return (HeadX * u * u * (3f - 2f * u) + _bend * MathF.Sin(MathF.PI * u),
-            hip * v * v * v + 3f * v * u * control + end * u * u * u);
+        // Reveal a single arch from the hips and roll it back along the same curve.
+        var s = u * Fold;
+        var along = _length * s * (.38f + .62f * s * (3f - 2f * s));
+        var up = 4f * _arch * s * (1f - s);
+        return (along * _across + up * _down, -.036f + .091f * s + along * _down - up * _across - _rest * u);
     }
 }
