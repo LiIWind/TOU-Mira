@@ -67,6 +67,14 @@ public sealed class BlackmailedModifier(byte blackMailerId) : BaseModifier
             VoteArea.ColorBlindName.gameObject.SetActive(false);
         }
     }
+    private int voteGeneration;
+
+    public void ResetAutoVote()
+    {
+        voteGeneration++;
+        IsVoteReady = AboutToVote = false;
+    }
+
     public override void FixedUpdate()
     {
         base.FixedUpdate();
@@ -86,16 +94,16 @@ public sealed class BlackmailedModifier(byte blackMailerId) : BaseModifier
         {
             return;
         }
-        if (!IsVoteReady && !VoteArea.DidVote && meetingInstance.state == MeetingHud.MeetingStates.NotVoted &&
+        if (!Modules.JudgeMeeting.ControlsVoting && !IsVoteReady && !VoteArea.DidVote && meetingInstance.state == MeetingHud.MeetingStates.NotVoted &&
             (Helpers.GetAlivePlayers().Count > MaxAlivesNeeded))
         {
             Info($"Prepping vote, as {Helpers.GetAlivePlayers().Count} players is more than the requirement of {MaxAlivesNeeded} players");
-            Coroutines.Start(CoRandomizeVote());
+            Coroutines.Start(CoRandomizeVote(voteGeneration));
             IsVoteReady = true;
         }
     }
 
-    private IEnumerator CoRandomizeVote()
+    private IEnumerator CoRandomizeVote(int generation)
     {
         var meetingInstance = MeetingHud.Instance;
         var logicOptionsNormal = GameManager.Instance.LogicOptions.TryCast<LogicOptionsNormal>();
@@ -117,6 +125,7 @@ public sealed class BlackmailedModifier(byte blackMailerId) : BaseModifier
         while (time > 5f)
         {
             yield return new WaitForSeconds(5f);
+            if (generation != voteGeneration || Modules.JudgeMeeting.ControlsVoting || !meetingInstance || meetingInstance != MeetingHud.Instance) yield break;
             var allCompleted = true;
             foreach (var voter in meetingInstance.playerStates)
             {
@@ -152,6 +161,7 @@ public sealed class BlackmailedModifier(byte blackMailerId) : BaseModifier
         }
 
         yield return new WaitForSeconds(time);
+        if (generation != voteGeneration || Modules.JudgeMeeting.ControlsVoting || !meetingInstance || meetingInstance != MeetingHud.Instance) yield break;
         AboutToVote = true;
         if (MeetingHud.Instance)
         {

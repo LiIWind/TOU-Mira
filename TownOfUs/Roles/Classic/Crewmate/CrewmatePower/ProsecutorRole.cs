@@ -132,6 +132,7 @@ public sealed class ProsecutorRole(IntPtr cppPtr) : CrewmateRole(cppPtr), ITouCr
     [MethodRpc((uint)TownOfUsRpc.Prosecute)]
     public static void RpcProsecute(PlayerControl plr, byte Victim)
     {
+        if (TownOfUs.Modules.JudgeMeeting.ControlsVoting) return;
         if (LobbyBehaviour.Instance)
         {
             MiscUtils.RunAnticheatWarning(plr);
@@ -160,6 +161,7 @@ public sealed class ProsecutorRole(IntPtr cppPtr) : CrewmateRole(cppPtr), ITouCr
     [MethodRpc((uint)TownOfUsRpc.ShowProsAnimation)]
     public static void RpcShowProsAnimation(PlayerControl player)
     {
+        if (TownOfUs.Modules.JudgeMeeting.ControlsVoting) return;
         if (LobbyBehaviour.Instance || !MeetingHud.Instance)
         {
             MiscUtils.RunAnticheatWarning(player);

@@ -1,5 +1,20 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <resources>
+  <string name="TownOfUsMira.Role.Judge">Judge</string>
+  <string name="TownOfUsMira.Role.Judge.IntroBlurb">Choose two players for a runoff</string>
+  <string name="TownOfUsMira.Role.Judge.MedDescription">Once per game, call a runoff between two players.</string>
+  <string name="TownOfUsMira.Role.Judge.TabDescription">Before voting, select two players and confirm the runoff.</string>
+  <string name="TownOfUsMira.Role.Judge.WikiDescription">Once per game, discard previous votes and select two defendants. If either dies or leaves, regular voting restarts.</string>
+  <string name="TownOfUsMira.Role.JudgeRunoffWiki">Runoff</string>
+  <string name="TownOfUsMira.Role.JudgeRunoff.WikiDescription">Defense lasts [defense] s and voting lasts [vote] s. Each player gets one vote for either defendant. No skipping. A tie spares both.</string>
+  <string name="TouOptionJudgeDefenseDuration">Defense duration</string>
+  <string name="TouOptionJudgeVoteDuration">Runoff voting duration</string>
+  <string name="TownOfUsMira.Role.JudgeStart">Runoff</string>
+  <string name="TownOfUsMira.Role.JudgePick">Select two players and confirm the runoff.</string>
+  <string name="TownOfUsMira.Role.JudgeDefense">[a] and [b] have [seconds] s to defend themselves.</string>
+  <string name="TownOfUsMira.Role.JudgeVoting">Vote for [a] or [b]. [seconds] s left.</string>
+  <string name="TownOfUsMira.Role.JudgeRejected">Could not start the runoff. Select again.</string>
+  <string name="TownOfUsMira.Role.JudgeCancelled">One of the accused is gone. Regular voting has restarted.</string>
   <string name="LilWindPetRonaldo">Cristiano Ronaldo</string>
   <string name="ReverseSkeldMapName">dlekS</string>
   <string name="ReverseSkeldMapTooltip">ehT dlekS: the medium-sized ship you know and (maybe) love, but flipped!</string>

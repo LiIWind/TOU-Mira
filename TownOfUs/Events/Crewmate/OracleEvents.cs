@@ -21,6 +21,7 @@ public static class OracleEvents
     [RegisterEvent(30)]
     public static void ProcessVotesEventHandler(ProcessVotesEvent @event)
     {
+        if (TownOfUs.Modules.JudgeMeeting.ControlsVoting) return;
         if (@event.ExiledPlayer == null)
         {
             return;

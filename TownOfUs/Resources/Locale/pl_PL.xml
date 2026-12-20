@@ -1,5 +1,20 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <resources>
+  <string name="TownOfUsMira.Role.Judge">Sędzia</string>
+  <string name="TownOfUsMira.Role.Judge.IntroBlurb">Wybierz dwie osoby do dogrywki</string>
+  <string name="TownOfUsMira.Role.Judge.MedDescription">Raz w grze możesz zarządzić dogrywkę między dwiema osobami.</string>
+  <string name="TownOfUsMira.Role.Judge.TabDescription">Przed oddaniem głosu wskaż dwie osoby i zatwierdź dogrywkę.</string>
+  <string name="TownOfUsMira.Role.Judge.WikiDescription">Raz w grze możesz unieważnić dotychczasowe głosy i wybrać dwóch oskarżonych. Jeśli jeden z nich zginie lub wyjdzie, zwykłe głosowanie rozpocznie się od nowa.</string>
+  <string name="TownOfUsMira.Role.JudgeRunoffWiki">Dogrywka</string>
+  <string name="TownOfUsMira.Role.JudgeRunoff.WikiDescription">Obrona trwa [defense] s, a głosowanie [vote] s. Każdy ma jeden głos na jednego z oskarżonych. Nie można pominąć głosu. Przy remisie nikt nie odpada.</string>
+  <string name="TouOptionJudgeDefenseDuration">Czas na obronę</string>
+  <string name="TouOptionJudgeVoteDuration">Czas głosowania w dogrywce</string>
+  <string name="TownOfUsMira.Role.JudgeStart">Dogrywka</string>
+  <string name="TownOfUsMira.Role.JudgePick">Wskaż dwie osoby i zatwierdź dogrywkę.</string>
+  <string name="TownOfUsMira.Role.JudgeDefense">[a] i [b] mają [seconds] s na obronę.</string>
+  <string name="TownOfUsMira.Role.JudgeVoting">Głosuj na [a] lub [b]. Pozostało [seconds] s.</string>
+  <string name="TownOfUsMira.Role.JudgeRejected">Nie udało się rozpocząć dogrywki. Wybierz ponownie.</string>
+  <string name="TownOfUsMira.Role.JudgeCancelled">Brakuje jednego z oskarżonych. Głosujemy od nowa.</string>
   <string name="LilWindPetRonaldo">Cristiano Ronaldo</string>
   <string name="FoolsMode">Tryb Prima Aprilis</string>
   <string name="SeparateChatBubbles">Rozdzielone Dymki Czatu</string>

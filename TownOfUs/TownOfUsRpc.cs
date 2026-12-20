@@ -206,6 +206,13 @@ public enum TownOfUsRpc : uint
 
     // Lil Wind version check on lobby join
     LilWindVersionMismatch,
+    JudgeRequest,
+    JudgeRejected,
+    JudgeBegin,
+    JudgeOpenVoting,
+    JudgeVote,
+    JudgeVoteAccepted,
+    JudgeCancel,
 }
 
 internal enum TownOfUsInternalRpc : uint

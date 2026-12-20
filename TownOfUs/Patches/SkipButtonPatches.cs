@@ -21,7 +21,7 @@ public static class SkipButtonPatches
         var genOpt = OptionGroupSingleton<VanillaTweakOptions>.Instance.SkipButtonDisable;
 
         // Deactivate skip Button if skipping on emergency meetings is disabled
-        if ((!meetingTarget && genOpt == SkipState.Emergency) || genOpt == SkipState.Always)
+        if (Modules.JudgeMeeting.ControlsVoting || (!meetingTarget && genOpt == SkipState.Emergency) || genOpt == SkipState.Always)
         {
             __instance.SkipVoteButton.gameObject.SetActive(false);
         }
