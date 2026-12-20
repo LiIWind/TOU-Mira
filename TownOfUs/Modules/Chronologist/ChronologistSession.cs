@@ -19,6 +19,7 @@ internal static class ChronologistSession
     private static ChronologistRenderer? renderer;
     private static ReplayClip? clip;
     private static PlayerControl? owner;
+    private static ChronologistViewingModifier? viewing;
     private static ChronologistReplayButton? button;
     private static bool inRound;
     private static bool logged;
@@ -61,6 +62,8 @@ internal static class ChronologistSession
 
     public static bool Playing => clip != null;
 
+    public static bool IsViewing(PlayerControl player) => viewing != null && player == owner;
+
     public static bool CanStart()
     {
         var p = PlayerControl.LocalPlayer;
@@ -94,7 +97,9 @@ internal static class ChronologistSession
 
             var pos = p.transform.position;
             float dx = pos.x - clip.X, dy = pos.y - clip.Y;
-            if (Blocked(p) || dx * dx + dy * dy > .35f * .35f || !p.HasModifier<ChronologistViewingModifier>())
+            // MiraAPI publishes queued modifiers in FixedUpdate, which may run after several HUD frames.
+            if (Blocked(p) || dx * dx + dy * dy > .35f * .35f || viewing == null ||
+                !p.GetModifierComponent().HasModifier(viewing.UniqueId, checkInactive: true))
             {
                 Interrupt();
                 return;
@@ -127,9 +132,8 @@ internal static class ChronologistSession
             clip = recorder.Timeline.Freeze(now, Options.HistorySeconds, pos.x, pos.y, Options.ReplayRadius);
             renderer = new ChronologistRenderer();
             renderer.Draw(clip, clip.Start);
-            owner.AddModifier<ChronologistViewingModifier>();
-            if (!owner.HasModifier<ChronologistViewingModifier>())
-                throw new InvalidOperationException("Missing viewing modifier");
+            viewing = owner.AddModifier<ChronologistViewingModifier>()
+                ?? throw new InvalidOperationException("Could not add viewing modifier");
             remaining = source.UsesLeft;
         }
         catch (Exception ex)
@@ -150,6 +154,8 @@ internal static class ChronologistSession
         var active = clip;
         clip = null;
         if (active == null) return;
+        var modifier = viewing;
+        viewing = null;
         try
         {
             if (completed) ChronologistRenderer.FlashDeaths(active, active.End);
@@ -162,7 +168,7 @@ internal static class ChronologistSession
             finally
             {
                 renderer = null;
-                if (owner) owner!.TryRemoveModifier<ChronologistViewingModifier>();
+                modifier?.Release();
             }
         }
     }

@@ -6,6 +6,7 @@ using TownOfUs.Modifiers.Game.Alliance;
 using TownOfUs.Modifiers.Impostor;
 using TownOfUs.Modifiers.Impostor.Venerer;
 using TownOfUs.Modifiers.Neutral;
+using TownOfUs.Modules.Chronologist;
 using TownOfUs.Options.Maps;
 using TownOfUs.Options.Roles.Impostor;
 using TownOfUs.Utilities.Appearances;
@@ -52,7 +53,7 @@ public static class PlayerSpeedPatch
         }
 
         if (pc.HasModifier<PlumberTrappedModifier>() || pc.HasModifier<LookoutViewingModifier>() ||
-            pc.HasModifier<ChronologistViewingModifier>() || pc.HasModifier<PelicanSwallowedModifier>() ||
+            ChronologistSession.IsViewing(pc) || pc.HasModifier<PelicanSwallowedModifier>() ||
             pc.HasModifier<SniperAimingModifier>())
         {
             __result = 0f;
