@@ -105,6 +105,7 @@ public static class TownOfUsColors
     public static Color Plaguebearer => new Color32(230, 255, 179, 255);
     public static Color Pestilence => new Color32(77, 77, 77, 255);
     public static Color Medusa => new Color32(120, 62, 220, 255);
+    public static Color Looper => new Color32(33, 212, 180, 255);
     public static Color Icenberg => new Color32(0, 120, 255, 255);
     public static Color Pelican => new Color32(232, 170, 60, 255);
     public static Color Alchemist => new Color32(120, 200, 140, 255);

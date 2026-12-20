@@ -215,6 +215,9 @@ public enum TownOfUsRpc : uint
     JudgeVote,
     JudgeVoteAccepted,
     JudgeCancel,
+    LooperRequest,
+    LooperStateChanged,
+    LooperDirectKill,
 }
 
 internal enum TownOfUsInternalRpc : uint

@@ -192,6 +192,12 @@ public static class CustomTouMurderRpcs
             var murderResultFlags = (didSucceed && !beforeMurderEvent.IsCancelled)
                 ? MurderResultFlags.Succeeded
                 : MurderResultFlags.FailedError;
+            if (murderResultFlags == MurderResultFlags.Succeeded &&
+                TownOfUs.Modules.LooperSession.TryInterceptLethal(source, target, resetKillTimer))
+            {
+                murderResultFlags = MurderResultFlags.FailedError;
+            }
+
             if (murderResultFlags is MurderResultFlags.FailedError)
             {
                 survivors.Add(target.PlayerId, target.Data.PlayerName);
@@ -528,6 +534,12 @@ public static class CustomTouMurderRpcs
         if (!PlayerControl.LocalPlayer.IsHost())
         {
             return;
+        }
+
+        if (murderResultFlags == MurderResultFlags.Succeeded &&
+            TownOfUs.Modules.LooperSession.TryInterceptLethal(source, target, resetKillTimer))
+        {
+            murderResultFlags = MurderResultFlags.FailedError;
         }
 
         RpcConfirmFramedMurder(
@@ -915,6 +927,12 @@ public static class CustomTouMurderRpcs
             return;
         }
 
+        if (murderResultFlags == MurderResultFlags.Succeeded &&
+            TownOfUs.Modules.LooperSession.TryInterceptLethal(source, target, resetKillTimer))
+        {
+            murderResultFlags = MurderResultFlags.FailedError;
+        }
+
         RpcConfirmSpecialMurder(
             PlayerControl.LocalPlayer,
             source,
@@ -1039,6 +1057,23 @@ public static class CustomTouMurderRpcs
             return;
         }
 
+        var role = source.GetRoleWhenAlive();
+        if (source.Data.Role is IGhostRole)
+        {
+            role = source.Data.Role;
+        }
+
+        if (role is not ITownOfUsRole { RoleAlignment: RoleAlignment.NeutralAfterlife or RoleAlignment.NeutralEvil })
+        {
+            return;
+        }
+
+        if (LooperRpcs.Resolve(source, target, LoopAttack.Ghost, true)) return;
+        FinishGhost(source, target);
+    }
+
+    internal static void FinishGhost(PlayerControl source, PlayerControl target)
+    {
         var role = source.GetRoleWhenAlive();
         if (source.Data.Role is IGhostRole)
         {
