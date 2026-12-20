@@ -1449,6 +1449,24 @@ Nie można z tobą wchodzić w interakcję.</string>
   <string name="TouOptionAlertMaxCharacters">Maks. Znaków w Komunikacie</string>
   <string name="TouOptionAlertDuration">Czas Wyświetlania Komunikatu</string>
 
+  <string name="TownOfUsMira.Role.Looper">Pętla</string>
+  <string name="TownOfUsMira.Role.Looper.IntroBlurb">Zostań ostatnią żywą osobą.</string>
+  <string name="TownOfUsMira.Role.Looper.MedDescription">Zapisz pozycję i wróć do niej, by uniknąć śmierci.</string>
+  <string name="TownOfUsMira.Role.Looper.TabDescription">Zapisz pozycję i czas odnowienia ataku. Wróć ręcznie lub po śmiertelnym ciosie. Twoje ofiary pozostają martwe.</string>
+  <string name="TownOfUsMira.Role.Looper.WikiDescription">Wygrywasz, gdy tylko ty pozostajesz przy życiu. Twój atak nie przemienia Kota Schrödingera. Osłony działają przed Pętlą. Zapis nie chroni przed śmiercią po utracie ukochanej osoby, wygnaniem ani egzekucją. Spotkanie, połknięcie, globalne cofnięcie czasu i zmiana hosta przerywają zapis.</string>
+  <string name="TownOfUsMira.Role.LooperSave">Zapisz</string>
+  <string name="TownOfUsMira.Role.LooperSave.WikiDescription">Zużywasz ładunek, by zapamiętać pozycję i czas odnowienia ataku. Gdy czas minie, zapis przepada bez powrotu.</string>
+  <string name="TownOfUsMira.Role.LooperReturn">Wróć</string>
+  <string name="TownOfUsMira.Role.LooperReturn.WikiDescription">Wracasz do zapisanej pozycji i odzyskujesz zapisany czas odnowienia ataku. Śmiertelny cios wywołuje powrót automatycznie. Ofiary pozostają martwe.</string>
+  <string name="TownOfUsMira.Role.LooperExpired">Zapis wygasł.</string>
+  <string name="TownOfUsMira.Role.LooperReturned">Powrót do zapisanej pozycji.</string>
+  <string name="TownOfUsMira.Role.LooperSavedFromDeath">Pętla uratowała ci życie!</string>
+  <string name="TouOptionLooperKillCooldown">Odnowienie ataku</string>
+  <string name="TouOptionLooperWindowSeconds">Czas na powrót</string>
+  <string name="TouOptionLooperMaxSaves">Liczba zapisów</string>
+  <string name="TouOptionLooperSaveCooldown">Odnowienie zapisu</string>
+  <string name="DiedToLooper">Zabity przez Pętlę</string>
+
   <!-- Icenberg - Neutralny Zabójca -->
   <string name="TownOfUsMira.Role.Icenberg">Icenberg</string>
   <string name="TownOfUsMira.Role.Icenberg.IntroBlurb">Zimno... Co?</string>

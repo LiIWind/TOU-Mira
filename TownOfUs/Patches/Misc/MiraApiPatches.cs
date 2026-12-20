@@ -168,6 +168,12 @@ public static class MiraApiPatches
             return false;
         }
 
+        if (murderResultFlags == MurderResultFlags.Succeeded &&
+            TownOfUs.Modules.LooperSession.TryInterceptLethal(source, target, resetKillTimer))
+        {
+            murderResultFlags = MurderResultFlags.FailedError;
+        }
+
         CustomMurderRpc.RpcConfirmCustomMurder(
             PlayerControl.LocalPlayer,
             source,

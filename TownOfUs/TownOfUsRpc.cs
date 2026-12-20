@@ -206,6 +206,9 @@ public enum TownOfUsRpc : uint
 
     // Lil Wind version check on lobby join
     LilWindVersionMismatch,
+    LooperRequest,
+    LooperStateChanged,
+    LooperDirectKill,
 }
 
 internal enum TownOfUsInternalRpc : uint

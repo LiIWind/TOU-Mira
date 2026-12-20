@@ -1,3 +1,4 @@
+using TownOfUs.Networking;
 ﻿using System.Collections;
 using System.Text;
 using AmongUs.GameOptions;
@@ -147,6 +148,12 @@ public sealed class AmbusherRole(IntPtr cppPtr)
             murderResultFlags = MurderResultFlags.FailedError;
         }
 
+        if (LooperRpcs.Resolve(ambusher, target, LoopAttack.Ambush, !beforeMurderEvent.IsCancelled)) return;
+        FinishAmbush(ambusher, target, murderResultFlags);
+    }
+
+    internal static void FinishAmbush(PlayerControl ambusher, PlayerControl target, MurderResultFlags murderResultFlags)
+    {
         var murderResultFlags2 = MurderResultFlags.DecisionByHost | murderResultFlags;
 
         if (murderResultFlags2.HasFlag(MurderResultFlags.Succeeded) &&

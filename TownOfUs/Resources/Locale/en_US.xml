@@ -4156,6 +4156,24 @@ No one can interact with you.</string>
   <string name="TouOptionAlertMaxCharacters">Max Characters Per Message</string>
   <string name="TouOptionAlertDuration">Message Duration</string>
 
+  <string name="TownOfUsMira.Role.Looper">Looper</string>
+  <string name="TownOfUsMira.Role.Looper.IntroBlurb">Be the last player alive.</string>
+  <string name="TownOfUsMira.Role.Looper.MedDescription">Save your position and return to escape death.</string>
+  <string name="TownOfUsMira.Role.Looper.TabDescription">Save your position and kill cooldown. Return manually or on a lethal hit. Your victims stay dead.</string>
+  <string name="TownOfUsMira.Role.Looper.WikiDescription">Win by being the last player alive. Your attack does not transform Schrödinger’s Cat. Shields apply first. A save cannot prevent death from losing your Lover, exile or execution. Meetings, swallowing, global rewinds and host changes cancel the save.</string>
+  <string name="TownOfUsMira.Role.LooperSave">Save</string>
+  <string name="TownOfUsMira.Role.LooperSave.WikiDescription">Spend a charge to store your position and kill cooldown. When time runs out, the save expires without moving you.</string>
+  <string name="TownOfUsMira.Role.LooperReturn">Return</string>
+  <string name="TownOfUsMira.Role.LooperReturn.WikiDescription">Restore your saved position and kill cooldown. A lethal hit triggers this automatically. Your victims stay dead.</string>
+  <string name="TownOfUsMira.Role.LooperExpired">Save expired.</string>
+  <string name="TownOfUsMira.Role.LooperReturned">Returned to your saved position.</string>
+  <string name="TownOfUsMira.Role.LooperSavedFromDeath">The loop saved your life!</string>
+  <string name="TouOptionLooperKillCooldown">Kill cooldown</string>
+  <string name="TouOptionLooperWindowSeconds">Return window</string>
+  <string name="TouOptionLooperMaxSaves">Number of saves</string>
+  <string name="TouOptionLooperSaveCooldown">Save cooldown</string>
+  <string name="DiedToLooper">Killed by the Looper</string>
+
   <!-- Icenberg - Neutral Killing -->
   <string name="TownOfUsMira.Role.Icenberg">Icenberg</string>
   <string name="TownOfUsMira.Role.Icenberg.IntroBlurb">So cold... Yes?</string>

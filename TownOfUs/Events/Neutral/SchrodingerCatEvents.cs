@@ -30,6 +30,8 @@ public static class SchrodingerCatEvents
             return;
         }
 
+        if (source.Data.Role is LooperRole) return;
+
         var attackerTeam = SchrodingerCatRole.TeamOf(source);
         var outcome = SchrodingerCatRules.Resolve(cat.TransformsLeft, cat.AlliedTeam, cat.AllyId, attackerTeam,
             source.PlayerId);

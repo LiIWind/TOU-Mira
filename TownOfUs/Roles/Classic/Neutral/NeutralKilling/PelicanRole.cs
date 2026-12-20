@@ -221,6 +221,7 @@ public sealed class PelicanRole(IntPtr cppPtr)
         LilWindEmotes.StopLocal(pelican);
         LilWindEmotes.StopLocal(target);
         target.AddModifier<PelicanSwallowedModifier>(pelican.PlayerId);
+        if (IsSwallowed(target)) Modules.LooperSession.Cancel(target);
 
         if (pelican.AmOwner || target.AmOwner)
         {
