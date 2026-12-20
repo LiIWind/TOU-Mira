@@ -9,6 +9,7 @@ public static class MayorEvents
     [RegisterEvent]
     public static void HandleVoteEvent(HandleVoteEvent @event)
     {
+        if (TownOfUs.Modules.JudgeMeeting.ControlsVoting) return;
         if (@event.VoteData.Owner.Data.Role is not MayorRole { Revealed: true })
         {
             return;

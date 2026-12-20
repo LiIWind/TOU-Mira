@@ -109,7 +109,7 @@ public static class DealerBets
 
     public static bool CanStartBet()
     {
-        return IsVotingPhase && !AnyOpen && GetVotingTimeLeft() > MinVotingTimeLeft;
+        return !JudgeMeeting.ControlsVoting && IsVotingPhase && !AnyOpen && GetVotingTimeLeft() > MinVotingTimeLeft;
     }
 
     public static void Clear()

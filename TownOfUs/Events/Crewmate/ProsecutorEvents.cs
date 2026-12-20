@@ -40,6 +40,7 @@ public static class ProsecutorEvents
     [RegisterEvent(1000)]
     public static void BeforeLocalVoteEvent(BeforeVoteEvent @event)
     {
+        if (TownOfUs.Modules.JudgeMeeting.ControlsVoting) return;
         // Players who are dead can no longer vote, and dead player can't be voted either. Blackmailed players can't vote as well.
         var voteArea = @event.VoteArea;
         var votedPlayer = voteArea.GetPlayer();
@@ -71,6 +72,7 @@ public static class ProsecutorEvents
     [RegisterEvent]
     public static void VoteEvent(CheckForEndVotingEvent @event)
     {
+        if (TownOfUs.Modules.JudgeMeeting.ControlsVoting) return;
         // Cancelled while a Dealer's bet is open. The check runs again once the bet is over.
         if (!@event.IsVotingComplete || @event.IsCancelled)
         {
@@ -119,6 +121,7 @@ public static class ProsecutorEvents
     [RegisterEvent]
     public static void VotingCompleteEventHandler(VotingCompleteEvent _)
     {
+        if (TownOfUs.Modules.JudgeMeeting.ControlsVoting) return;
         var prosecutor = CustomRoleUtils.GetActiveRolesOfType<ProsecutorRole>()
             .FirstOrDefault(x => !x.Player.HasDied() && x.HasProsecuted && x.ProsecuteVictim != byte.MaxValue);
 

@@ -19,6 +19,7 @@ public static class MeetingHudTimerPatch
     [HarmonyPatch(nameof(MeetingHud.UpdateTimerText))]
     public static void TimerUpdatePostfix(MeetingHud __instance)
     {
+        if (Modules.JudgeMeeting.ShowTimer(__instance)) return;
         var newText = string.Empty;
         if (!PlayerControl.LocalPlayer || !PlayerControl.LocalPlayer.Data ||
             PlayerControl.LocalPlayer.HasDied())

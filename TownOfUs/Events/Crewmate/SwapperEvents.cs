@@ -17,6 +17,7 @@ public static class SwapperEvents
     [RegisterEvent(10)]
     public static void ProcessVotesEventHandler(ProcessVotesEvent @event)
     {
+        if (TownOfUs.Modules.JudgeMeeting.ControlsVoting) return;
         // Error($"SwapperEvents.ProcessVotesEventHandler");
         var swapper = CustomRoleUtils.GetActiveRolesOfType<SwapperRole>().FirstOrDefault(swapper => !swapper.Player.HasDied() && swapper.Swap1 && swapper.Swap2);
         if (swapper == null)
@@ -73,6 +74,7 @@ public static class SwapperEvents
     [RegisterEvent]
     public static void VotingCompleteEventHandler(VotingCompleteEvent _)
     {
+        if (TownOfUs.Modules.JudgeMeeting.ControlsVoting) return;
         if (!CustomRoleUtils.GetActiveRolesOfType<SwapperRole>().Any())
         {
             return;
@@ -92,6 +94,7 @@ public static class SwapperEvents
     [RegisterEvent]
     public static void PopulateResultsEventHandler(PopulateResultsEvent @event)
     {
+        if (TownOfUs.Modules.JudgeMeeting.ControlsVoting) return;
         var swapper = CustomRoleUtils.GetActiveRolesOfType<SwapperRole>().FirstOrDefault(swapper => !swapper.Player.HasDied() && swapper.Swap1 && swapper.Swap2);
         if (swapper == null)
         {

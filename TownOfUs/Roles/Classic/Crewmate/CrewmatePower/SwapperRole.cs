@@ -130,6 +130,13 @@ public sealed class SwapperRole(IntPtr cppPtr) : CrewmateRole(cppPtr), ITouCrewR
         }
     }
 
+    public void ResetForRunoff(bool restore)
+    {
+        Swap1 = Swap2 = null!;
+        if (!Player.AmOwner || meetingMenu == null) return;
+        meetingMenu.GenButtons(MeetingHud.Instance, restore && !Player.HasDied() && !Player.HasModifier<JailedModifier>());
+    }
+
     private static bool IsExempt(PlayerVoteArea voteArea)
     {
         var player = GameData.Instance.GetPlayerById(voteArea.PlayerId)?.Object;
@@ -140,6 +147,7 @@ public sealed class SwapperRole(IntPtr cppPtr) : CrewmateRole(cppPtr), ITouCrewR
 
     private void SetActive(PlayerVoteArea voteArea, MeetingHud __instance)
     {
+        if (TownOfUs.Modules.JudgeMeeting.ControlsVoting) return;
         if (__instance.state == MeetingHud.MeetingStates.Discussion || IsExempt(voteArea))
         {
             return;
@@ -179,6 +187,7 @@ public sealed class SwapperRole(IntPtr cppPtr) : CrewmateRole(cppPtr), ITouCrewR
     [MethodRpc((uint)TownOfUsRpc.SetSwaps)]
     public static void RpcSyncSwaps(PlayerControl swapper, byte swap1, byte swap2)
     {
+        if (TownOfUs.Modules.JudgeMeeting.ControlsVoting) return;
         var swapperRole = swapper.Data?.Role as SwapperRole;
         var areas = MeetingHud.Instance.playerStates.ToList();
         swapperRole!.Swap1 = areas.Find(x => x.PlayerId == swap1)!;

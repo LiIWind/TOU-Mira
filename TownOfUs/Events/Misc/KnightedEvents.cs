@@ -56,6 +56,7 @@ public static class KnightedEvents
     public static void ProcessVotesEventHandler(ProcessVotesEvent @event)
     {
         ExtraKnightVotes.Clear();
+        if (TownOfUs.Modules.JudgeMeeting.ControlsVoting) return;
         if (ShowVotes)
         {
             return;
@@ -94,6 +95,7 @@ public static class KnightedEvents
     [RegisterEvent]
     public static void HandleVoteEvent(HandleVoteEvent @event)
     {
+        if (TownOfUs.Modules.JudgeMeeting.ControlsVoting) return;
         if (!ShowVotes || !@event.VoteData.Owner.HasModifier<KnightedModifier>())
         {
             return;

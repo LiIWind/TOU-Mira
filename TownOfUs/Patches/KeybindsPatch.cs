@@ -67,6 +67,12 @@ public static class Bindings
             return;
         }
 
+        if (JudgeMeeting.ControlsVoting)
+        {
+            if (host.AmOwner) JudgeMeeting.TryResolve(force: true);
+            return;
+        }
+
         // The host ends the meeting now: an open Dealer bet would otherwise hold back the end of voting, and with it
         // a Prosecutor's prosecution.
         DealerBets.CancelAllOpen();

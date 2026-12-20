@@ -18,6 +18,7 @@ public static class TiebreakerEvents
         // Error($"TiebreakerEvents.ProcessVotesEventHandler");
 
         TiebreakingVote = null;
+        if (TownOfUs.Modules.JudgeMeeting.ControlsVoting) return;
         if (@event.ExiledPlayer != null)
         {
             return;

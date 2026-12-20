@@ -1,4 +1,4 @@
-﻿namespace TownOfUs;
+namespace TownOfUs;
 
 public enum TownOfUsRpc : uint
 {
@@ -208,6 +208,13 @@ public enum TownOfUsRpc : uint
     LilWindVersionMismatch,
     PortalRequestPlace,
     PortalConfirmState,
+    JudgeRequest,
+    JudgeRejected,
+    JudgeBegin,
+    JudgeOpenVoting,
+    JudgeVote,
+    JudgeVoteAccepted,
+    JudgeCancel,
 }
 
 internal enum TownOfUsInternalRpc : uint

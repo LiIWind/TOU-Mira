@@ -38,7 +38,7 @@ public class ProsecutorToggleButton : MeetingActionButton
 
     public override bool Enabled(RoleBehaviour? role)
     {
-        return role is ProsecutorRole
+        return !TownOfUs.Modules.JudgeMeeting.ControlsVoting && role is ProsecutorRole
             { HideProsButton: false, WantsToPros: not ProsecuteToggleMode.NoToggle, HasProsecuted: false, } pros  &&
             pros.ProsecutionsCompleted < OptionGroupSingleton<ProsecutorOptions>.Instance.MaxProsecutions;
     }

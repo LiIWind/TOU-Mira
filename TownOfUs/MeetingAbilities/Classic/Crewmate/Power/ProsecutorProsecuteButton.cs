@@ -22,7 +22,7 @@ public class ProsecutorProsecuteButton : TargetedMeetingButton
 
     public override bool Enabled(RoleBehaviour r)
     {
-        return r is ProsecutorRole
+        return !TownOfUs.Modules.JudgeMeeting.ControlsVoting && r is ProsecutorRole
             { HideProsButton: false, WantsToPros: ProsecuteToggleMode.NoToggle, HasProsecuted: false } pros &&
             pros.ProsecutionsCompleted < OptionGroupSingleton<ProsecutorOptions>.Instance.MaxProsecutions;
     }
