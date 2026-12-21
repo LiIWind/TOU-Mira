@@ -18,17 +18,20 @@ public sealed class GuesserMenu : CustomPaginableMenu
     }
 
     [HideFromIl2Cpp]
+    internal static IEnumerable<RoleBehaviour> GetGuessableRoles(Func<RoleBehaviour, bool> roleMatch)
+    {
+        var roles = MiscUtils.GetPotentialRoles().Where(roleMatch).ToList();
+        return roles.Concat(MiscUtils.AllRoles.Where(roleMatch)
+            .Where(x => x is IGuessable { CanBeGuessed: true } && !roles.Contains(x)));
+    }
+
+    [HideFromIl2Cpp]
     public void Begin(Func<RoleBehaviour, bool> roleMatch, Action<RoleBehaviour> onRoleClick,
         Func<BaseModifier, bool>? modifierMatch = null, Action<BaseModifier>? onModifierClick = null)
     {
         Begin(() =>
         {
-            var roles = MiscUtils.GetPotentialRoles().Where(roleMatch);
-
-            var guessableRoles = MiscUtils.AllRoles.Where(roleMatch)
-                                .Where(x => x is IGuessable { CanBeGuessed: true } && !roles.Contains(x));
-
-            var newRoleList = roles.Concat(guessableRoles).OrderBy(x =>
+            var newRoleList = GetGuessableRoles(roleMatch).OrderBy(x =>
             LocalSettingsTabSingleton<TouLocalTabPreferences>.Instance.SortGuessingByAlignmentToggle.Value
                 ? MiscUtils.GetParsedRoleAlignment(x) + x.GetRoleName()
                 : x.GetRoleName());

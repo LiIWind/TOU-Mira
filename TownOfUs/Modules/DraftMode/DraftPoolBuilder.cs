@@ -53,13 +53,13 @@ public sealed class DraftPlan
         return new DraftPlan(seats, []);
     }
 
-    private static DraftPlan FromManualAmounts(int players, List<DraftCopy> pool)
+    internal static Dictionary<RoleAlignment, int> ManualCaps()
     {
         var crew = OptionGroupSingleton<RoleDraftCrewOptions>.Instance;
         var imp = OptionGroupSingleton<RoleDraftImpOptions>.Instance;
         var neut = OptionGroupSingleton<RoleDraftNeutOptions>.Instance;
 
-        var caps = new Dictionary<RoleAlignment, int>
+        return new Dictionary<RoleAlignment, int>
         {
             [RoleAlignment.CrewmateInvestigative] = crew.MaxCrewInvestigative,
             [RoleAlignment.CrewmateKilling] = crew.MaxCrewKilling,
@@ -75,6 +75,14 @@ public sealed class DraftPlan
             [RoleAlignment.NeutralKilling] = neut.MaxNeutKilling,
             [RoleAlignment.NeutralOutlier] = neut.MaxNeutOutlier
         };
+    }
+
+    private static DraftPlan FromManualAmounts(int players, List<DraftCopy> pool)
+    {
+        var imp = OptionGroupSingleton<RoleDraftImpOptions>.Instance;
+        var neut = OptionGroupSingleton<RoleDraftNeutOptions>.Instance;
+
+        var caps = ManualCaps();
 
         var impSeats = Math.Min(imp.MaxImpostors, Capacity(DraftRolePool.Impostor, caps, pool));
         var neutSeats = Math.Min(neut.MaxNeutrals, Capacity(DraftRolePool.Neutral, caps, pool));
@@ -305,7 +313,7 @@ public sealed class DraftPlan
         return false;
     }
 
-    private static RoleAlignment[] Alignments(RoleListOption bucket)
+    internal static RoleAlignment[] Alignments(RoleListOption bucket)
     {
         RoleAlignment[] crew = DraftRolePool.Crew;
         RoleAlignment[] imp = DraftRolePool.Impostor;

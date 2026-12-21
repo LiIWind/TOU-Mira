@@ -16,9 +16,6 @@ public sealed class DoomsayerOptions : AbstractRoleOptionGroup<DoomsayerRole>
     [ModdedNumberOption("TouOptionDoomsayerNecessaryGuessed", 2f, 5f, 1f, MiraNumberSuffixes.None, "0")]
     public float DoomsayerGuessesToWin { get; set; } = 3f;
 
-    [ModdedToggleOption("TouOptionDoomsayerGuessCrewInvestigative")]
-    public bool DoomGuessInvest { get; set; } = false;
-
     [ModdedToggleOption("TouOptionDoomsayerGuessesAllAtOnce")]
     public bool DoomsayerGuessAllAtOnce { get; set; } = false;
 

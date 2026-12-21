@@ -751,7 +751,6 @@ narzuć Bariery by całkowicie powstrzymać wszelkie interakcje</string>
   <string name="TownOfUsMira.Role.DoomsayerWonOther">[role], [player], wygrał grę, gdyż zgadł on role wystarczającej ilości graczy!</string>
   <string name="TouOptionDoomsayerCooldown">Cooldown Przyglądania Się</string>
   <string name="TouOptionDoomsayerNecessaryGuessed">Ilość Wymaganych Zgadnięć by Wygrać</string>
-  <string name="TouOptionDoomsayerGuessCrewInvestigative">Zgadula Może Zgadywać Role Załog Śledczych</string>
   <string name="TouOptionDoomsayerGuessesAllAtOnce">Zgadula Zgaduje Wszystkie Role Naraz</string>
   <string name="TouOptionDoomsayerCantObserve">Zgadula Nie Może Się Przyglądać</string>
   <string name="TouOptionDoomsayerOnlyKillLast">Zabij Jedynie Ostatnią Ofiarę</string>

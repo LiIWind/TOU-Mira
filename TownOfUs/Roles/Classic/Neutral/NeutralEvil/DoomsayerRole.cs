@@ -17,6 +17,8 @@ using TownOfUs.Modifiers.Crewmate;
 using TownOfUs.Modifiers.Neutral;
 using TownOfUs.Modules;
 using TownOfUs.Modules.Components;
+using TownOfUs.Modules.DraftMode;
+using TownOfUs.Options;
 using TownOfUs.Networking;
 using TownOfUs.Options.Roles.Neutral;
 using TownOfUs.Roles.Crewmate;
@@ -316,62 +318,13 @@ public sealed class DoomsayerRole(IntPtr cppPtr)
                 reportBuilder.AppendLine(TownOfUsPlugin.Culture, $"{hint.Replace("<player>", player.PlayerName)}\n");
             }
 
-            var roles = MiscUtils.GetPotentialRoles().Where(x => (x is not IDoomable { DoomHintType: not DoomableType.Default } ||
-                x is not IUnguessable) && !x.IsDead && CustomRoleUtils.CanSpawnOnCurrentMode(x)).ToList();
-
-            var allRoles = MiscUtils.AllRoles.Where(x => (x is IDoomable doomRole && doomRole.DoomHintType == DoomableType.Default &&
-                x is not IUnguessable || x is not IDoomable) && !x.IsDead && CustomRoleUtils.CanSpawnOnCurrentMode(x)).Where(x => x is IGuessable && !roles.Contains(x)).ToList();
-
-            if (allRoles.Count > 0)
+            var roles = GuesserMenu.GetGuessableRoles(GuessFilter())
+                .Where(x => ((x as IDoomable)?.DoomHintType ?? DoomableType.Default) == hintType)
+                .OrderBy(x => x.GetRoleName()).ToList();
+            if (roles.Count > 0)
             {
-                foreach (var addedRole in allRoles)
-                {
-                    if (addedRole is IGuessable { CanBeGuessed: true })
-                    {
-                        roles.Add(addedRole);
-                    }
-                }
-            }
-            roles = roles.OrderBy(x => x.GetRoleName()).ToList();
-            var lastRole = roles[^1];
-
-            if (hintType != DoomableType.Default)
-            {
-                roles = MiscUtils.GetPotentialRoles().Where(x => x is IDoomable { DoomHintType: var doomHint } && doomHint == hintType &&
-                    x is not IUnguessable && !x.IsDead && CustomRoleUtils.CanSpawnOnCurrentMode(x)).ToList();
-
-                allRoles = MiscUtils.AllRoles.Where(x => x is IDoomable doomRole && doomRole.DoomHintType == hintType &&
-                                                               x is not IUnguessable && !x.IsDead && CustomRoleUtils.CanSpawnOnCurrentMode(x)).Where(x => x is IGuessable && !roles.Contains(x)).ToList();
-                if (allRoles.Count > 0)
-                {
-                    foreach (var addedRole in allRoles)
-                    {
-                        if (addedRole is IGuessable { CanBeGuessed: true })
-                        {
-                            roles.Add(addedRole);
-                        }
-                    }
-                }
-                roles = roles.OrderBy(x => x.GetRoleName()).ToList();
-                lastRole = roles[^1];
-            }
-
-            if (roles.Count != 0)
-            {
-                reportBuilder.Append(TownOfUsPlugin.Culture, $"(");
-                foreach (var role2 in roles)
-                {
-                    if (role2 == lastRole)
-                    {
-                        reportBuilder.Append(TownOfUsPlugin.Culture,
-                            $"{MiscUtils.GetReliableHyperlinkText(lastRole)})");
-                    }
-                    else
-                    {
-                        reportBuilder.Append(TownOfUsPlugin.Culture,
-                            $"{MiscUtils.GetReliableHyperlinkText(role2)}, ");
-                    }
-                }
+                var names = string.Join(", ", roles.Select(x => MiscUtils.GetReliableHyperlinkText(x)));
+                reportBuilder.Append(TownOfUsPlugin.Culture, $"({names})");
             }
 
             TouAchievementEvents.OnDoomsayerObserveReport(Player, player.PlayerId, roles.Select(x => x.Role));
@@ -420,7 +373,7 @@ public sealed class DoomsayerRole(IntPtr cppPtr)
         var player = GameData.Instance.GetPlayerById(voteArea.PlayerId).Object;
 
         var shapeMenu = GuesserMenu.Create();
-        shapeMenu.Begin(IsRoleValid, ClickRoleHandle);
+        shapeMenu.Begin(GuessFilter(), ClickRoleHandle);
 
         void ClickRoleHandle(RoleBehaviour role)
         {
@@ -569,20 +522,48 @@ public sealed class DoomsayerRole(IntPtr cppPtr)
                SchrodingerCatRole.IsAlliedWith(voteArea.GetPlayer(), Player);
     }
 
-    private static bool IsRoleValid(RoleBehaviour role)
+    [HideFromIl2Cpp]
+    private static Func<RoleBehaviour, bool> GuessFilter()
     {
-        var unguessableRole = role as IUnguessable;
-        if (role.IsDead || role is IGhostRole || (unguessableRole != null && !unguessableRole.IsGuessable))
+        var options = OptionGroupSingleton<RoleOptions>.Instance;
+        var mode = options.CurrentRoleDistribution();
+        var draft = mode == RoleDistribution.Draft;
+        HashSet<RoleAlignment>? allowed = null;
+
+        // Only use lobby settings, never the roles actually dealt to players.
+        if (!TutorialManager.InstanceExists)
         {
-            return false;
+            if (mode == RoleDistribution.RoleList || (draft && options.UseRoleListForPool))
+            {
+                var slots = draft ? OptionGroupSingleton<RoleDraftRoleListOptions>.Instance.Slots : options.Slots;
+                var count = GameData.Instance.AllPlayers.Count;
+                allowed = slots.Take(count).SelectMany(slot => DraftPlan.Alignments(slot)).ToHashSet();
+                if (count > slots.Count)
+                {
+                    allowed.UnionWith(DraftPlan.Alignments(RoleListOption.NonImp));
+                }
+            }
+            else if (draft)
+            {
+                allowed = DraftPlan.ManualCaps().Where(pair => pair.Value > 0).Select(pair => pair.Key).ToHashSet();
+                if (OptionGroupSingleton<RoleDraftNeutOptions>.Instance.MaxNeutrals.Value == 0)
+                    allowed.ExceptWith(DraftRolePool.Neutral);
+                if (OptionGroupSingleton<RoleDraftImpOptions>.Instance.MaxImpostors.Value == 0)
+                    allowed.ExceptWith(DraftRolePool.Impostor);
+            }
+            else if (mode == RoleDistribution.MinMaxList)
+            {
+                allowed = Enum.GetValues<RoleAlignment>().ToHashSet();
+                if (options.MaxNeutralBenign.Value == 0) allowed.Remove(RoleAlignment.NeutralBenign);
+                if (options.MaxNeutralEvil.Value == 0) allowed.Remove(RoleAlignment.NeutralEvil);
+                if (options.MaxNeutralKiller.Value == 0) allowed.Remove(RoleAlignment.NeutralKilling);
+                if (options.MaxNeutralOutlier.Value == 0) allowed.Remove(RoleAlignment.NeutralOutlier);
+            }
         }
 
-        if (role.GetRoleAlignment() == RoleAlignment.CrewmateInvestigative)
-        {
-            return OptionGroupSingleton<DoomsayerOptions>.Instance.DoomGuessInvest;
-        }
-
-        return true;
+        return role => !role.IsDead && role is not IGhostRole and not IUnguessable { IsGuessable: false }
+            && (allowed == null || role.Role is RoleTypes.Crewmate or RoleTypes.Impostor ||
+                (allowed.Contains(role.GetRoleAlignment()) && !(draft && role is ITownOfUsRole { IsDraftable: false })));
     }
 
     [MethodRpc((uint)TownOfUsRpc.DoomsayerWin)]
