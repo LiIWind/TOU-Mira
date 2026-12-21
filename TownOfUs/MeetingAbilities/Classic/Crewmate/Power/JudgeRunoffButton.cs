@@ -17,7 +17,7 @@ public class JudgeRunoffButton : MeetingActionButton
     public override int MaxUses => 0;
 
     public override LoadableAsset<Sprite> Sprite =>
-        TouAssets.ProsecuteMeetingSprite;
+        LilWindAssets.JudgeRunoffButton;
 
     public override bool HideUponWrapUp => true;
     public override bool DisableUponVoting => true;

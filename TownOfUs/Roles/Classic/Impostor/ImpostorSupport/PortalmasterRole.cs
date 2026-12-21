@@ -34,10 +34,10 @@ public sealed class PortalmasterRole(IntPtr cppPtr) : ImpostorRole(cppPtr), ITow
     {
         MaxRoleCount = 1,
         UseVanillaKillButton = true,
-        IconTmp = TmpSpriteUtils.CreateSpriteAsset(TouRoleIcons.Escapist, "TouMira.Role.Impostor.Portalmaster", 1.45f),
-        Icon = TouRoleIcons.Escapist,
+        IconTmp = TmpSpriteUtils.CreateSpriteAsset(LilWindAssets.PortalmasterIcon, "TouMira.Role.Impostor.Portalmaster", 1.45f),
+        Icon = LilWindAssets.PortalmasterIcon,
         OptionsScreenshot = TouBanners.ImpostorRoleBanner,
-        IntroSound = TouAudio.PhantomIntroSound,
+        IntroSound = LilWindAssets.PortalmasterIntroSound,
         CanUseVent = OptionGroupSingleton<PortalmasterOptions>.Instance.CanVent
     };
 
@@ -47,6 +47,6 @@ public sealed class PortalmasterRole(IntPtr cppPtr) : ImpostorRole(cppPtr), ITow
         new(MiraLocaleManager.Get("TownOfUsMira.Role.PortalmasterPlaceA"),
             MiraLocaleManager.Get("MiraApi.AbilityType.Basic"),
             MiraLocaleManager.Get("TownOfUsMira.Role.PortalmasterPlace.WikiDescription"),
-            TouImpAssets.MarkSprite)
+            LilWindAssets.PortalPlaceAButton)
     ];
 }

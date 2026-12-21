@@ -16,7 +16,7 @@ public sealed class LooperSaveButton : TownOfUsRoleButton<LooperRole>
     public override float EffectDuration => Options.WindowSeconds;
     public override int MaxUses => (int)Options.MaxSaves;
     public override bool ZeroIsInfinite => false;
-    public override LoadableAsset<Sprite> Sprite => TouImpAssets.MarkSprite;
+    public override LoadableAsset<Sprite> Sprite => LilWindAssets.LooperSaveButton;
     public override bool IsEffectCancellable() => true;
 
     public override bool CanUse() => base.CanUse() && !LooperSession.Busy &&
@@ -38,7 +38,7 @@ public sealed class LooperSaveButton : TownOfUsRoleButton<LooperRole>
         {
             EffectActive = active;
             OverrideName(active ? MiraLocaleManager.Get("TownOfUsMira.Role.LooperReturn") : Name);
-            OverrideSprite(active ? TouCrewAssets.RewindSprite.LoadAsset() : Sprite.LoadAsset());
+            OverrideSprite(active ? LilWindAssets.LooperReturnButton.LoadAsset() : Sprite.LoadAsset());
         }
 
         Timer = Mathf.Max(0, (active ? state.ExpiresAt : state.ReadyAt) - Time.time);

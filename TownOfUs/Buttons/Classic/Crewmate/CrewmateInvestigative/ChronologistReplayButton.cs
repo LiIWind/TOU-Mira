@@ -15,7 +15,9 @@ public sealed class ChronologistReplayButton : TownOfUsRoleButton<ChronologistRo
     public override float Cooldown => Math.Clamp(Options.ReplayCooldown + MapCooldown, 1f, 120f);
     public override float EffectDuration => Options.HistorySeconds;
     public override int MaxUses => (int)Options.MaxUses;
-    public override LoadableAsset<Sprite> Sprite => TouCrewAssets.RewindSprite;
+    public override LoadableAsset<Sprite> Sprite => LilWindAssets.ChronologistReplayButton;
+    internal void ShowViewing(bool active) => OverrideSprite(active ? LilWindAssets.ChronologistViewing : Sprite);
+
     public override bool CanUse() => base.CanUse() && ChronologistSession.CanStart();
 
     public override void ClickHandler()

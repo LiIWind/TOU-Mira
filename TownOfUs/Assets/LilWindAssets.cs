@@ -54,7 +54,7 @@ public static class LilWindAssets
         {
             "Eclipsal", "Escapist", "Grenadier", "Morphling", "Swooper", "Venerer", "Ambusher", "Bomber",
             "Kamikaze", "Ambassador", "Spellslinger", "Traitor", "Blackmailer", "Bootlegger", "Hypnotist",
-            "Janitor", "Miner", "Undertaker", "Sniper", "Ninja",
+            "Janitor", "Miner", "Undertaker", "Sniper", "Ninja", "Portalmaster",
         }.ToDictionary(x => x + "Role", KillButton);
 
     // Roles added in Lil Wind 1.2.0.
@@ -74,6 +74,36 @@ public static class LilWindAssets
     public static LoadableAsset<Sprite> NinjaIcon { get; } = Icon("NinjaIcon");
     public static LoadableAsset<Sprite> NinjaMarkButton { get; } = Button("NinjaMarkButton");
     public static LoadableAsset<Sprite> NinjaStrikeButton { get; } = Button("NinjaStrikeButton");
+
+    public static LoadableAsset<Sprite> ChronologistIcon { get; } = Icon("ChronologistIcon");
+    public static LoadableAsset<Sprite> ChronologistKillFlash { get; } = Button("ChronologistKillFlash");
+    public static LoadableAsset<Sprite> ChronologistReplayButton { get; } = Button("ChronologistReplayButton");
+    public static LoadableAsset<Sprite> ChronologistViewing { get; } = Button("ChronologistViewing");
+    public static LoadableAsset<Sprite> JudgeActive { get; } = Button("JudgeActive");
+    public static LoadableAsset<Sprite> JudgeIcon { get; } = Icon("JudgeIcon");
+    public static LoadableAsset<Sprite> JudgeInactive { get; } = Button("JudgeInactive");
+    public static LoadableAsset<Sprite> JudgeRunoffButton { get; } = Button("JudgeRunoffButton");
+    public static LoadableAsset<Sprite> LooperIcon { get; } = Icon("LooperIcon");
+    public static LoadableAsset<Sprite> LooperReturnButton { get; } = Button("LooperReturnButton");
+    public static LoadableAsset<Sprite> LooperSaveButton { get; } = Button("LooperSaveButton");
+    public static LoadableAsset<Sprite> PortalmasterIcon { get; } = Icon("PortalmasterIcon");
+    public static LoadableAsset<Sprite> PortalPlaceAButton { get; } = Button("PortalPlaceAButton");
+    public static LoadableAsset<Sprite> PortalPlaceBButton { get; } = Button("PortalPlaceBButton");
+    public static LoadableAsset<Sprite> LooperKillButton { get; } = KillButton("Looper");
+
+    public static LoadableAsset<AudioClip> ChronologistEndSound { get; } = Sound("ChronologistEnd");
+    public static LoadableAsset<AudioClip> ChronologistIntroSound { get; } = Sound("ChronologistIntro");
+    public static LoadableAsset<AudioClip> ChronologistReplaySound { get; } = Sound("ChronologistReplay");
+    public static LoadableAsset<AudioClip> JudgeIntroSound { get; } = Sound("JudgeIntro");
+    public static LoadableAsset<AudioClip> JudgeRunoffSound { get; } = Sound("JudgeRunoff");
+    public static LoadableAsset<AudioClip> JudgeSelectSound { get; } = Sound("JudgeSelect");
+    public static LoadableAsset<AudioClip> LooperIntroSound { get; } = Sound("LooperIntro");
+    public static LoadableAsset<AudioClip> LooperReturnSound { get; } = Sound("LooperReturn");
+    public static LoadableAsset<AudioClip> LooperSaveSound { get; } = Sound("LooperSave");
+    public static LoadableAsset<AudioClip> PortalmasterIntroSound { get; } = Sound("PortalmasterIntro");
+    public static LoadableAsset<AudioClip> PortalPlaceASound { get; } = Sound("PortalPlaceA");
+    public static LoadableAsset<AudioClip> PortalPlaceBSound { get; } = Sound("PortalPlaceB");
+    public static LoadableAsset<AudioClip> PortalTravelSound { get; } = Sound("PortalTravel");
 
     private static LoadableAsset<AudioClip> Sound(string name) =>
         new LoadableAudioResourceAsset($"{Path}.Sounds.{name}.wav", TownOfUsPlugin.TouAssembly);

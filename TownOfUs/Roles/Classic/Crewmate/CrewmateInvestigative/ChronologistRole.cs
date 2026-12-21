@@ -26,10 +26,10 @@ public sealed class ChronologistRole(IntPtr cppPtr) : CrewmateRole(cppPtr), ITow
 
     public CustomRoleConfiguration Configuration => new(this)
     {
-        IconTmp = TmpSpriteUtils.CreateSpriteAsset(TouRoleIcons.TimeLord, "TouMira.Role.Crewmate.Chronologist", 1.45f),
-        Icon = TouRoleIcons.TimeLord,
+        IconTmp = TmpSpriteUtils.CreateSpriteAsset(LilWindAssets.ChronologistIcon, "TouMira.Role.Crewmate.Chronologist", 1.45f),
+        Icon = LilWindAssets.ChronologistIcon,
         OptionsScreenshot = TouBanners.CrewmateRoleBanner,
-        IntroSound = TouAudio.SuspenseIntro,
+        IntroSound = LilWindAssets.ChronologistIntroSound,
     };
 
     [HideFromIl2Cpp]
@@ -38,7 +38,7 @@ public sealed class ChronologistRole(IntPtr cppPtr) : CrewmateRole(cppPtr), ITow
         new(MiraLocaleManager.Get("TownOfUsMira.Role.ChronologistReplay"),
             MiraLocaleManager.Get("MiraApi.AbilityType.Basic"),
             MiraLocaleManager.Get("TownOfUsMira.Role.ChronologistReplay.WikiDescription"),
-            TouCrewAssets.RewindSprite)
+            LilWindAssets.ChronologistReplayButton)
     ];
 
     public override void Deinitialize(PlayerControl targetPlayer)

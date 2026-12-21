@@ -135,6 +135,9 @@ internal static class ChronologistSession
             viewing = owner.AddModifier<ChronologistViewingModifier>()
                 ?? throw new InvalidOperationException("Could not add viewing modifier");
             remaining = source.UsesLeft;
+            button = source;
+            source.ShowViewing(true);
+            TouAudio.PlaySound(LilWindAssets.ChronologistReplaySound);
         }
         catch (Exception ex)
         {
@@ -158,7 +161,12 @@ internal static class ChronologistSession
         viewing = null;
         try
         {
-            if (completed) ChronologistRenderer.FlashDeaths(active, active.End);
+            button?.ShowViewing(false);
+            if (completed)
+            {
+                ChronologistRenderer.FlashDeaths(active, active.End);
+                TouAudio.PlaySound(LilWindAssets.ChronologistEndSound);
+            }
             else ChronologistRenderer.ClearFlashes();
         }
         catch (Exception ex) { Report(ex); }

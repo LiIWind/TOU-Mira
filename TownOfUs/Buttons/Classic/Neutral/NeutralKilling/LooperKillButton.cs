@@ -13,7 +13,7 @@ public sealed class LooperKillButton : TownOfUsKillRoleButton<LooperRole, Player
     public override BaseKeybind Keybind => Keybinds.PrimaryAction;
     public override Color TextOutlineColor => TownOfUsColors.Looper;
     public override float Cooldown => Math.Clamp(OptionGroupSingleton<LooperOptions>.Instance.KillCooldown + MapCooldown, 5f, 120f);
-    public override LoadableAsset<Sprite> Sprite => TouAssets.KillSprite;
+    public override LoadableAsset<Sprite> Sprite => LilWindAssets.LooperKillButton;
     public override bool ShouldPauseInVent => false;
 
     public void SetDiseasedTimer(float multiplier)

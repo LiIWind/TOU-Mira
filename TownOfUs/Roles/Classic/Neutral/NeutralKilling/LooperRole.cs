@@ -43,10 +43,10 @@ public sealed class LooperRole(IntPtr cppPtr)
             return [
                 new(MiraLocaleManager.Get("TownOfUsMira.Role.LooperSave"),
                     MiraLocaleManager.Get("MiraApi.AbilityType.Basic"),
-                    MiraLocaleManager.Get("TownOfUsMira.Role.LooperSave.WikiDescription"), TouImpAssets.MarkSprite),
+                    MiraLocaleManager.Get("TownOfUsMira.Role.LooperSave.WikiDescription"), LilWindAssets.LooperSaveButton),
                 new(MiraLocaleManager.Get("TownOfUsMira.Role.LooperReturn"),
                     MiraLocaleManager.Get("MiraApi.AbilityType.Basic"),
-                    MiraLocaleManager.Get("TownOfUsMira.Role.LooperReturn.WikiDescription"), TouCrewAssets.RewindSprite)
+                    MiraLocaleManager.Get("TownOfUsMira.Role.LooperReturn.WikiDescription"), LilWindAssets.LooperReturnButton)
             ];
         }
     }
@@ -57,10 +57,11 @@ public sealed class LooperRole(IntPtr cppPtr)
 
     public CustomRoleConfiguration Configuration => new(this)
     {
-        IconTmp = TmpSpriteUtils.CreateSpriteAsset(TouRoleIcons.TimeLord, "TouMira.Role.Neutral.Looper", 1.45f),
+        IconTmp = TmpSpriteUtils.CreateSpriteAsset(LilWindAssets.LooperIcon, "TouMira.Role.Neutral.Looper", 1.45f),
         CanUseVent = false,
         MaxRoleCount = 1,
-        Icon = TouRoleIcons.TimeLord,
+        Icon = LilWindAssets.LooperIcon,
+        IntroSound = LilWindAssets.LooperIntroSound,
         OptionsScreenshot = TouBanners.NeutralRoleBanner,
         GhostRole = (RoleTypes)RoleId.Get<NeutralGhostRole>()
     };

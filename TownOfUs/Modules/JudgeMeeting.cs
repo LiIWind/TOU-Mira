@@ -93,12 +93,13 @@ internal static class JudgeMeeting
 
     private static void Notify(string key) => Helpers.CreateAndShowNotification(
         MiraLocaleManager.Get("TownOfUsMira.Role.Judge" + key), Color.white,
-        new Vector3(0, 1, -20), spr: TouRoleIcons.Prosecutor).AdjustNotification();
+        new Vector3(0, 1, -20), spr: LilWindAssets.JudgeIcon).AdjustNotification();
 
     internal static void Begin(byte a, byte b, byte defense, byte voting)
     {
         Runoff = new JudgeRunoff(a, b, defense, voting);
         UsedThisGame = true;
+        TouAudio.PlaySound(LilWindAssets.JudgeRunoffSound);
         pendingUntil = 0;
         Picks.Clear();
         (Local.Data.Role as LilWindJudgeRole)?.HideSelection();

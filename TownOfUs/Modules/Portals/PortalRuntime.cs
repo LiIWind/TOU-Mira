@@ -97,6 +97,7 @@ internal static class PortalRuntime
             immuneUntil = pair.Contact.ImmuneUntil;
             var offset = (Vector2)player.transform.position - feet;
             player.NetTransform.RpcSnapTo(destination + offset);
+            TouAudio.PlaySound(LilWindAssets.PortalTravelSound);
             if (ModCompatibility.IsSubmerged())
             {
                 ModCompatibility.ChangeFloor(destination.y > -7);
@@ -179,6 +180,8 @@ internal static class PortalRuntime
         if (!owner.AmOwner) return;
         pair.Markers.Clear();
         pair.Markers.Add(owner, a, Options.Radius, true);
+        if (accepted) TouAudio.PlaySound(stage == Stage.OnlyA
+            ? LilWindAssets.PortalPlaceASound : LilWindAssets.PortalPlaceBSound);
         if (stage == Stage.Linked) pair.Markers.Add(owner, b, Options.Radius, false);
         CustomButtonSingleton<PortalPlaceButton>.Instance.RefreshPlacement();
     }

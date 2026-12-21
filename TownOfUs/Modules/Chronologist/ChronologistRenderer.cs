@@ -185,7 +185,7 @@ internal sealed class ChronologistRenderer : IDisposable
                 flashes = new GameObject("ChronologistFlashes");
                 flashes.transform.SetParent(ShipStatus.Instance.transform, false);
             }
-            var sprite = TouAssets.KillSprite.LoadAsset();
+            var sprite = LilWindAssets.ChronologistKillFlash.LoadAsset();
             Flash(sprite, mark.X, mark.Y, .85f, .18f, Color.red);
             Flash(sprite, mark.X, mark.Y, .5f, .5f, Color.white);
             if (mark.Attacker is not { } attacker || !clip.Contains(attacker.X, attacker.Y)) continue;

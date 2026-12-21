@@ -182,12 +182,14 @@ internal static class LooperSession
         // The host has already mutated its state before local RPC delivery.
         if (revision <= entry.Applied) return;
         entry.Applied = revision;
+        if (owner && reason == LoopReason.Saved) TouAudio.PlaySound(LilWindAssets.LooperSaveSound);
         if (reason == LoopReason.Lethal && reset && !owner && Local.PlayerId == attacker &&
             Local.Data.Role.CanUseKillButton) Local.SetKillTimer(Local.GetKillCooldown());
         if (!owner || active || !Alive(Local)) return;
         if ((reason is LoopReason.Manual or LoopReason.Lethal) && InPlay && !PelicanRole.IsSwallowed(Local))
         {
             move = (Round, save, point, Time.frameCount);
+            TouAudio.PlaySound(LilWindAssets.LooperReturnSound);
             Notify(reason == LoopReason.Manual ? "Returned" : "SavedFromDeath");
         }
         else if (!move.HasValue)
@@ -200,7 +202,7 @@ internal static class LooperSession
     private static void Notify(string key)
     {
         var notification = Helpers.CreateAndShowNotification(MiraLocaleManager.Get("TownOfUsMira.Role.Looper" + key),
-            Color.white, new Vector3(0, 1, -20), spr: TouRoleIcons.TimeLord);
+            Color.white, new Vector3(0, 1, -20), spr: LilWindAssets.LooperIcon);
         notification.AdjustNotification();
     }
 

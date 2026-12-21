@@ -15,7 +15,8 @@ public sealed class PortalPlaceButton : TownOfUsRoleButton<PortalmasterRole>
     public override Color TextOutlineColor => TownOfUsColors.Impostor;
     public override float Cooldown => OptionGroupSingleton<PortalmasterOptions>.Instance.PlacementDelay;
     public override float InitialCooldown => 5f;
-    public override LoadableAsset<Sprite> Sprite => TouImpAssets.MarkSprite;
+    public override LoadableAsset<Sprite> Sprite => PortalRuntime.LocalStage == PortalRules.Stage.OnlyA
+        ? LilWindAssets.PortalPlaceBButton : LilWindAssets.PortalPlaceAButton;
 
     public override bool Enabled(RoleBehaviour? role) =>
         base.Enabled(role) && PortalRuntime.LocalStage != PortalRules.Stage.Linked;
@@ -32,6 +33,7 @@ public sealed class PortalPlaceButton : TownOfUsRoleButton<PortalmasterRole>
     internal void RefreshPlacement()
     {
         Button?.OverrideText(Name);
+        if (Button != null) OverrideSprite(Sprite);
         SetActive(PortalRuntime.LocalStage != PortalRules.Stage.Linked, Role);
         SetTimer(PortalRuntime.LocalStage == PortalRules.Stage.Empty ? InitialCooldown : Cooldown);
     }

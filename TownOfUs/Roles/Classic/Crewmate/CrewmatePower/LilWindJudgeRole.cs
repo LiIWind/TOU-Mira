@@ -39,7 +39,7 @@ public sealed class LilWindJudgeRole(IntPtr cppPtr) : CrewmateRole(cppPtr), ITou
             [
                 new(MiraLocaleManager.Get($"TownOfUsMira.Role.{IdPart}RunoffWiki"),
                     RunoffDescription(),
-                    TouAssets.SwapActive)
+                    LilWindAssets.JudgeRunoffButton)
             ];
         }
     }
@@ -54,7 +54,7 @@ public sealed class LilWindJudgeRole(IntPtr cppPtr) : CrewmateRole(cppPtr), ITou
                 new(MiraLocaleManager.Get($"TownOfUsMira.Role.{IdPart}RunoffWiki"),
                     MiraLocaleManager.Get("MiraApi.AbilityType.SelectiveMeeting"),
                     RunoffDescription(),
-                    TouAssets.SwapActive)
+                    LilWindAssets.JudgeRunoffButton)
             ];
         }
     }
@@ -72,14 +72,13 @@ public sealed class LilWindJudgeRole(IntPtr cppPtr) : CrewmateRole(cppPtr), ITou
             .Replace("<vote>", options.VoteDuration.ToString(TownOfUsPlugin.Culture));
     }
 
-    // Temporary Prosecutor and Swapper artwork.
     public CustomRoleConfiguration Configuration => new(this)
     {
-        IconTmp = TmpSpriteUtils.CreateSpriteAsset(TouRoleIcons.Prosecutor, "TouMira.Role.Crewmate.Judge", 1.45f),
-        Icon = TouRoleIcons.Prosecutor,
+        IconTmp = TmpSpriteUtils.CreateSpriteAsset(LilWindAssets.JudgeIcon, "TouMira.Role.Crewmate.Judge", 1.45f),
+        Icon = LilWindAssets.JudgeIcon,
         OptionsScreenshot = TouBanners.CrewmateRoleBanner,
         MaxRoleCount = 1,
-        IntroSound = TouAudio.JudgeIntroSound
+        IntroSound = LilWindAssets.JudgeIntroSound
     };
 
     public override void Initialize(PlayerControl player)
@@ -88,8 +87,8 @@ public sealed class LilWindJudgeRole(IntPtr cppPtr) : CrewmateRole(cppPtr), ITou
 
         if (Player.AmOwner)
         {
-            meetingMenu = new MeetingMenu(this, SetActive, MeetingAbilityType.Toggle, LegacyAssets.IsLegacy ? LegacyAssets.SwapActive : TouAssets.SwapActive,
-                LegacyAssets.IsLegacy ? LegacyAssets.SwapInactive : TouAssets.SwapInactive, IsExempt)
+            meetingMenu = new MeetingMenu(this, SetActive, MeetingAbilityType.Toggle, LilWindAssets.JudgeActive,
+                LilWindAssets.JudgeInactive, IsExempt)
             {
                 Position = new Vector3(-0.40f, 0f, -3f)
             };
@@ -123,7 +122,11 @@ public sealed class LilWindJudgeRole(IntPtr cppPtr) : CrewmateRole(cppPtr), ITou
     {
         if (hud.state != MeetingHud.MeetingStates.NotVoted || !JudgeMeeting.CanPick || IsExempt(area)) return;
         var picks = JudgeMeeting.Picks;
-        if (!picks.Remove(area.PlayerId) && picks.Count < 2) picks.Add(area.PlayerId);
+        if (!picks.Remove(area.PlayerId) && picks.Count < 2)
+        {
+            picks.Add(area.PlayerId);
+            TouAudio.PlaySound(LilWindAssets.JudgeSelectSound);
+        }
         RefreshSelection();
     }
 
