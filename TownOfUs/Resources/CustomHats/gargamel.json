@@ -1,0 +1,7 @@
+{
+  "Name": "Gargamel",
+  "MatchPlayerColor": false,
+  "BlocksVisors": false,
+  "InFront": true,
+  "NoBounce": false
+}

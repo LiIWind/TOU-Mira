@@ -55,6 +55,7 @@ public static class LilWindPets
         // the usual stroke.
         new("Rabbi", "Rabin", "BlackMinipostorPet.prefab", 0.46f, 0.323f, HandFrames: 6),
         Ronaldo,
+        new("Klakier", MiraLocaleManager.Get("LilWindPetKlakier"), "BlackMinipostorPet.prefab", 0.39f, 0.323f),
     ];
 
     private static readonly Dictionary<string, PetDefinition> ByTemplateName = [];

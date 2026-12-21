@@ -15,6 +15,7 @@
   <string name="TownOfUsMira.Role.JudgeVoting">Vote for [a] or [b]. [seconds] s left.</string>
   <string name="TownOfUsMira.Role.JudgeRejected">Could not start the runoff. Select again.</string>
   <string name="TownOfUsMira.Role.JudgeCancelled">One of the accused is gone. Regular voting has restarted.</string>
+  <string name="LilWindPetKlakier">Azrael</string>
   <string name="LilWindPetRonaldo">Cristiano Ronaldo</string>
   <string name="ReverseSkeldMapName">dlekS</string>
   <string name="ReverseSkeldMapTooltip">ehT dlekS: the medium-sized ship you know and (maybe) love, but flipped!</string>
