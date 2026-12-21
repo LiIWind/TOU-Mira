@@ -79,9 +79,13 @@ public sealed class MedicShieldModifier(PlayerControl medic) : BaseShieldModifie
 
     public override void OnActivate()
     {
-        var touAbilityEvent = new TouAbilityEvent(AbilityType.MedicShield, Medic, Player);
-        touAbilityEvent.InvokeEvent();
-        AllMedics.Add(Medic);
+        // A restored shield already has its medics and is not a new ability use.
+        if (AllMedics.Count == 0)
+        {
+            var touAbilityEvent = new TouAbilityEvent(AbilityType.MedicShield, Medic, Player);
+            touAbilityEvent.InvokeEvent();
+            AllMedics.Add(Medic);
+        }
 
         var genOpt = OptionGroupSingleton<GeneralOptions>.Instance;
         var showShielded = OptionGroupSingleton<MedicOptions>.Instance.ShowShielded;

@@ -51,10 +51,40 @@ public static class ImitatorEvents
 
         var player = @event.Player;
 
-        if (player.TryRemoveModifier<ImitatorCacheModifier>() && !@event.NewRole.IsCrewmate())
+        if (!@event.NewRole.IsCrewmate())
         {
-            var text = "Removed Imitator Cache Modifier On Role Change";
-            MiscUtils.LogInfo(TownOfUsEventHandlers.LogLevel.Error, text);
+            player.TryRemoveModifier<ImitatorCacheModifier>();
+            return;
+        }
+
+        if (@event.OldRole != null && player.HasModifier<ImitatorCacheModifier>())
+        {
+            Reactor.Utilities.Coroutines.Start(RefreshProtection(player));
+        }
+    }
+
+    private static System.Collections.IEnumerator RefreshProtection(PlayerControl player)
+    {
+        // MiraAPI applies pending modifier removals in FixedUpdate.
+        yield return new UnityEngine.WaitForFixedUpdate();
+        if (player.HasDied() || !player.HasModifier<ImitatorCacheModifier>())
+        {
+            yield break;
+        }
+
+        var shield = player.GetModifier<MedicShieldModifier>();
+        foreach (var medic in CustomRoleUtils.GetActiveRolesOfType<MedicRole>())
+        {
+            if (!medic.IsProtecting || medic.Shielded != player || medic.Player.HasDied())
+            {
+                continue;
+            }
+
+            shield ??= player.AddModifier<MedicShieldModifier>(medic.Player);
+            if (shield != null && !shield.AllMedics.Contains(medic.Player))
+            {
+                shield.AllMedics.Add(medic.Player);
+            }
         }
     }
 }
