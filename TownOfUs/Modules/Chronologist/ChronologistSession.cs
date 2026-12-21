@@ -134,10 +134,10 @@ internal static class ChronologistSession
             renderer.Draw(clip, clip.Start);
             viewing = owner.AddModifier<ChronologistViewingModifier>()
                 ?? throw new InvalidOperationException("Could not add viewing modifier");
-            remaining = source.UsesLeft;
             button = source;
             source.ShowViewing(true);
             TouAudio.PlaySound(LilWindAssets.ChronologistReplaySound);
+            remaining = source.UsesLeft;
         }
         catch (Exception ex)
         {
@@ -195,6 +195,8 @@ internal static class ChronologistSession
         owner = null;
         button = null;
     }
+
+    internal static void Teleported(byte id) => recorder?.Timeline.Teleported(id);
 
     public static void Leave(PlayerControl p)
     {

@@ -4,7 +4,7 @@ internal sealed record Look(int ColorId, string HatId, string SkinId, string Vis
     bool Camouflaged, float ScaleX, float ScaleY, float Alpha);
 internal enum ReplayMotion { Idle, Run, ClimbUp, ClimbDown }
 internal readonly record struct Pose(byte Id, float X, float Y, bool Visible, bool FlipX, Look? Appearance,
-    float BodyOffsetX = 0, float BodyOffsetY = 0, ReplayMotion Motion = ReplayMotion.Idle);
+    float BodyOffsetX = 0, float BodyOffsetY = 0, ReplayMotion Motion = ReplayMotion.Idle, bool Teleported = false);
 internal readonly record struct Sample(float Time, Pose Pose);
 internal readonly record struct DeathMark(float Time, byte VictimId, int LifeId, float X, float Y,
     byte? ApparentAttackerId = null, Pose? Attacker = null);
@@ -59,12 +59,16 @@ internal sealed class ChronologistTimeline(float seconds)
     private readonly Dictionary<byte, Track> tracks = new();
     private readonly Dictionary<(byte, int), DeathMark> deaths = new();
     private float? first;
+    private readonly HashSet<byte> teleports = new();
+
+    public void Teleported(byte id) => teleports.Add(id);
 
     public void Record(float time, Pose pose)
     {
         first ??= time;
         if (!tracks.TryGetValue(pose.Id, out var track))
             tracks[pose.Id] = track = new Track((int)Math.Ceiling(seconds * 10) + 2);
+        if (teleports.Remove(pose.Id)) pose = pose with { Teleported = true };
         track.Add(new(time, pose), time - seconds);
         foreach (var pair in deaths)
             if (pair.Value.Time < time - seconds) deaths.Remove(pair.Key);
@@ -94,6 +98,7 @@ internal sealed class ChronologistTimeline(float seconds)
     public void Clear()
     {
         tracks.Clear();
+        teleports.Clear();
         deaths.Clear();
         first = null;
     }
@@ -137,7 +142,7 @@ internal sealed class ReplayClip(float start, float end, float x, float y, float
         {
             var b = path[i + 1];
             float dx = b.Pose.X - pose.X, dy = b.Pose.Y - pose.Y;
-            if (b.Time - a.Time > .30001f || (b.Pose.Visible && !Inside(dx, dy, 2.25f)))
+            if (b.Pose.Teleported || b.Time - a.Time > .30001f || (b.Pose.Visible && !Inside(dx, dy, 2.25f)))
             {
                 if (time - a.Time > .1f) return false;
             }

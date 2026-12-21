@@ -35,8 +35,15 @@ internal static class JudgeMeeting
     private static bool Host => AmongUsClient.Instance.AmHost;
     private static LogicOptionsNormal Options => GameManager.Instance.LogicOptions.TryCast<LogicOptionsNormal>()!;
     private static PlayerVoteArea? Area(byte id) => MeetingHud.Instance.playerStates.FirstOrDefault(x => x.PlayerId == id);
-    internal static bool Current(int token) => hud && hud == MeetingHud.Instance && !LobbyBehaviour.Instance &&
-        round == token && token == HudManagerHelper.Instance.CurrentRound && DealerBets.IsVotingPhase && !resultSent;
+    private static bool SameMeeting(int token) => hud && hud == MeetingHud.Instance && !LobbyBehaviour.Instance &&
+        round == token && token == HudManagerHelper.Instance.CurrentRound && !resultSent;
+
+    internal static bool Current(int token) => SameMeeting(token) && DealerBets.IsVotingPhase;
+
+    // The host can finish discussion before a slower client. Only a confirmed runoff
+    // may advance the local HUD, never an incoming request or a stale meeting.
+    internal static bool CanBegin(int token) => SameMeeting(token) &&
+        (DealerBets.IsVotingPhase || hud!.state == MeetingHud.MeetingStates.Discussion);
 
     internal static void Start(MeetingHud meeting)
     {
@@ -70,7 +77,9 @@ internal static class JudgeMeeting
     internal static bool Available(PlayerControl judge) => Current(round) && !UsedThisGame && Runoff == null &&
         judge && judge.Data.Role is LilWindJudgeRole && Candidate(judge.PlayerId) &&
         Area(judge.PlayerId) is { DidVote: false } && judge.GetVoteData().Votes.Count == 0 &&
-        !DealerBets.AnyOpen && !CustomRoleUtils.GetActiveRolesOfType<ProsecutorRole>().Any(p => p.HasProsecuted) &&
+        !DealerBets.AnyOpen && !CustomRoleUtils.GetActiveRolesOfType<ProsecutorRole>().Any(p =>
+            p.HasProsecuted && !p.Player.HasDied() && p.ProsecuteVictim != byte.MaxValue &&
+            Eligible(p.ProsecuteVictim)) &&
         Options != null && (Options.GetVotingTime() <= 0 ||
             hud!.discussionTimer < Options.GetDiscussionTime() + Options.GetVotingTime());
 
@@ -97,6 +106,11 @@ internal static class JudgeMeeting
 
     internal static void Begin(byte a, byte b, byte defense, byte voting)
     {
+        if (hud!.state == MeetingHud.MeetingStates.Discussion)
+        {
+            hud.discussionTimer = Options.GetDiscussionTime();
+            hud.state = MeetingHud.MeetingStates.NotVoted;
+        }
         Runoff = new JudgeRunoff(a, b, defense, voting);
         UsedThisGame = true;
         TouAudio.PlaySound(LilWindAssets.JudgeRunoffSound);

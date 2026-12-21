@@ -33,7 +33,7 @@ public static class JudgeRpc
     [MethodRpc((uint)TownOfUsRpc.JudgeBegin, LocalHandling = RpcLocalHandling.After)]
     public static void Begin(PlayerControl host, int round, byte a, byte b, byte defense, byte voting)
     {
-        if (!host.IsHost() || !JudgeMeeting.Current(round)) return;
+        if (!host.IsHost() || !JudgeMeeting.CanBegin(round)) return;
         if (!JudgeMeeting.UsedThisGame && a != b && a < 252 && b < 252)
             JudgeMeeting.Begin(a, b, defense, voting);
     }

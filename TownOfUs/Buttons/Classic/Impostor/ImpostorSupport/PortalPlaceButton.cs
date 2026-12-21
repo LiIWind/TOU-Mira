@@ -19,7 +19,7 @@ public sealed class PortalPlaceButton : TownOfUsRoleButton<PortalmasterRole>
         ? LilWindAssets.PortalPlaceBButton : LilWindAssets.PortalPlaceAButton;
 
     public override bool Enabled(RoleBehaviour? role) =>
-        base.Enabled(role) && PortalRuntime.LocalStage != PortalRules.Stage.Linked;
+        base.Enabled(role) && PortalRuntime.LocalStage is PortalRules.Stage.Empty or PortalRules.Stage.OnlyA;
 
     public override bool CanUse() => base.CanUse() && PortalRuntime.CanRequest();
 
@@ -34,7 +34,7 @@ public sealed class PortalPlaceButton : TownOfUsRoleButton<PortalmasterRole>
     {
         Button?.OverrideText(Name);
         if (Button != null) OverrideSprite(Sprite);
-        SetActive(PortalRuntime.LocalStage != PortalRules.Stage.Linked, Role);
-        SetTimer(PortalRuntime.LocalStage == PortalRules.Stage.Empty ? InitialCooldown : Cooldown);
+        SetActive(PortalRuntime.LocalStage is PortalRules.Stage.Empty or PortalRules.Stage.OnlyA, Role);
+        SetTimer(PortalRuntime.LocalStage == PortalRules.Stage.Empty ? PortalRuntime.FirstDelay : Cooldown);
     }
 }

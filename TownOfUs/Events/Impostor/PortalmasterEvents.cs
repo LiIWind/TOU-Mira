@@ -11,7 +11,7 @@ namespace TownOfUs.Events.Impostor;
 public static class PortalmasterEvents
 {
     [RegisterEvent]
-    public static void RoundStart(RoundStartEvent e) => PortalRuntime.StartRound();
+    public static void RoundStart(RoundStartEvent e) => PortalRuntime.StartRound(e.TriggeredByIntro);
 
     [RegisterEvent]
     public static void Meeting(StartMeetingEvent e) => PortalRuntime.ClearAll();

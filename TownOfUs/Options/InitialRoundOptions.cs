@@ -9,6 +9,14 @@ namespace TownOfUs.Options;
 public sealed class InitialRoundOptions : AbstractOptionGroup
 {
     public override string GroupName => MiraLocaleManager.Get("TownOfUsMira.Options.Groups.RoundStart");
+    internal float ButtonStartDelay(float cooldown, float initial) => StartCooldownMode switch
+    {
+        StartCooldownType.NoButtons => initial,
+        StartCooldownType.SpecificCooldowns when cooldown < Math.Min(StartCooldownMin, StartCooldownMax) ||
+            cooldown > Math.Max(StartCooldownMin, StartCooldownMax) => cooldown,
+        _ => GameStartCd
+    };
+
     public override uint GroupPriority => 1;
     public override LoadableAsset<Sprite> Sprite => TouRoleIcons.TimeLord;
 

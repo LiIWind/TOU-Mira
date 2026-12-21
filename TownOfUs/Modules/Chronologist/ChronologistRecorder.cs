@@ -1,5 +1,6 @@
 using MiraAPI.Modifiers;
-using TownOfUs.Modifiers.Impostor;
+using TownOfUs.Modifiers;
+using TownOfUs.Modifiers.Impostor.Venerer;
 using TownOfUs.Modifiers.Neutral;
 using TownOfUs.Modules.LilWindRoles;
 using TownOfUs.Utilities.Appearances;
@@ -54,7 +55,7 @@ internal sealed class ChronologistRecorder(float seconds)
     public void Hide(byte id, float now) => Timeline.Record(now, new(id, 0, 0, false, false, null));
 
     private static bool Concealed(PlayerControl p) =>
-        p.inVent || p.HasModifier<PelicanSwallowedModifier>() || p.HasModifier<SwoopModifier>();
+        p.inVent || p.HasModifier<PelicanSwallowedModifier>() || p.HasModifier<ConcealedModifier>(m => !m.VisibleToOthers);
 
     private Pose Read(PlayerControl p)
     {
@@ -66,7 +67,8 @@ internal sealed class ChronologistRecorder(float seconds)
         if (!sprite || sprite.color.a <= 0) return hidden;
         var outfit = p.CurrentOutfit;
         if (outfit == null) return hidden;
-        var grey = p.GetAppearanceType() == TownOfUsAppearances.Camouflage;
+        var grey = p.GetAppearanceType() == TownOfUsAppearances.Camouflage ||
+                   p.HasModifier<VenererCamouflageModifier>();
         var color = grey ? 0 : outfit.ColorId;
         var hat = grey ? "hat_NoHat" : outfit.HatId;
         var skin = grey ? "skin_None" : outfit.SkinId;
@@ -96,14 +98,26 @@ internal sealed class ChronologistRecorder(float seconds)
         return new(id, pos.x, pos.y, true, sprite.flipX, look, offset.x, offset.y, motion);
     }
 
+    private bool TryDeathPosition(PlayerControl victim, float now, out Vector3 pos)
+    {
+        if (victim.transform)
+        {
+            pos = victim.transform.position;
+            if (float.IsFinite(pos.x) && float.IsFinite(pos.y)) return true;
+        }
+        var last = Timeline.Recent(victim.PlayerId, now);
+        pos = last is { } pose ? new Vector3(pose.X, pose.Y) : default;
+        return last.HasValue;
+    }
+
     public void Death(PlayerControl victim, bool kill, float now)
     {
         var id = victim.PlayerId;
         dead.Add(id);
         pending.Remove(id);
-        if (kill && !kills.ContainsKey(id) && !Concealed(victim) && Timeline.Recent(id, now) is { } last)
+        if (kill && !kills.ContainsKey(id) && !Concealed(victim) && TryDeathPosition(victim, now, out var pos))
         {
-            var pos = victim.transform ? victim.transform.position : new Vector3(last.X, last.Y);
+            lives.TryAdd(id, 0);
             var mark = new DeathMark(now, id, lives[id], pos.x, pos.y);
             kills[id] = mark;
             Timeline.MarkDeath(mark);

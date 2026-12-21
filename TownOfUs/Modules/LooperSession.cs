@@ -5,10 +5,12 @@ using MiraAPI.Utilities;
 using TownOfUs.Buttons.Neutral;
 using TownOfUs.Modifiers;
 using TownOfUs.Modifiers.Impostor;
+using TownOfUs.Modifiers.Neutral;
 using TownOfUs.Modifiers.Other;
 using TownOfUs.Modules.Components;
 using TownOfUs.Modules.LilWindRoles;
 using TownOfUs.Networking;
+using TownOfUs.Options;
 using TownOfUs.Options.Roles.Neutral;
 using TownOfUs.Roles.Crewmate;
 using TownOfUs.Roles.Neutral;
@@ -42,6 +44,7 @@ internal static class LooperSession
     internal static bool Alive(PlayerControl p) => p && p.Data && p.Data.Role is LooperRole &&
         !p.Data.Disconnected && !p.HasDied();
     internal static bool CanAct(PlayerControl p) => InPlay && Alive(p) && AlchemistRole.CanWarp(p) &&
+        !p.GetModifierComponent().HasModifier<PelicanSwallowedModifier>(checkInactive: true) &&
         !p.isKilling && !p.HasModifier<RoleblockedModifier>() &&
         !p.HasModifier<DisabledModifier>(x => !x.CanUseAbilities);
 
@@ -76,7 +79,9 @@ internal static class LooperSession
         ResetLocal();
         running = true;
         hostId = AmongUsClient.Instance.HostId;
-        initialReady = Time.time + 10f;
+        initialReady = Time.time + (intro
+            ? OptionGroupSingleton<InitialRoundOptions>.Instance.ButtonStartDelay(Options.SaveCooldown, 10f)
+            : 10f);
         // Track the same role holders even if nobody has pressed Save this round.
         foreach (var player in PlayerControl.AllPlayerControls.ToArray())
             if (Alive(player)) Get(player.PlayerId);

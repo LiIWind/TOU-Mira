@@ -99,6 +99,12 @@ public sealed class MeetingMenu : IDisposable
         ButtonSprites.Clear();
     }
 
+    public static void HideRevealed(byte targetId)
+    {
+        foreach (var menu in Instances)
+            if (menu.Owner is not Roles.Crewmate.LilWindJudgeRole) menu.HideSingle(targetId);
+    }
+
     public void HideSingle(byte targetId)
     {
         Actives[targetId] = false;

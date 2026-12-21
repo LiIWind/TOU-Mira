@@ -9,7 +9,7 @@ internal static class PortalRules
     }
 
     internal enum End : byte { None, A, B }
-    internal enum Stage : byte { Empty, OnlyA, Linked }
+    internal enum Stage : byte { Empty, OnlyA, Linked, Spent }
 
     internal struct Contact
     {
@@ -61,13 +61,15 @@ internal static class PortalRules
         return now < c.ImmuneUntil ? End.None : entered;
     }
 
+    internal static void Teleported(ref Contact contact) => contact.HasSample = false;
+
     internal static void AfterWarp(ref Contact c, Point landedAt, float now, float immunity)
     {
         c = new Contact { HasSample = true, Previous = landedAt, BlockedUntilExit = true, ImmuneUntil = now + immunity };
     }
 
     internal static bool CanPlace(Stage stage, int revision, int expected, byte endpoint, float now, float ready) =>
-        revision == expected && stage != Stage.Linked && endpoint == (byte)stage + 1 && now >= ready;
+        revision == expected && (stage is Stage.Empty or Stage.OnlyA) && endpoint == (byte)stage + 1 && now >= ready;
 
     // Reserve three revisions per pair (empty, A, linked). Even clients that missed
     // both confirmations advance to the same tombstone when the owner dies.

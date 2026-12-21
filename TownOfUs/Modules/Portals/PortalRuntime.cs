@@ -3,6 +3,7 @@ using MiraAPI.Hud;
 using TownOfUs.Buttons.Impostor;
 using TownOfUs.Modules.Components;
 using TownOfUs.Networking;
+using TownOfUs.Options;
 using TownOfUs.Options.Roles.Impostor;
 using TownOfUs.Roles.Impostor;
 using UnityEngine;
@@ -42,11 +43,20 @@ internal static class PortalRuntime
     private static bool IsOwner(PlayerControl? p) =>
         p != null && p && p.Data && !p.Data.Disconnected && !p.HasDied() && p.Data.Role is PortalmasterRole;
 
-    internal static void StartRound()
+    internal static float FirstDelay => Mathf.Max(0, firstReady - Time.time);
+
+    internal static void Teleported()
+    {
+        foreach (var pair in Pairs.Values) LilWindRoles.PortalRules.Teleported(ref pair.Contact);
+    }
+
+    internal static void StartRound(bool intro)
     {
         ClearAll();
         round = HudManagerHelper.Instance.CurrentRound;
-        firstReady = Time.time + 5;
+        firstReady = Time.time + (intro
+            ? OptionGroupSingleton<InitialRoundOptions>.Instance.ButtonStartDelay(Options.PlacementDelay, 5f)
+            : 5f);
         active = true;
         if (IsOwner(PlayerControl.LocalPlayer)) CustomButtonSingleton<PortalPlaceButton>.Instance.RefreshPlacement();
     }
@@ -66,9 +76,14 @@ internal static class PortalRuntime
         if (PlayerControl.LocalPlayer && PlayerControl.LocalPlayer.PlayerId == id) pending = 0;
         if (!knownOwner && !Pairs.ContainsKey(id)) return;
         var pair = Get(id);
-        if (pair.Stage == Stage.Empty && pair.Revision != 0) return;
+        if ((pair.Stage is Stage.Empty or Stage.Spent) && pair.Revision != 0) return;
         // Keep a tombstone until the next round, including across resurrection.
-        Pairs[id] = new Pair(Time.time + 5) { Revision = ClearedRevision(pair.Revision), LastRequest = pair.LastRequest };
+        Pairs[id] = new Pair(Time.time + 5)
+        {
+            Stage = pair.Stage == Stage.Linked ? Stage.Spent : Stage.Empty,
+            Revision = ClearedRevision(pair.Revision),
+            LastRequest = pair.LastRequest
+        };
         pair.Markers.Clear();
     }
 
@@ -78,7 +93,7 @@ internal static class PortalRuntime
         bool? eligible = null;
         foreach (var pair in Pairs.Values)
         {
-            if (pair.Stage == Stage.Empty) continue;
+            if (pair.Stage is Stage.Empty or Stage.Spent) continue;
             pair.Markers.Animate();
             if (pair.Stage != Stage.Linked) continue;
 
@@ -162,7 +177,7 @@ internal static class PortalRuntime
         var owner = MiscUtils.PlayerById(id);
         if (owner == null || !IsOwner(owner)) return;
         var pair = Get(id);
-        if (revision < pair.Revision) return;
+        if (pair.Stage == Stage.Spent || revision < pair.Revision) return;
         pair.LastRequest = Math.Max(pair.LastRequest, request);
         if (owner.AmOwner && (pending == request || revision > pair.Revision)) pending = 0;
         // A refusal can still carry a newer snapshot after a lost confirmation.

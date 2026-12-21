@@ -233,8 +233,6 @@ public static class TownOfUsEventHandlers
 
         if (genOpt.StartCooldownMode is not StartCooldownType.NoButtons)
         {
-            var minCooldown = Math.Min(genOpt.StartCooldownMin, genOpt.StartCooldownMax);
-            var maxCooldown = Math.Max(genOpt.StartCooldownMin, genOpt.StartCooldownMax);
             foreach (var button in
                      CustomButtonManager.Buttons.Where(x => x.Enabled(PlayerControl.LocalPlayer.Data.Role)))
             {
@@ -243,23 +241,7 @@ public static class TownOfUsEventHandlers
                     continue;
                 }
 
-                switch (genOpt.StartCooldownMode)
-                {
-                    case StartCooldownType.AllButtons:
-                        button.SetTimer(genOpt.GameStartCd);
-                        break;
-                    default:
-                        if (button.Cooldown >= minCooldown && button.Cooldown <= maxCooldown)
-                        {
-                            button.SetTimer(genOpt.GameStartCd);
-                        }
-                        else
-                        {
-                            button.SetTimer(button.Cooldown);
-                        }
-
-                        break;
-                }
+                button.SetTimer(genOpt.ButtonStartDelay(button.Cooldown, button.InitialCooldown));
             }
 
             if (HudManager.Instance.KillButton)
