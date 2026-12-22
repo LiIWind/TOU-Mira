@@ -1,0 +1,7 @@
+{
+  "Name": "Bob",
+  "MatchPlayerColor": false,
+  "BlocksVisors": true,
+  "InFront": true,
+  "NoBounce": true
+}
