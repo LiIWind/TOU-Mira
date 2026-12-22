@@ -110,6 +110,21 @@ public sealed class UniversalModifierOptions : AbstractOptionGroup
         Visible = () => OptionGroupSingleton<UniversalModifierOptions>.Instance.ImmovableAmount > 0
     };
 
+    public AmountChanceOption KirkAmount { get; } = new("TouOptionKirkAmount", 0, 0, 5, 1,
+        color: TownOfUsColors.Kirk, asset: TouModifierIcons.Kirk,
+        assetName: "TouMira.Modifier.Universal.Kirk", assetScale: 1.45f)
+    {
+        ChangedEvent = _kirkNotif,
+    };
+
+    public AmountChanceOption KirkChance { get; } = new("TouOptionKirkChance", 100f, 0, 100f, 10f, "#", "#",
+        MiraNumberSuffixes.Percent, color: TownOfUsColors.Kirk, asset: TouModifierIcons.Kirk,
+        assetName: "TouMira.Modifier.Universal.Kirk", assetScale: 1.45f)
+    {
+        ChangedEvent = _kirkNotif,
+        Visible = () => OptionGroupSingleton<UniversalModifierOptions>.Instance.KirkAmount > 0
+    };
+
     public AmountChanceOption MiniAmount { get; } = new("TouOptionMiniAmount", 0, 0, 5, 1,
         color: TownOfUsColors.Mini, asset: TouModifierIcons.Mini,
         assetName: "TouMira.Modifier.Universal.Mini", assetScale: 1.45f)
@@ -235,6 +250,13 @@ public sealed class UniversalModifierOptions : AbstractOptionGroup
         var optAmount = OptionGroupSingleton<UniversalModifierOptions>.Instance.ImmovableAmount;
         var opt = OptionGroupSingleton<UniversalModifierOptions>.Instance.ImmovableChance;
         RunNotif(opt, optAmount, "TownOfUsMira.Modifier.Immovable");
+    };
+
+    private static Action<float> _kirkNotif = x =>
+    {
+        var optAmount = OptionGroupSingleton<UniversalModifierOptions>.Instance.KirkAmount;
+        var opt = OptionGroupSingleton<UniversalModifierOptions>.Instance.KirkChance;
+        RunNotif(opt, optAmount, "TownOfUsMira.Modifier.Kirk");
     };
 
     private static Action<float> _miniNotif = x =>
