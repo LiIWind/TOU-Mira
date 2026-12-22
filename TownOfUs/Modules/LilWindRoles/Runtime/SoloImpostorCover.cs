@@ -4,6 +4,7 @@ using MiraAPI.Roles;
 using MiraAPI.Utilities;
 using Reactor.Networking.Attributes;
 using TownOfUs.Options;
+using TownOfUs.Roles;
 using TownOfUs.Roles.Impostor;
 
 namespace TownOfUs.Modules.LilWindRoles;
@@ -21,6 +22,70 @@ public static class SoloImpostorCover
     {
         PlayerId = null;
         CoverRole = null;
+    }
+
+    internal static void UpdatePractice(PlayerControl changed, RoleBehaviour role)
+    {
+        var offline = TutorialManager.InstanceExists;
+        if ((!offline && !MultiplayerFreeplayMode.Enabled) || !role || role.IsDead)
+        {
+            return;
+        }
+
+        if (changed.PlayerId == PlayerId)
+        {
+            if (role is not SoloImpostorRole)
+            {
+                Clear();
+            }
+            return;
+        }
+
+        if (!offline && !AmongUsClient.Instance.AmHost)
+        {
+            return;
+        }
+
+        // Keep the same cover across meetings. Redraw only if a manual change gives it to a teammate.
+        var owner = changed;
+        if (role is not SoloImpostorRole)
+        {
+            if (role.Role != CoverRole || PlayerId is not { } id ||
+                MiscUtils.PlayerById(id) is not { Data.Role: SoloImpostorRole } current)
+            {
+                return;
+            }
+            owner = current;
+        }
+
+        var taken = PlayerControl.AllPlayerControls.ToArray()
+            .Where(p => p && p.PlayerId != owner.PlayerId && p.Data is { Disconnected: false, Role: not null })
+            .Select(p => (ushort)p.Data.Role.Role).ToList();
+        var options = GameOptionsManager.Instance.CurrentGameOptions.RoleOptions;
+        var candidates = MiscUtils.AllRegisteredRoles
+            .Where(r => r is ITownOfUsRole
+            {
+                RoleAlignment: RoleAlignment.ImpostorKilling or RoleAlignment.ImpostorPower or
+                               RoleAlignment.ImpostorConcealing or RoleAlignment.ImpostorSupport,
+                Configuration.ShowInFreeplay: true
+            } and not ISpawnChange && !r.IsDead)
+            .Select(r => ((ushort)r.Role, options.GetChancePerGame(r.Role), options.GetNumPerGame(r.Role)));
+        var cover = SoloImpostorCoverRules.PickPractice(RoleId.Get<SoloImpostorRole>(),
+            (ushort)RoleTypes.Impostor, candidates, taken, count => HashRandom.Next(count));
+        if (cover == null)
+        {
+            return;
+        }
+
+        if (offline)
+        {
+            PlayerId = owner.PlayerId;
+            CoverRole = (RoleTypes)cover.Value;
+        }
+        else
+        {
+            RpcSetCover(PlayerControl.LocalPlayer, owner.PlayerId, cover.Value);
+        }
     }
 
     internal static void Assign(Dictionary<byte, RoleTypes> assignments)

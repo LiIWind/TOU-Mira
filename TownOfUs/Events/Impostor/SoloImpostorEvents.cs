@@ -1,13 +1,22 @@
 using MiraAPI.Events;
 using MiraAPI.Events.Vanilla.Gameplay;
 using MiraAPI.Networking;
+using TownOfUs.Events.TouEvents;
 using TownOfUs.Modules;
+using TownOfUs.Modules.LilWindRoles;
 using TownOfUs.Roles.Impostor;
 
 namespace TownOfUs.Events.Impostor;
 
 public static class SoloImpostorEvents
 {
+    // Both the laptop and the freeplay role picker bypass the normal lobby allocation.
+    [RegisterEvent]
+    public static void OnSetRole(SetRoleEvent e) => SoloImpostorCover.UpdatePractice(e.Player, e.Player.Data.Role);
+
+    [RegisterEvent]
+    public static void OnChangeRole(ChangeRoleEvent e) => SoloImpostorCover.UpdatePractice(e.Player, e.NewRole);
+
     // Lock both buttons while the host confirms either attack.
     [RegisterEvent(10000)]
     public static void BeforeMurder(BeforeMurderEvent e)
