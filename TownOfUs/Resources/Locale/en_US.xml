@@ -1,5 +1,10 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <resources>
+  <string name="TownOfUsMira.Modifier.Kirk">KIRK</string>
+  <string name="TownOfUsMira.Modifier.Kirk.TabDescription">Every player, including you, wears the KIRK face. Only you see this change.</string>
+  <string name="TownOfUsMira.Modifier.Kirk.WikiDescription">Every player, including you, wears the KIRK face. Only you see this change.</string>
+  <string name="TouOptionKirkAmount">KIRK Amount</string>
+  <string name="TouOptionKirkChance">KIRK Chance</string>
   <string name="TownOfUsMira.Role.Judge">Judge</string>
   <string name="TownOfUsMira.Role.Judge.IntroBlurb">Choose two players for a runoff</string>
   <string name="TownOfUsMira.Role.Judge.MedDescription">Once per game, call a runoff between two players.</string>

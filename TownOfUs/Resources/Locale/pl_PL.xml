@@ -1,5 +1,10 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <resources>
+  <string name="TownOfUsMira.Modifier.Kirk">KIRK</string>
+  <string name="TownOfUsMira.Modifier.Kirk.TabDescription">Wszyscy gracze, w tym ty, mają twarz KIRK. Tylko ty widzisz tę zmianę.</string>
+  <string name="TownOfUsMira.Modifier.Kirk.WikiDescription">Wszyscy gracze, w tym ty, mają twarz KIRK. Tylko ty widzisz tę zmianę.</string>
+  <string name="TouOptionKirkAmount">Liczba graczy z KIRK</string>
+  <string name="TouOptionKirkChance">Szansa na KIRK</string>
   <string name="TownOfUsMira.Role.Judge">Sędzia</string>
   <string name="TownOfUsMira.Role.Judge.IntroBlurb">Wybierz dwie osoby do dogrywki</string>
   <string name="TownOfUsMira.Role.Judge.MedDescription">Raz w grze możesz zarządzić dogrywkę między dwiema osobami.</string>

@@ -88,6 +88,9 @@ public static class TouModifierIcons
     public static LoadableAsset<Sprite> Flash { get; } = new LoadableBundleAsset<Sprite>("Flash", TouAssets.MainBundle);
     public static LoadableAsset<Sprite> Giant { get; } = new LoadableBundleAsset<Sprite>("Giant", TouAssets.MainBundle);
 
+    public static LoadableAsset<Sprite> Kirk { get; } =
+        new LoadableResourceAsset("TownOfUs.Resources.LilWind.Kirk.png", TownOfUsPlugin.TouAssembly, 384f);
+
     public static LoadableAsset<Sprite> Immovable { get; } =
         new LoadableBundleAsset<Sprite>("Immovable", TouAssets.MainBundle);
 

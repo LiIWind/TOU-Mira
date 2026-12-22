@@ -136,6 +136,7 @@ public static class TownOfUsColors
     public static Color ButtonBarry => new Color32(179, 51, 204, 255);
     public static Color Flash => new Color32(255, 128, 128, 255);
     public static Color Giant => new Color32(255, 179, 77, 255);
+    public static Color Kirk => new Color32(246, 145, 105, 255);
     public static Color Immovable => new Color32(230, 230, 204, 255);
     public static Color Mini => new Color32(204, 255, 230, 255);
     public static Color Radar => new Color32(255, 0, 128, 255);
