@@ -51,9 +51,6 @@ public static class LilWindEmotes
 
     // Sprite sizes in world units at Ppu (the front body image is 232x256).
     internal const float BodyHeight = 2.56f;
-    private static Sprite? _chest;
-    private static Sprite? _leftLeg;
-    private static Sprite? _rightLeg;
 
     private static readonly LoadableAsset<Sprite> DabFrames =
         new LoadableResourceAsset($"{Path}.DabFrames.png", TownOfUsPlugin.TouAssembly, Ppu);
@@ -64,12 +61,11 @@ public static class LilWindEmotes
     private static readonly Sprite?[] DabBodies = new Sprite?[50];
     private static readonly Sprite?[] DabReflections = new Sprite?[100];
 
-    private static readonly Vector2 HandOffset = new(1.18f, -0.27f);
-    private static readonly Vector2 EarLeft = new(-0.55f, 0.48f);
-    private static readonly Vector2 EarRight = new(0.49f, 0.48f);
-    private static readonly Vector2 ThumbTip = new(0.6f, -0.16f);
-    private static readonly Vector2 TonguePosition = new(-0.03f, -0.215f);
-    private const float WiggleFrame = 0.2f;
+    private static readonly LoadableAsset<Sprite> DabHands =
+        new LoadableResourceAsset($"{Path}.DabHands.png", TownOfUsPlugin.TouAssembly, Ppu);
+
+    private static Sprite? _dabClosed;
+    private static Sprite? _dabOpen;
 
     private static readonly LoadableAsset<Sprite> OrangeJusticeHands =
         new LoadableResourceAsset($"{Path}.OrangeJusticeHands.png", TownOfUsPlugin.TouAssembly, Ppu);
@@ -146,13 +142,6 @@ public static class LilWindEmotes
 
     private static readonly LoadableAsset<Sprite> Tongue =
         new LoadableResourceAsset($"{Path}.EmoteTongue.png", TownOfUsPlugin.TouAssembly, Ppu);
-
-    // Legs that reach up under the body, so a leg turned out to the side stays joined to it.
-    private static readonly LoadableAsset<Sprite> KickLegLeft =
-        new LoadableResourceAsset($"{Path}.EmoteKickLegLeft.png", TownOfUsPlugin.TouAssembly, Ppu);
-
-    private static readonly LoadableAsset<Sprite> KickLegRight =
-        new LoadableResourceAsset($"{Path}.EmoteKickLegRight.png", TownOfUsPlugin.TouAssembly, Ppu);
 
     /// <summary>The emotes in the order of the wheel, clockwise from the top.</summary>
     public static readonly LilWindEmote[] All =
@@ -489,24 +478,17 @@ public static class LilWindEmotes
         try
         {
             // Use the same art for the world and the masked portraits. Resolve all sprites once per dance.
-            var side = emote is LilWindEmote.Griddy or LilWindEmote.TakeTheL or LilWindEmote.Floss or LilWindEmote.OrangeJustice;
-            var front = emote is LilWindEmote.Neymar or LilWindEmote.SixSeven;
+            var dab = emote == LilWindEmote.Dab;
+            var canFaceFront = dab || emote is LilWindEmote.Neymar or LilWindEmote.SixSeven;
+            var rearView = emote == LilWindEmote.Twerk;
             var (left, right, altLeft, altRight) = HandSprites(emote);
-            var torso = (front, side) switch
-            {
-                (true, _) => FrontBody.LoadAsset(),
-                (_, true) => SideBody.LoadAsset(),
-                _ => Slice(ref _chest, FrontBody, new Rect(0, 55, 232, 201)),
-            };
-            var body = NewRenderer("Body", root.transform, torso);
-            var highlight = NewRenderer("Highlight", root.transform, (side ? SideGloss : FrontHighlight).LoadAsset());
+            var body = NewRenderer("Body", root.transform, SideBody.LoadAsset());
+            var highlight = NewRenderer("Highlight", root.transform, SideGloss.LoadAsset());
             var kick = emote == LilWindEmote.TakeTheL;
-            var leg = kick ? TakeLLeg : SideLeg;
-            var leftLeg = NewRenderer("LeftLeg", root.transform, side ? leg.LoadAsset() :
-                Slice(ref _leftLeg, KickLegLeft, new Rect(0, 0, 106, 256)));
-            var rightLeg = NewRenderer("RightLeg", root.transform, side ? leg.LoadAsset() :
-                Slice(ref _rightLeg, KickLegRight, new Rect(121, 0, 111, 256)));
-            var outfit = side ? new GriddyOutfit(hidden, bodySprite, body.transform) : null;
+            var leg = (kick ? TakeLLeg : SideLeg).LoadAsset();
+            var leftLeg = NewRenderer("LeftLeg", root.transform, leg);
+            var rightLeg = NewRenderer("RightLeg", root.transform, leg);
+            var outfit = rearView ? null : new GriddyOutfit(hidden, bodySprite, body.transform);
             var leftHand = NewRenderer("LeftHand", root.transform, left);
             var rightHand = NewRenderer("RightHand", root.transform, right);
             var tongue = emote == LilWindEmote.Neymar
@@ -514,7 +496,7 @@ public static class LilWindEmotes
                 : null;
 
             var renderers = new List<SpriteRenderer>(7) { body, leftLeg, rightLeg, leftHand, rightHand };
-            var material = side ? bodySprite.sharedMaterial : bodySprite.material;
+            var material = bodySprite.sharedMaterial;
             foreach (var renderer in renderers)
             {
                 renderer.sharedMaterial = material;
@@ -536,7 +518,6 @@ public static class LilWindEmotes
 
             var fingers = 0;
             // The rear view has its own outline, including the legs and backpack.
-            var rearView = emote == LilWindEmote.Twerk;
             if (rearView)
             {
                 foreach (var renderer in renderers)
@@ -545,20 +526,7 @@ public static class LilWindEmotes
                 }
             }
 
-            if (front)
-            {
-                leftLeg.enabled = rightLeg.enabled = false;
-                highlight.transform.localPosition = new Vector3(0f, 0f, -.0005f);
-            }
-
-            var dab = emote == LilWindEmote.Dab;
-            if (dab)
-            {
-                leftLeg.enabled = rightLeg.enabled = false;
-                leftHand.enabled = rightHand.enabled = false;
-                highlight.transform.localPosition = new Vector3(0f, .45f, -.0005f);
-            }
-
+            var wasSide = !rearView;
             var wasLeftAlternate = false;
             var wasRightAlternate = false;
             var time = 0f;
@@ -601,6 +569,27 @@ public static class LilWindEmotes
                     alpha = 0f;
                 }
 
+                // Outfits fit the side silhouette. Keep the original front animation when undressed.
+                var side = !rearView && (!canFaceFront || outfit!.HasVisibleLayers);
+                if (side != wasSide)
+                {
+                    leftLeg.enabled = rightLeg.enabled = side;
+                    leftHand.enabled = rightHand.enabled = side || !dab;
+                    body.flipX = false;
+                    if (side || !dab)
+                    {
+                        body.sprite = (side ? SideBody : FrontBody).LoadAsset();
+                        highlight.sprite = (side ? SideGloss : FrontHighlight).LoadAsset();
+                    }
+                    else
+                    {
+                        Place(body, new EmotePart(0f, 0f), 0f);
+                        Place(highlight, new EmotePart(0f, .45f), -.0005f);
+                    }
+
+                    wasSide = side;
+                }
+
                 var facing = side && bodySprite.flipX ? -1f : 1f;
                 // The backpack shifts the centre of the side silhouette 10 px behind the hips.
                 var offset = side ? .10f * facing * scale : 0f;
@@ -621,43 +610,33 @@ public static class LilWindEmotes
                     continue;
                 }
 
-                if (front)
-                {
-                    AnimateFront(emote, time, root.transform, leftHand, rightHand, tongue);
-                    foreach (var renderer in renderers)
-                    {
-                        renderer.color = renderer.color.SetAlpha(alpha);
-                    }
-
-                    time += Time.deltaTime;
-                    yield return null;
-                    continue;
-                }
-
-                if (dab)
+                // The original front Dab has both gloves baked into the body atlas.
+                var bakedDab = dab && !side;
+                var pose = bakedDab ? default : EmotePose.Sample(emote, time, side);
+                var handZ = outfit!.Follow(root.transform, scale, facing, alpha, leftHand, rightHand, pose);
+                if (bakedDab)
                 {
                     AnimateDab(time, body, highlight);
-                    body.sharedMaterial = bodySprite.sharedMaterial;
-                    body.color = bodySprite.color.SetAlpha(alpha);
-                    highlight.color = Color.white.SetAlpha(alpha);
-                    body.gameObject.layer = highlight.gameObject.layer = bodySprite.gameObject.layer;
-                    time += Time.deltaTime;
-                    yield return null;
-                    continue;
                 }
-
-                var pose = EmotePose.Sample(emote, time);
-                // Only the front-facing layers have cropped pivots.
-                Place(body, pose.Body, 0f, 0f, side ? 0f : .275f);
-                Place(highlight, pose.Body, -.0005f);
-                // The back kick crosses in front of the backpack.
-                Place(leftLeg, pose.LeftLeg, kick ? -.0003f : .0005f, side ? 0f : -.63f);
-                var rearDepth = side ? .0006f : .0005f;
-                Place(rightLeg, pose.RightLeg, kick ? -.0002f : rearDepth, side ? 0f : .605f);
-                var handZ = -.001f;
-                if (outfit != null)
+                else
                 {
-                    handZ = outfit.Follow(root.transform, scale, facing, alpha, leftHand, rightHand, pose);
+                    Place(body, pose.Body, 0f);
+                    Place(highlight, pose.Body, -.0005f);
+                    if (side)
+                    {
+                        // The back kick crosses in front of the backpack.
+                        Place(leftLeg, pose.LeftLeg, kick ? -.0003f : .0005f);
+                        Place(rightLeg, pose.RightLeg, kick ? -.0002f : .0006f);
+                    }
+
+                    Place(leftHand, pose.LeftHand, pose.LeftBehind ? .002f : handZ - .0001f);
+                    Place(rightHand, pose.RightHand, pose.RightBehind ? .002f : handZ);
+                    if (tongue)
+                    {
+                        tongue!.sortingOrder = leftHand.sortingOrder;
+                        Place(tongue, pose.Tongue, handZ + .0002f);
+                    }
+
                     if (emote == LilWindEmote.OrangeJustice && pose.Fingers != fingers)
                     {
                         fingers = pose.Fingers;
@@ -669,14 +648,6 @@ public static class LilWindEmotes
                         leftHand.sprite = NearHands[fingers];
                         rightHand.sprite = FarHands[fingers];
                     }
-                }
-
-                var nearZ = side ? handZ - .0001f : handZ;
-                Place(leftHand, pose.LeftHand, pose.LeftBehind ? .002f : nearZ);
-                Place(rightHand, pose.RightHand, pose.RightBehind ? .002f : handZ);
-                if (tongue)
-                {
-                    Place(tongue!, pose.Tongue, -.0007f);
                 }
 
                 if (pose.LeftAlternate != wasLeftAlternate)
@@ -692,12 +663,12 @@ public static class LilWindEmotes
                 }
 
                 // Disguises can change the material mid-stride. The visor gloss stays untinted.
-                var currentMaterial = side ? bodySprite.sharedMaterial : material;
+                var currentMaterial = bodySprite.sharedMaterial;
                 var layer = bodySprite.gameObject.layer;
                 foreach (var renderer in renderers)
                 {
                     renderer.gameObject.layer = layer;
-                    var tinted = side && renderer != highlight;
+                    var tinted = renderer != highlight && renderer != tongue;
                     if (tinted && currentMaterial != material)
                     {
                         renderer.sharedMaterial = currentMaterial;
@@ -762,8 +733,7 @@ public static class LilWindEmotes
         return Slice(ref RearFrames[index], TwerkFrames, new Rect(index % 6 * 256, (3 - index / 6) * 256, 256, 256));
     }
 
-    // The nine rows bridging the legs move with the chest. Letting them rotate with a
-    // kicking leg exposes a black tab under the body. Each slice reuses its source texture.
+    // Each slice reuses its source texture.
     private static Sprite Slice(ref Sprite? cached, LoadableAsset<Sprite> art, Rect rect)
     {
         if (!cached)
@@ -783,11 +753,20 @@ public static class LilWindEmotes
             LilWindEmote.Griddy => GriddyHandSprites(),
             LilWindEmote.TakeTheL => (TakeLFist,
                 Slice(ref _takeLSign, TakeLHands, new Rect(0, 0, 128, 128)), null, null),
-            LilWindEmote.Neymar => (TauntHandA.LoadAsset(), TauntHandB.LoadAsset(), null, null),
+            LilWindEmote.Neymar => (TauntHandA.LoadAsset(), TauntHandB.LoadAsset(),
+                TauntHandB.LoadAsset(), TauntHandA.LoadAsset()),
+            LilWindEmote.Dab => DabHandSprites(),
             LilWindEmote.Floss => (FlossFist.LoadAsset(), FlossFist.LoadAsset(), null, null),
             LilWindEmote.OrangeJustice => (OrangeHand(0), OrangeHand(0), null, null),
             _ => (HandLeft.LoadAsset(), HandRight.LoadAsset(), null, null),
         };
+
+    private static (Sprite, Sprite, Sprite?, Sprite?) DabHandSprites()
+    {
+        var closed = Slice(ref _dabClosed, DabHands, new Rect(0, 0, 96, 96));
+        var open = Slice(ref _dabOpen, DabHands, new Rect(96, 0, 96, 96));
+        return (closed, closed, open, open);
+    }
 
     private static (Sprite, Sprite, Sprite?, Sprite?) GriddyHandSprites()
     {
@@ -815,91 +794,6 @@ public static class LilWindEmotes
         var gloss = body.flipX ? frame + 50 : frame;
         highlight.sprite = Slice(ref DabReflections[gloss], DabGloss,
             new Rect(gloss % 10 * 192, (9 - gloss / 10) * 80, 192, 80));
-    }
-
-    private static void AnimateFront(LilWindEmote emote, float time, Transform root,
-        SpriteRenderer leftHand, SpriteRenderer rightHand, SpriteRenderer? tongue)
-    {
-        var left = leftHand.transform;
-        var right = rightHand.transform;
-        switch (emote)
-        {
-            case LilWindEmote.Neymar:
-            {
-                // Thumbs in the ears, fingers wiggling, tongue out, swaying from side to side.
-                const float popTime = 0.12f;
-                var pop = Mathf.Clamp01(time / popTime);
-                var frame = Mathf.FloorToInt(time / WiggleFrame);
-                var handA = TauntHandA.LoadAsset();
-                var handB = TauntHandB.LoadAsset();
-
-                // The hands wiggle in turn.
-                leftHand.sprite = frame % 2 == 0 ? handA : handB;
-                rightHand.sprite = frame % 2 == 0 ? handB : handA;
-
-                var sway = Mathf.Sin(time * Mathf.PI * 2f * 1.1f);
-
-                // The hands lean forward and back on the thumbs: turning towards the camera narrows them, and they
-                // tip a little as they go. The two hands lean in turn.
-                var leanLeft = Mathf.Sin(time * Mathf.PI * 2f * 0.9f);
-                var leanRight = Mathf.Sin((time * Mathf.PI * 2f * 0.9f) + Mathf.PI);
-
-                // The right hand is the left one mirrored, so its thumb points at the head too.
-                SetEarHand(left, EarLeft, 1f, leanLeft, sway, pop);
-                SetEarHand(right, EarRight, -1f, leanRight, sway, pop);
-
-                if (tongue)
-                {
-                    // Pokes out, then wobbles.
-                    var stretch = 1f + (Mathf.Sin(time * Mathf.PI * 2f * 2.5f) * 0.1f);
-                    var tongueLength = pop * stretch;
-                    var tongueTransform = tongue!.transform;
-                    var height = tongue.sprite.bounds.size.y;
-
-                    // Kept hanging from its top edge, under the visor.
-                    tongueTransform.localPosition = new Vector3(TonguePosition.x,
-                        TonguePosition.y + (height * (1f - tongueLength) / 2f), -0.0007f);
-                    tongueTransform.localScale = new Vector3(pop, tongueLength, 1f);
-                    tongueTransform.localRotation = Quaternion.Euler(0f, 0f, sway * -4f);
-                }
-
-                root.localRotation = Quaternion.Euler(0f, 0f, sway * 4f);
-                root.localPosition += new Vector3(0f, Mathf.Abs(sway) * 0.03f, 0f);
-                break;
-            }
-
-            case LilWindEmote.SixSeven:
-            {
-                // Hands pop out, then go up and down in turn, palms up.
-                const float popTime = 0.15f;
-                var pop = Mathf.Clamp01(time / popTime);
-                var wave = Mathf.Sin(time * Mathf.PI * 2f * 2.2f);
-                const float lift = 0.25f;
-
-                left.localPosition = new Vector3(-HandOffset.x, HandOffset.y + (wave * lift), -0.001f);
-                right.localPosition = new Vector3(HandOffset.x, HandOffset.y - (wave * lift), -0.001f);
-                left.localRotation = Quaternion.Euler(0f, 0f, wave * 6f);
-                right.localRotation = Quaternion.Euler(0f, 0f, wave * 6f);
-                left.localScale = Vector3.one * pop;
-                right.localScale = Vector3.one * pop;
-
-                // A small bob with the rhythm.
-                var bob = Mathf.Abs(wave) * 0.04f;
-                root.localPosition += new Vector3(0f, bob, 0f);
-                break;
-            }
-        }
-    }
-
-    // Places a hand with its thumb tip on the ear and leans it around that point.
-    private static void SetEarHand(Transform hand, Vector2 ear, float side, float lean, float sway, float pop)
-    {
-        var scale = new Vector3(side * pop * (0.85f + (0.15f * lean)), pop, 1f);
-        var rotation = Quaternion.Euler(0f, 0f, (-side * ((lean * 12f) + 6f)) + (sway * 3f));
-        var tip = rotation * new Vector3(ThumbTip.x * scale.x, ThumbTip.y * scale.y, 0f);
-        hand.localPosition = new Vector3(ear.x - tip.x, ear.y - tip.y, -0.001f);
-        hand.localRotation = rotation;
-        hand.localScale = scale;
     }
 
     internal static void Place(SpriteRenderer renderer, EmotePart part, float z, float offsetX = 0f, float offsetY = 0f)

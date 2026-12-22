@@ -27,6 +27,12 @@ internal sealed class GriddyOutfit
 
     internal bool BodyVisible { get; }
 
+    // Sample the rendered disguise, including cosmetics on a meeting portrait.
+    internal bool HasVisibleLayers => _layers.Exists(static layer => IsVisible(layer.Source));
+
+    private static bool IsVisible(SpriteRenderer source) =>
+        source && source.enabled && source.gameObject.activeInHierarchy && source.sprite && source.color.a > 0f;
+
     internal float Follow(Transform root, float scale, float facing, float alpha,
         SpriteRenderer nearHand, SpriteRenderer farHand, EmotePose pose)
     {
@@ -34,7 +40,7 @@ internal sealed class GriddyOutfit
         var front = -.0005f;
         foreach (var (source, copy) in _layers)
         {
-            copy.enabled = alpha > 0f && source && source.enabled && source.gameObject.activeInHierarchy && source.sprite;
+            copy.enabled = alpha > 0f && IsVisible(source);
             if (!copy.enabled)
             {
                 continue;

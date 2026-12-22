@@ -26,8 +26,11 @@ internal readonly record struct EmotePose(
     EmotePart Body, EmotePart LeftLeg, EmotePart RightLeg, EmotePart LeftHand, EmotePart RightHand,
     EmotePart Tongue = default, bool LeftAlternate = false, bool RightAlternate = false, int Fingers = 0, bool LeftBehind = false, bool RightBehind = false)
 {
-    internal static EmotePose Sample(LilWindEmote emote, float time) => emote switch
+    internal static EmotePose Sample(LilWindEmote emote, float time, bool side = true) => emote switch
     {
+        LilWindEmote.SixSeven => GesturePose.SixSeven(time),
+        LilWindEmote.Neymar => GesturePose.Neymar(time, side),
+        LilWindEmote.Dab => GesturePose.Dab(time),
         LilWindEmote.Floss => FlossPose.Sample(time),
         LilWindEmote.OrangeJustice => OrangeJusticePose.Sample(time),
         LilWindEmote.Griddy => GriddyPose.Sample(time),
