@@ -13,6 +13,7 @@ using TownOfUs.Options;
 using TownOfUs.Options.Modifiers;
 using TownOfUs.Options.Modifiers.Alliance;
 using TownOfUs.Roles;
+using TownOfUs.Roles.Impostor;
 using TownOfUs.Roles.Other;
 using UnityEngine;
 
@@ -84,16 +85,27 @@ public sealed class CrewpostorModifier : AllianceGameModifier, IWikiDiscoverable
 
             var randomTarget = filtered[rnd.Next(0, filtered.Count)];
 
-            var imps = Helpers.GetAlivePlayers().Where(x => x.IsImpostor());
+            var imps = Helpers.GetAlivePlayers().Where(x => x.IsImpostor()).ToList();
             // In the draft the impostors picked their roles themselves, so none of them is replaced.
             var drafted = OptionGroupSingleton<RoleOptions>.Instance.CurrentRoleDistribution() is RoleDistribution.Draft;
-            if (OptionGroupSingleton<CrewpostorOptions>.Instance.CrewpostorReplacesImpostor.Value && imps.Count() > 1 &&
+            if (OptionGroupSingleton<CrewpostorOptions>.Instance.CrewpostorReplacesImpostor.Value && imps.Count > 1 &&
                 !drafted)
             {
-                var textlognotfound = $"Replacing an impostor with a crewmate. Impostors: {imps.Count()}.";
+                // A solo impostor needs one real teammate. Never replace either half of the last pair.
+                if (imps.Count == 2 && imps.Any(x => x.Data.Role is SoloImpostorRole))
+                {
+                    return;
+                }
+
+                var discardedImp = imps.Where(x => x.Data.Role is not (ISpawnChange or SoloImpostorRole)).Random();
+                if (discardedImp == null)
+                {
+                    return;
+                }
+
+                var textlognotfound = $"Replacing an impostor with a crewmate. Impostors: {imps.Count}.";
                 MiscUtils.LogInfo(TownOfUsEventHandlers.LogLevel.Error, textlognotfound);
-                var discardedImp = imps.Where(x => x.Data.Role is not ISpawnChange).Random();
-                var curAlignment = MiscUtils.GetRoleAlignment(discardedImp!.Data.Role);
+                var curAlignment = MiscUtils.GetRoleAlignment(discardedImp.Data.Role);
                 var crewAlignment = curAlignment switch
                 {
                     RoleAlignment.ImpostorConcealing => RoleAlignment.CrewmateInvestigative,
@@ -171,7 +183,7 @@ public sealed class CrewpostorModifier : AllianceGameModifier, IWikiDiscoverable
             else
             {
                 var textlognotfound =
-                    $"Could not replace an impostor with a crewmate. | Can Replace: {OptionGroupSingleton<CrewpostorOptions>.Instance.CrewpostorReplacesImpostor.Value}, Enough Impostors: {imps.Count() > 1}";
+                    $"Could not replace an impostor with a crewmate. | Can Replace: {OptionGroupSingleton<CrewpostorOptions>.Instance.CrewpostorReplacesImpostor.Value}, Enough Impostors: {imps.Count > 1}";
                 MiscUtils.LogInfo(TownOfUsEventHandlers.LogLevel.Error, textlognotfound);
                 RpcSetUpCrewpostor(randomTarget, randomTarget, RoleTypes.Crewmate);
             }

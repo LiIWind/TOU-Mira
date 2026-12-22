@@ -13,6 +13,7 @@ using TownOfUs.Modifiers.Crewmate;
 using TownOfUs.Modifiers.Impostor;
 using TownOfUs.Modules;
 using TownOfUs.Modules.Components;
+using TownOfUs.Modules.LilWindRoles;
 using TownOfUs.Options;
 using TownOfUs.Options.Roles.Impostor;
 using TownOfUs.Roles.Crewmate;
@@ -221,7 +222,8 @@ public sealed class AmbassadorRole(IntPtr cppPtr) : ImpostorRole(cppPtr), ITownO
         }
 
         var excluded = MiscUtils.AllRegisteredRoles
-            .Where(x => x is ISpawnChange { NoSpawn: true } || x.Role is RoleTypes.Impostor || x.IsDead || x is ITownOfUsRole
+            .Where(x => x is SoloImpostorRole || x.Role == SoloImpostorCover.CoverRole ||
+                        x is ISpawnChange { NoSpawn: true } || x.Role is RoleTypes.Impostor || x.IsDead || x is ITownOfUsRole
             {
                 RoleAlignment: RoleAlignment.ImpostorPower
             }).Select(x => x.Role).ToList();
@@ -259,7 +261,8 @@ public sealed class AmbassadorRole(IntPtr cppPtr) : ImpostorRole(cppPtr), ITownO
                 .ToList();
         }
 
-        if (!player._object.Is(RoleAlignment.ImpostorKilling) && !player._object.Is(RoleAlignment.ImpostorPower))
+        var visibleRole = SoloImpostorRole.ForTeammate(player._object, player.Role);
+        if (visibleRole.GetRoleAlignment() is not (RoleAlignment.ImpostorKilling or RoleAlignment.ImpostorPower))
         {
             var curRoleList = MiscUtils.GetPotentialRoles()
                 .Where(role => impRoles.Contains((ushort)role.Role))

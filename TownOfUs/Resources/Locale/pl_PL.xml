@@ -1652,6 +1652,15 @@ Nie można z tobą wchodzić w interakcję.</string>
   <string name="TouOptionAlchemistDeathDecay">Śmierć: Fiolka</string>
   <string name="TouOptionAlchemistDeathEssence">Śmierć: Esencja</string>
 
+  <string name="TownOfUsMira.Role.SoloImpostor">Impostor</string>
+  <string name="TownOfUsMira.Role.SoloImpostor.IntroBlurb">Zdobądź zaufanie wspólników i wygraj sam</string>
+  <string name="TownOfUsMira.Role.SoloImpostor.MedDescription">Udawaj sojusznika. Zdradź pozostałych impostorów i wygraj sam.</string>
+  <string name="TownOfUsMira.Role.SoloImpostor.TabDescription">Pozostali impostorzy uważają cię za sojusznika. Wyeliminuj ich i wygraj sam. Zdrada i zwykłe zabójstwo mają wspólny cooldown, krótszy o 5 s.</string>
+  <string name="TownOfUsMira.Role.SoloImpostorCover">Twoja przykrywka to [role].</string>
+  <string name="TownOfUsMira.Role.SoloImpostor.WikiDescription">Wspólnicy widzą cię jako jedną z włączonych ról impostorów, której nikt z nich nie dostał. Nazwę przykrywki znajdziesz w opisie swojej roli. Wygrywasz sam, jeśli przeżyjesz do finału z jednym zwykłym impostorem lub bezbronnym załogantem. Dopóki żyje inny impostor, jego drużyna może wygrać przez przewagę liczebną lub sabotaż. Gdy zostaniesz ostatnim impostorem, sabotaż daje wygraną tobie.</string>
+  <string name="TownOfUsMira.Role.SoloImpostorBetray">Zdrada</string>
+  <string name="TownOfUsMira.Role.SoloImpostorBetray.WikiDescription">Zabij pobliskiego impostora bez ostrzeżenia. Po pierwszej udanej zdradzie lub gdy zostanie trzech graczy, pozostali impostorzy też mogą zabijać wspólników. Zdrada i zwykłe zabójstwo mają wspólny cooldown, krótszy o 5 s.</string>
+
   <!-- Ninja - Impostor Killing (Lil Wind) -->
   <string name="TownOfUsMira.Role.Ninja">Ninja</string>
   <string name="TownOfUsMira.Role.Ninja.IntroBlurb">Oznacz ofiarę i uderz z cienia</string>

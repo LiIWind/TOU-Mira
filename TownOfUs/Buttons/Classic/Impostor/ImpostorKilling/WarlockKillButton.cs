@@ -2,12 +2,8 @@
 using MiraAPI.Modifiers;
 using MiraAPI.Networking;
 using TownOfUs.Modifiers.Impostor;
-using TownOfUs.Options;
-using TownOfUs.Options.Maps;
-using TownOfUs.Options.Modifiers.Alliance;
 using TownOfUs.Options.Roles.Impostor;
 using TownOfUs.Roles.Impostor;
-using TownOfUs.Utilities.Appearances;
 using UnityEngine;
 
 namespace TownOfUs.Buttons.Impostor;
@@ -159,22 +155,6 @@ public sealed class WarlockKillButton : TownOfUsKillRoleButton<WarlockRole, Play
 
     public override PlayerControl? GetTarget()
     {
-        var genOpt = OptionGroupSingleton<GeneralOptions>.Instance;
-        var saboOpt = OptionGroupSingleton<AdvancedSabotageOptions>.Instance;
-        var closePlayer = PlayerControl.LocalPlayer.GetClosestLivingPlayer(true, Distance);
-
-        var includePostors = genOpt.FFAImpostorMode ||
-                             (PlayerControl.LocalPlayer.IsLover() &&
-                              OptionGroupSingleton<LoversOptions>.Instance.LoverKillTeammates) ||
-                             (saboOpt.KillDuringCamoComms &&
-                              closePlayer?.GetAppearanceType() == TownOfUsAppearances.Camouflage);
-        if (!OptionGroupSingleton<LoversOptions>.Instance.LoversKillEachOther && PlayerControl.LocalPlayer.IsLover())
-        {
-            return PlayerControl.LocalPlayer.GetClosestLivingPlayer(includePostors, Distance, false,
-                x => !MarkedPlayers.Contains(x) && !x.IsLover());
-        }
-
-        return PlayerControl.LocalPlayer.GetClosestLivingPlayer(includePostors, Distance, false,
-            x => !MarkedPlayers.Contains(x));
+        return MiscUtils.GetImpostorTarget(Distance, x => !MarkedPlayers.Contains(x));
     }
 }

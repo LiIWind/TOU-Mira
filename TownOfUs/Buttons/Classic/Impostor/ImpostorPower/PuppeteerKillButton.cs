@@ -49,19 +49,20 @@ public sealed class PuppeteerKillButton : TownOfUsKillRoleButton<PuppeteerRole, 
         if (ControlButton.EffectActive && Role.Controlled != null)
         {
             return Role.Controlled.GetClosestLivingPlayer(
-                false,
+                true,
                 Distance,
                 predicate: plr =>
                     plr != null &&
                     !plr.AmOwner &&
                     !plr.HasDied() &&
                     !plr.IsInTargetingAnimState() &&
-                    !plr.IsImpostorAligned());
+                    (!plr.IsImpostorAligned() || plr.IsRetaliationTarget()));
         }
         return PlayerControl.LocalPlayer.GetClosestLivingPlayer(
-            false,
+            true,
             Distance,
-            predicate: plr => plr != null && !plr.HasDied() && !plr.IsInTargetingAnimState());
+            predicate: plr => plr != null && !plr.HasDied() && !plr.IsInTargetingAnimState() &&
+                              (!plr.IsImpostorAligned() || plr.IsRetaliationTarget()));
     }
 
     protected override void OnClick()

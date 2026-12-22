@@ -3,6 +3,7 @@ using MiraAPI.GameOptions;
 using MiraAPI.Modifiers;
 using TownOfUs.Options.Modifiers;
 using TownOfUs.Options.Modifiers.Impostor;
+using TownOfUs.Roles.Impostor;
 using UnityEngine;
 
 namespace TownOfUs.Modifiers.Game.Impostor;
@@ -48,7 +49,7 @@ public sealed class UnderdogModifier : TouGameModifier, IWikiDiscoverable
 
     public override bool IsModifierValidOn(RoleBehaviour role)
     {
-        return base.IsModifierValidOn(role) && role.IsImpostor();
+        return base.IsModifierValidOn(role) && role.IsImpostor() && role is not SoloImpostorRole;
     }
 
     public static bool LastImpostor()

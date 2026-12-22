@@ -665,6 +665,7 @@ public static class EndGamePatches
     public static void AmongUsClientGameEndPatch()
     {
         DealerJackpotGameOver.ApplyWinner();
+        SoloImpostorGameOver.ApplyWinners();
 
         if (TownOfUsEventHandlers.LogBuffer.Count != 0)
         {

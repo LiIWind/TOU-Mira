@@ -38,6 +38,15 @@ public static class AmbassadorEvents
             var opt = OptionGroupSingleton<AmbassadorOptions>.Instance;
             var player = ambassador.SelectedPlr._object;
             var role = ambassador.SelectedRole.Role;
+            // Keep the offer visible to the Ambassador without allowing it to overwrite the secret role.
+            if (player.Data.Role is SoloImpostorRole)
+            {
+                if (player.AmOwner)
+                {
+                    AmbassadorRole.RpcRetrainConfirm(ambassador.Player, player, opt.RoundCooldown, (ushort)role, false);
+                }
+                return;
+            }
             if (opt.RetrainConfirmation && player.AmOwner)
             {
                 var confirmMenu = AmbassadorConfirmMinigame.Create();

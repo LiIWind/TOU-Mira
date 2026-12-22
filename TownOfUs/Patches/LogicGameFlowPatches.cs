@@ -11,6 +11,7 @@ using Reactor.Utilities.Extensions;
 using TownOfUs.GameOver;
 using TownOfUs.Modifiers.Game;
 using TownOfUs.Modules.Components;
+using TownOfUs.Modules.LilWindRoles;
 using TownOfUs.Options;
 using TownOfUs.Roles.Crewmate;
 using TownOfUs.Roles.Impostor;
@@ -43,7 +44,7 @@ public static class LogicGameFlowPatches
             if (timeType is GameTimerType.Impostors)
             {
                 Error($"Game ended from Game Timer for Impostors!");
-                instance.Manager.RpcEndGame(GameOverReason.ImpostorsBySabotage, false);
+                EndImpostorSabotage(instance, critical: false);
             }
             else
             {
@@ -68,10 +69,27 @@ public static class LogicGameFlowPatches
         if (HexBombSabotageSystem.BombFinished && SpellslingerRole.EveryoneHexed() && CustomRoleUtils.GetActiveRolesOfType<SpellslingerRole>().Any())
         {
             Error($"Game ended from Hex Bomb!");
-            instance.Manager.RpcEndGame(GameOverReason.ImpostorsBySabotage, false);
+            EndImpostorSabotage(instance, critical: false);
             return true;
         }
         return false;
+    }
+
+    private static void EndImpostorSabotage(LogicGameFlowNormal instance, bool critical)
+    {
+        var (opponents, impostors) = GetPlayerCounts(out var solo);
+        if (SoloImpostorWinRules.Evaluate(opponents, impostors, solo != null, sabotage: true) == SoloImpostorWinRules.Result.Solo)
+        {
+            CustomGameOver.Trigger<SoloImpostorGameOver>([solo!.Data]);
+        }
+        else if (critical)
+        {
+            instance.EndGameForSabotage();
+        }
+        else
+        {
+            instance.Manager.RpcEndGame(GameOverReason.ImpostorsBySabotage, false);
+        }
     }
 
     [HarmonyPatch(typeof(GameData), nameof(GameData.RecomputeTaskCounts))]
@@ -222,7 +240,7 @@ public static class LogicGameFlowPatches
             if (lifeSuppSystemType is { Countdown: < 0f })
             {
                 Error($"Game ended from Sabotage!");
-                __instance.EndGameForSabotage();
+                EndImpostorSabotage(__instance, critical: true);
                 lifeSuppSystemType.Countdown = 10000f;
 
                 return false;
@@ -240,8 +258,9 @@ public static class LogicGameFlowPatches
             if (sabo.Countdown < 0f)
             {
                 Error($"Game ended from Sabotage!");
-                __instance.EndGameForSabotage();
+                EndImpostorSabotage(__instance, critical: true);
                 sabo.ClearSabotage();
+                return false;
             }
         }
 
@@ -296,16 +315,19 @@ public static class LogicGameFlowPatches
                 randomPlayer != null ? randomPlayer.Data : PlayerControl.LocalPlayer.Data
             ]);
         }
-        var playerCounts = GetPlayerCounts();
-        int item = playerCounts.Item1;
-        int item2 = playerCounts.Item2;
-        if (item2 <= 0)
+        var (opponents, impostors) = GetPlayerCounts(out var solo);
+        var result = SoloImpostorWinRules.Evaluate(opponents, impostors, solo != null);
+        if (result == SoloImpostorWinRules.Result.Solo)
+        {
+            CustomGameOver.Trigger<SoloImpostorGameOver>([solo!.Data]);
+        }
+        else if (result == SoloImpostorWinRules.Result.Crew)
         {
             Error($"Game ended from votes for Crewmates!");
             GameOverReason endReason = GameOverReason.CrewmatesByVote;
             __instance.Manager.RpcEndGame(endReason, !DataManager.Player.Ads.HasPurchasedAdRemoval);
         }
-        else if (item <= item2)
+        else if (result == SoloImpostorWinRules.Result.Impostors)
         {
             GameOverReason endReason2;
             switch (GameData.LastDeathReason)
@@ -342,18 +364,21 @@ public static class LogicGameFlowPatches
             __result = false;
         }
     }
-    public static ValueTuple<int, int> GetPlayerCounts()
+
+    public static ValueTuple<int, int> GetPlayerCounts() => GetPlayerCounts(out _);
+
+    private static (int Opponents, int Impostors) GetPlayerCounts(out PlayerControl? solo)
     {
-        var nonBenignNeuts = MiscUtils.GetImpactfulLivingPlayers().Count(x => x.IsNeutral());
-        var impostors = MiscUtils.GetImpactfulLivingPlayers().Count(x => x.IsImpostorAligned());
-        var crewmates = MiscUtils.GetImpactfulLivingPlayers().Count - (nonBenignNeuts + impostors);
-        var benigns = Helpers.GetAlivePlayers().Count - (nonBenignNeuts + impostors + crewmates);
-        var checkBenign = impostors > 0 && (crewmates > 0 || nonBenignNeuts > 0);
-        if (checkBenign)
+        var players = MiscUtils.GetImpactfulLivingPlayers();
+        solo = players.FirstOrDefault(x => x.Data.Role is SoloImpostorRole);
+        var impostors = players.Count(x => x.Data.Role is not SoloImpostorRole && x.IsImpostorAligned());
+        var opponents = players.Count - impostors;
+        // The solo finale requires at most two living players, even with benign neutrals.
+        if (solo != null || (impostors > 0 && opponents > 0))
         {
-            crewmates += benigns;
+            opponents = Helpers.GetAlivePlayers().Count - impostors;
         }
 
-        return new ValueTuple<int, int>(crewmates + nonBenignNeuts, impostors);
+        return (opponents, impostors);
     }
 }

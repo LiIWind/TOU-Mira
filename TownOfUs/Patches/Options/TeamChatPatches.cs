@@ -15,6 +15,7 @@ using TownOfUs.Options.Modifiers.Alliance;
 using TownOfUs.Patches.Misc;
 using TownOfUs.Roles;
 using TownOfUs.Roles.Crewmate;
+using TownOfUs.Roles.Impostor;
 using TownOfUs.Roles.Neutral;
 using UnityEngine;
 using Object = UnityEngine.Object;
@@ -1086,7 +1087,7 @@ public static class TeamChatPatches
             var localDeadKnows = LocalPlayerDeadKnows;
             var knowsRole = player.AmOwner || localDeadKnows;
             TouRoleUtils.AreTeammates(PlayerControl.LocalPlayer, player, genOpt.FFAImpostorMode, genOpt.ImpsKnowRoles, out var teammateSeesRole, out var canSeeColor);
-            var role = player.GetSignificantRole();
+            var role = SoloImpostorRole.ForTeammate(player, player.GetSignificantRole());
             var shouldRevealRole = player != null && MeetingHud.Instance &&
                                    (knowsRole || teammateSeesRole || canSeeColor);
 
@@ -1393,7 +1394,7 @@ public static class TeamChatPatches
             var localDeadKnows = LocalPlayerDeadKnows;
             var knowsRole = player.AmOwner || localDeadKnows;
             TouRoleUtils.AreTeammates(PlayerControl.LocalPlayer, player, genOpt.FFAImpostorMode, genOpt.ImpsKnowRoles.Value, out var teammateSeesRole, out var canSeeColor);
-            var role = player.GetSignificantRole();
+            var role = SoloImpostorRole.ForTeammate(player, player.GetSignificantRole());
             var shouldRevealRole = player != null && MeetingHud.Instance &&
                 (knowsRole || teammateSeesRole || canSeeColor);
 

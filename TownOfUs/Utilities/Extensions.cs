@@ -86,6 +86,18 @@ public static class Extensions
         return player?.Data && player?.Data?.Role && player?.Data?.Role.IsImpostor() == true;
     }
 
+    public static bool IsRetaliationTarget(this PlayerControl? target)
+    {
+        if (SoloImpostorCover.PlayerId is not { } id || target == null || !target.IsImpostor())
+        {
+            return false;
+        }
+
+        var data = GameData.Instance?.GetPlayerById(id);
+        return data is { IsDead: false, Disconnected: false, Role: SoloImpostorRole solo } &&
+               (solo.HasBetrayed || Helpers.GetAlivePlayers().Count <= 3);
+    }
+
     public static bool IsImpostor(this RoleBehaviour role)
     {
         return role is ICustomRole { Team: var roleTeam } 
@@ -776,13 +788,22 @@ public static class Extensions
 
     public static float GetKillCooldown(this PlayerControl player)
     {
-        return Math.Clamp(UnderdogModifier.GetKillCooldown(player) + TownOfUsMapOptions.GetMapBasedCooldownDifference(),
-            5f, 120f);
+        var cooldown = UnderdogModifier.GetKillCooldown(player);
+        if (player.IsRole<SoloImpostorRole>())
+        {
+            if (cooldown <= 0f)
+            {
+                return 0f;
+            }
+
+            cooldown -= 5f;
+        }
+
+        return Math.Clamp(cooldown + TownOfUsMapOptions.GetMapBasedCooldownDifference(), 5f, 120f);
     }
     public static float GetReducedKillCooldown(this PlayerControl player)
     {
-        return Math.Clamp(UnderdogModifier.GetKillCooldown(player) + TownOfUsMapOptions.GetMapBasedCooldownDifference(),
-            5f, 120f) * OptionGroupSingleton<GameMechanicOptions>.Instance.FullSaveCdMultiplier.Value;
+        return player.GetKillCooldown() * OptionGroupSingleton<GameMechanicOptions>.Instance.FullSaveCdMultiplier.Value;
     }
     public static void ResetButtonCooldown(this CustomActionButton button, bool applyMultiplier = false)
     {

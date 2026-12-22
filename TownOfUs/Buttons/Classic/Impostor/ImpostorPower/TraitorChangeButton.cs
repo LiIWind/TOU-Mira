@@ -6,6 +6,7 @@ using MiraAPI.Utilities;
 using Reactor.Utilities.Extensions;
 using TownOfUs.Modules;
 using TownOfUs.Modules.Components;
+using TownOfUs.Modules.LilWindRoles;
 using TownOfUs.Options.Roles.Impostor;
 using TownOfUs.Roles;
 using TownOfUs.Roles.Impostor;
@@ -44,7 +45,8 @@ public sealed class TraitorChangeButton : TownOfUsRoleButton<TraitorRole>
         if (Role.ChosenRoles.Count == 0)
         {
             var excluded = MiscUtils.AllRegisteredRoles
-                .Where(x => x is ISpawnChange { NoSpawn: true } || x.Role is RoleTypes.Impostor || x.IsDead || x is ITownOfUsRole
+                .Where(x => x is SoloImpostorRole || x.Role == SoloImpostorCover.CoverRole ||
+                            x is ISpawnChange { NoSpawn: true } || x.Role is RoleTypes.Impostor || x.IsDead || x is ITownOfUsRole
                 {
                     RoleAlignment: RoleAlignment.ImpostorPower
                 }).Select(x => x.Role).ToList();

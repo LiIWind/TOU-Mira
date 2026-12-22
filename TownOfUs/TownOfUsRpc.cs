@@ -218,6 +218,7 @@ public enum TownOfUsRpc : uint
     LooperRequest,
     LooperStateChanged,
     LooperDirectKill,
+    SoloImpostorCover,
 }
 
 internal enum TownOfUsInternalRpc : uint

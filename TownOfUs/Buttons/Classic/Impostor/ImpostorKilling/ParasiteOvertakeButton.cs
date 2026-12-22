@@ -217,7 +217,7 @@ public sealed class ParasiteOvertakeButton : TownOfUsKillRoleButton<ParasiteRole
                 plr != null &&
                 !plr.AmOwner &&
                 !plr.HasDied() &&
-                !plr.IsImpostorAligned() &&
+                (!plr.IsImpostorAligned() || plr.IsRetaliationTarget()) &&
                 !plr.IsInTargetingAnimState() &&
                 !plr.HasModifierOfType<IUncontrollable>() &&
                 !plr.HasModifier<TownOfUs.Modifiers.Impostor.ParasiteInfectedModifier>());

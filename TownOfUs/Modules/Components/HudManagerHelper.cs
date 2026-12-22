@@ -561,6 +561,10 @@ public sealed class HudManagerHelper(nint cppPtr) : MonoBehaviour(cppPtr)
             {
                 role = RoleManager.Instance.GetRole(RoleTypes.Impostor);
             }
+            if (impostorBuddy && !removeCod)
+            {
+                role = SoloImpostorRole.ForTeammate(player, role);
+            }
             color = role is SchrodingerCatRole catRole ? catRole.RoleColor : role.TeamColor;
             roleName = $"<size={roleNameSize}>{MiscUtils.GetToggledRoleTmpIcon(role, HudManagerPatches.IconOnRoleName)}{color.ToTextColor()}{role.GetRoleName()}</color></size>";
 

@@ -2029,7 +2029,7 @@ public static class MiscUtils
         return couldUse;
     }
 
-    public static PlayerControl? GetImpostorTarget(float distance)
+    public static PlayerControl? GetImpostorTarget(float distance, Predicate<PlayerControl>? filter = null)
     {
         var genOpt = OptionGroupSingleton<GeneralOptions>.Instance;
         var saboOpt = OptionGroupSingleton<AdvancedSabotageOptions>.Instance;
@@ -2040,12 +2040,11 @@ public static class MiscUtils
                               OptionGroupSingleton<LoversOptions>.Instance.LoverKillTeammates) ||
                              (saboOpt.KillDuringCamoComms &&
                               closePlayer?.GetAppearanceType() == TownOfUsAppearances.Camouflage);
-        if (!OptionGroupSingleton<LoversOptions>.Instance.LoversKillEachOther && PlayerControl.LocalPlayer.IsLover())
-        {
-            return PlayerControl.LocalPlayer.GetClosestLivingPlayer(includePostors, distance, false, x => !x.IsLover());
-        }
-
-        return PlayerControl.LocalPlayer.GetClosestLivingPlayer(includePostors, distance);
+        var skipLover = !OptionGroupSingleton<LoversOptions>.Instance.LoversKillEachOther &&
+                        PlayerControl.LocalPlayer.IsLover();
+        return PlayerControl.LocalPlayer.GetClosestLivingPlayer(true, distance, predicate: x =>
+            (includePostors || !x.IsImpostorAligned() || x.IsRetaliationTarget()) &&
+            (!skipLover || !x.IsLover()) && (filter == null || filter(x)));
     }
 
     public static bool DiedOtherRound(this PlayerControl player)

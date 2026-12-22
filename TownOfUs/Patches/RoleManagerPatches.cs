@@ -12,8 +12,10 @@ using Reactor.Utilities;
 using TownOfUs.Events;
 using TownOfUs.Events.TouEvents;
 using TownOfUs.Modifiers;
+using TownOfUs.Modules.LilWindRoles;
 using TownOfUs.Options;
 using TownOfUs.Roles;
+using TownOfUs.Roles.Impostor;
 using TownOfUs.Roles.Neutral;
 using TownOfUs.Roles.Other;
 using UnityEngine;
@@ -31,6 +33,7 @@ public static class TouRoleManagerPatches
     public static bool ReplaceRoleManager;
     public static HashSet<ushort> VanillaExclusions { get; private set; } = [];
     private static List<int> LastImps { get; set; } = [];
+    private static Dictionary<byte, RoleTypes>? InitialRoles;
 
     private static void GhostRoleSetup()
     {
@@ -407,6 +410,19 @@ public static class TouRoleManagerPatches
         }
     }
 
+    private static HashSet<ushort> GetInitialExclusions(int impostorCount)
+    {
+        var excluded = MiscUtils.GetExclusiveRoleExclusions();
+        var solo = RoleId.Get<SoloImpostorRole>();
+        if (impostorCount < 2 || OptionGroupSingleton<GeneralOptions>.Instance.FFAImpostorMode ||
+            GameOptionsManager.Instance.CurrentGameOptions.RoleOptions.GetChancePerGame((RoleTypes)solo) <= 0)
+        {
+            excluded.Add(solo);
+        }
+
+        return excluded;
+    }
+
     private static void AssignRoles(List<NetworkedPlayerInfo> infected)
     {
         var impCount = infected.Count;
@@ -428,7 +444,7 @@ public static class TouRoleManagerPatches
         AdjustNeutralCountsForUpRequests(ref nbCount, ref neCount, ref nkCount, ref noCount, crewmates.Count);
 
         var excluded = MiscUtils.SpawnableRoles.Where(x => x is ISpawnChange { NoSpawn: true }).Select(x => x.Role)
-            .Concat(MiscUtils.GetExclusiveRoleExclusions().Select(x => (RoleTypes)x)).ToList();
+            .Concat(GetInitialExclusions(impostors.Count).Select(x => (RoleTypes)x)).ToList();
         var exclusionFilter = new Func<RoleBehaviour, bool>(x => !excluded.Contains(x.Role));
 
         var impRoles =
@@ -648,7 +664,7 @@ public static class TouRoleManagerPatches
 
         // Get all role lists with exclusion filter
         var excluded = MiscUtils.SpawnableRoles.Where(x => x is ISpawnChange { NoSpawn: true }).Select(x => x.Role)
-            .Concat(MiscUtils.GetExclusiveRoleExclusions().Select(x => (RoleTypes)x)).ToList();
+            .Concat(GetInitialExclusions(impostors.Count).Select(x => (RoleTypes)x)).ToList();
         var exclusionFilter = new Func<RoleBehaviour, bool>(x => !excluded.Contains(x.Role));
 
         var crewInvestRoles = MiscUtils.GetRolesToAssign(RoleAlignment.CrewmateInvestigative, exclusionFilter);
@@ -893,6 +909,9 @@ public static class TouRoleManagerPatches
     [HarmonyPriority(Priority.First)]
     public static bool SelectRolesPatch(RoleManager __instance)
     {
+        SoloImpostorCover.Clear();
+        InitialRoles = AmongUsClient.Instance.AmHost && !TutorialManager.InstanceExists &&
+            CustomGameModeManager.IsClassic() && !GameManager.Instance.IsHideAndSeek() ? [] : null;
         var assignmentType = OptionGroupSingleton<RoleOptions>.Instance.RoleAssignmentType.Value;
         Error($"RoleManager.SelectRoles - ReplaceRoleManager: {ReplaceRoleManager} | Assignment type is set to {assignmentType.ToDisplayString()}!");
         GameManager.Instance.LogicOptions.SyncOptions();
@@ -909,7 +928,8 @@ public static class TouRoleManagerPatches
             VanillaExclusions = [];
             if (assignmentType is RoleSelectionMode.Vanilla && !TutorialManager.InstanceExists && !ReplaceRoleManager && !GameManager.Instance.IsHideAndSeek() && CustomGameModeManager.IsClassic())
             {
-                VanillaExclusions = MiscUtils.GetExclusiveRoleExclusions();
+                VanillaExclusions = GetInitialExclusions(
+                    GameOptionsManager.Instance.CurrentGameOptions.GetAdjustedNumImpostors(GameData.Instance.PlayerCount));
             }
 
             return true;
@@ -1043,6 +1063,7 @@ public static class TouRoleManagerPatches
     [HarmonyFinalizer]
     public static void ClearVanillaExclusions()
     {
+        InitialRoles = null;
         VanillaExclusions = [];
     }
 
@@ -1065,6 +1086,12 @@ public static class TouRoleManagerPatches
             player.Object.RpcSetRole(specId);
         }
 
+        if (InitialRoles is { } assignments)
+        {
+            InitialRoles = null;
+            SoloImpostorCover.Assign(assignments);
+        }
+
         if (OptionGroupSingleton<InitialRoundOptions>.Instance.RoundOneVictims)
         {
             var firstDead = GameData.Instance.AllPlayers.ToArray()
@@ -1083,6 +1110,17 @@ public static class TouRoleManagerPatches
     public static bool RpcSetRolePatch(PlayerControl __instance, [HarmonyArgument(0)] RoleTypes roleType,
         [HarmonyArgument(1)] bool canOverrideRole = false)
     {
+        // All selectors, including /up, converge here. CoSetRole may not yet have updated Data.Role.
+        // Defer only the solo slot until we know which roles actually went to other players.
+        if (InitialRoles != null)
+        {
+            InitialRoles[__instance.PlayerId] = roleType;
+            if (roleType == (RoleTypes)RoleId.Get<SoloImpostorRole>())
+            {
+                return false;
+            }
+        }
+
         if (AmongUsClient.Instance.AmClient)
         {
             __instance.StartCoroutine(__instance.CoSetRole(roleType, canOverrideRole));

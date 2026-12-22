@@ -20,7 +20,8 @@ public static class ImpostorValidTargetPatch
         }
 
         if (OptionGroupSingleton<GeneralOptions>.Instance.ImpsKnowRoles &&
-            !OptionGroupSingleton<GeneralOptions>.Instance.FFAImpostorMode)
+            !OptionGroupSingleton<GeneralOptions>.Instance.FFAImpostorMode &&
+            target?.Object.IsRetaliationTarget() != true)
         {
             return true;
         }
