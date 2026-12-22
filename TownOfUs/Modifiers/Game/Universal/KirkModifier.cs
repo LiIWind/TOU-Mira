@@ -1,5 +1,4 @@
 using MiraAPI.GameOptions;
-using TownOfUs.Modules;
 using TownOfUs.Options.Modifiers;
 using UnityEngine;
 
@@ -108,10 +107,12 @@ public sealed class KirkModifier : UniversalGameModifier, IWikiDiscoverable
         // Keep the body and its visibility effects. Never change the network outfit.
         var bounds = body.sprite.bounds;
         var height = bounds.size.y;
-        var scale = height * 1.15f / face.sprite.bounds.size.y;
+        // Center the face over the visor and keep the chin just above the legs.
+        var scale = height * 0.90f / face.sprite.bounds.size.y;
+        var forward = body.flipX ? -1f : 1f;
         face.transform.localScale = new Vector3(scale, scale, 1f);
-        face.transform.localPosition = new Vector3(body.flipX ? -bounds.center.x : bounds.center.x,
-            bounds.center.y + height * 0.29f, -0.01f);
+        face.transform.localPosition = new Vector3(forward * (bounds.center.x + height * 0.07f),
+            bounds.center.y + height * 0.18f, -0.01f);
         face.flipX = body.flipX;
         face.gameObject.layer = body.gameObject.layer;
         face.sortingLayerID = body.sortingLayerID;
