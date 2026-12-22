@@ -26,8 +26,8 @@ public sealed class SoloImpostorRole(IntPtr cppPtr)
     public CustomRoleConfiguration Configuration => new(this)
     {
         MaxRoleCount = 1,
-        IconTmp = TmpSpriteUtils.CreateSpriteAsset(TouRoleIcons.Impostor, "TouMira.Role.Impostor.SoloImpostor", 1.45f),
-        Icon = TouRoleIcons.Impostor,
+        IconTmp = TmpSpriteUtils.CreateSpriteAsset(LilWindAssets.SoloImpostorIcon, "TouMira.Role.Impostor.SoloImpostor", 1.45f),
+        Icon = LilWindAssets.SoloImpostorIcon,
         OptionsScreenshot = TouBanners.ImpostorRoleBanner
     };
 
@@ -81,6 +81,6 @@ public sealed class SoloImpostorRole(IntPtr cppPtr)
         new(MiraLocaleManager.Get("TownOfUsMira.Role.SoloImpostorBetray"),
             MiraLocaleManager.Get("MiraApi.AbilityType.Interaction"),
             MiraLocaleManager.Get("TownOfUsMira.Role.SoloImpostorBetray.WikiDescription"),
-            LilWindAssets.ScavengerKillButton)
+            LilWindAssets.SoloImpostorBetrayButton)
     ];
 }

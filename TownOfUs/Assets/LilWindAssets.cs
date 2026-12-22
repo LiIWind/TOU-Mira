@@ -54,7 +54,7 @@ public static class LilWindAssets
         {
             "Eclipsal", "Escapist", "Grenadier", "Morphling", "Swooper", "Venerer", "Ambusher", "Bomber",
             "Kamikaze", "Ambassador", "Spellslinger", "Traitor", "Blackmailer", "Bootlegger", "Hypnotist",
-            "Janitor", "Miner", "Undertaker", "Sniper", "Ninja", "Portalmaster",
+            "Janitor", "Miner", "Undertaker", "Sniper", "Ninja", "Portalmaster", "SoloImpostor",
         }.ToDictionary(x => x + "Role", KillButton);
 
     // Roles added in Lil Wind 1.2.0.
@@ -74,6 +74,9 @@ public static class LilWindAssets
     public static LoadableAsset<Sprite> NinjaIcon { get; } = Icon("NinjaIcon");
     public static LoadableAsset<Sprite> NinjaMarkButton { get; } = Button("NinjaMarkButton");
     public static LoadableAsset<Sprite> NinjaStrikeButton { get; } = Button("NinjaStrikeButton");
+
+    public static LoadableAsset<Sprite> SoloImpostorIcon { get; } = Icon("SoloImpostorIcon");
+    public static LoadableAsset<Sprite> SoloImpostorBetrayButton { get; } = Button("SoloImpostorBetrayButton");
 
     public static LoadableAsset<Sprite> ChronologistIcon { get; } = Icon("ChronologistIcon");
     public static LoadableAsset<Sprite> ChronologistKillFlash { get; } = Button("ChronologistKillFlash");

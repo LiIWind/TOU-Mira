@@ -11,7 +11,7 @@ public sealed class SoloImpostorBetrayButton : TownOfUsKillRoleButton<SoloImpost
     public override string Name => MiraLocaleManager.Get("TownOfUsMira.Role.SoloImpostorBetray");
     public override BaseKeybind Keybind => Keybinds.SecondaryAction;
     public override Color TextOutlineColor => TownOfUsColors.Impostor;
-    public override LoadableAsset<Sprite> Sprite => LilWindAssets.ScavengerKillButton;
+    public override LoadableAsset<Sprite> Sprite => LilWindAssets.SoloImpostorBetrayButton;
     // MiraAPI uses Cooldown as the divisor for the fill. The actual timer can still be zero.
     public override float Cooldown => PlayerControl.LocalPlayer ? Math.Max(0.001f, PlayerControl.LocalPlayer.GetKillCooldown()) : 10f;
 

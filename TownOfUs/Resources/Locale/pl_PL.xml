@@ -1652,7 +1652,7 @@ Nie można z tobą wchodzić w interakcję.</string>
   <string name="TouOptionAlchemistDeathDecay">Śmierć: Fiolka</string>
   <string name="TouOptionAlchemistDeathEssence">Śmierć: Esencja</string>
 
-  <string name="TownOfUsMira.Role.SoloImpostor">Impostor</string>
+  <string name="TownOfUsMira.Role.SoloImpostor">Impostor Impostor</string>
   <string name="TownOfUsMira.Role.SoloImpostor.IntroBlurb">Zdobądź zaufanie wspólników i wygraj sam</string>
   <string name="TownOfUsMira.Role.SoloImpostor.MedDescription">Udawaj sojusznika. Zdradź pozostałych impostorów i wygraj sam.</string>
   <string name="TownOfUsMira.Role.SoloImpostor.TabDescription">Pozostali impostorzy uważają cię za sojusznika. Wyeliminuj ich i wygraj sam. Zdrada i zwykłe zabójstwo mają wspólny cooldown, krótszy o 5 s.</string>

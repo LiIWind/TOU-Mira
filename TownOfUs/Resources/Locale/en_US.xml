@@ -4359,7 +4359,7 @@ No one can interact with you.</string>
   <string name="TouOptionAlchemistDeathDecay">Death: Decay</string>
   <string name="TouOptionAlchemistDeathEssence">Death: Essence</string>
 
-  <string name="TownOfUsMira.Role.SoloImpostor">Impostor</string>
+  <string name="TownOfUsMira.Role.SoloImpostor">Impostor Impostor</string>
   <string name="TownOfUsMira.Role.SoloImpostor.IntroBlurb">Earn your teammates’ trust and win alone</string>
   <string name="TownOfUsMira.Role.SoloImpostor.MedDescription">Pose as an ally. Betray the other Impostors and win alone.</string>
   <string name="TownOfUsMira.Role.SoloImpostor.TabDescription">The other Impostors think you are an ally. Eliminate them and win alone. Betray and Kill share a cooldown reduced by 5 seconds.</string>
