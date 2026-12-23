@@ -3,7 +3,6 @@ using MiraAPI.Events.Vanilla.Gameplay;
 using MiraAPI.Events.Vanilla.Meeting;
 using MiraAPI.Events.Vanilla.Meeting.Voting;
 using MiraAPI.Events.Vanilla.Player;
-using MiraAPI.Roles;
 using MiraAPI.Voting;
 using TownOfUs.Modules;
 using TownOfUs.Roles.Neutral;
@@ -39,9 +38,13 @@ public static class DealerEvents
     private static void ResetMeeting()
     {
         DealerBets.Clear();
-        foreach (var dealer in CustomRoleUtils.GetActiveRolesOfType<DealerRole>())
+        // A departing player may still be listed after its network data was removed.
+        foreach (var player in PlayerControl.AllPlayerControls.ToArray())
         {
-            dealer.BetsThisMeeting = 0;
+            if (player && player.Data && player.Data.Role is DealerRole dealer)
+            {
+                dealer.BetsThisMeeting = 0;
+            }
         }
     }
 

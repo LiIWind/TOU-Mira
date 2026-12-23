@@ -25,6 +25,7 @@ public sealed class TraitorRole(IntPtr cppPtr)
     [HideFromIl2Cpp] public List<RoleBehaviour> ChosenRoles { get; } = [];
     [HideFromIl2Cpp] public RoleBehaviour? RandomRole { get; set; }
     [HideFromIl2Cpp] public RoleBehaviour? SelectedRole { get; set; }
+    internal bool NoRolesAvailable { get; set; }
     public DoomableType DoomHintType => DoomableType.Trickster;
     public bool NoSpawn => true;
     public bool IsDraftable => false;
@@ -45,6 +46,7 @@ public sealed class TraitorRole(IntPtr cppPtr)
     public override void Initialize(PlayerControl player)
     {
         RoleBehaviourStubs.Initialize(this, player);
+        Clear();
         if (Player.AmOwner)
         {
             ButtonResetPatches.ResetCooldowns();
@@ -78,7 +80,9 @@ public sealed class TraitorRole(IntPtr cppPtr)
     public void Clear()
     {
         ChosenRoles.Clear();
+        RandomRole = null;
         SelectedRole = null;
+        NoRolesAvailable = false;
     }
 
     public void UpdateRole()

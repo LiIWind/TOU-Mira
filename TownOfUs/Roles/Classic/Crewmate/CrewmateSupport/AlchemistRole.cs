@@ -136,7 +136,7 @@ public sealed class AlchemistRole(IntPtr cppPtr) : CrewmateRole(cppPtr), ITownOf
             return;
         }
 
-        if (!alchemist.HasModifier<AlchemistShieldModifier>())
+        if (!alchemist.GetModifierComponent().HasModifier<AlchemistShieldModifier>(checkInactive: true))
         {
             alchemist.AddModifier<AlchemistShieldModifier>();
         }

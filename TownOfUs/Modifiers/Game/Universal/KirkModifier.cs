@@ -1,4 +1,5 @@
 using MiraAPI.GameOptions;
+using MiraAPI.Modifiers;
 using TownOfUs.Options.Modifiers;
 using UnityEngine;
 
@@ -43,6 +44,19 @@ public sealed class KirkModifier : UniversalGameModifier, IWikiDiscoverable
     private readonly HashSet<Renderer> _hidden = [];
     private readonly HashSet<int> _visibleBodies = [];
 
+    internal static KirkModifier? Local
+    {
+        get
+        {
+            var local = PlayerControl.LocalPlayer;
+            return local && ModifierExtensions.ModifierComponents.TryGetValue(local, out var modifiers) && modifiers
+                ? modifiers.ActiveModifiers.Find(static modifier => modifier is KirkModifier) as KirkModifier
+                : null;
+        }
+    }
+
+    internal bool Hides(Renderer renderer) => _hidden.Contains(renderer);
+
     public override void Update()
     {
         if (!Player || !Player.AmOwner)
@@ -80,7 +94,7 @@ public sealed class KirkModifier : UniversalGameModifier, IWikiDiscoverable
         _hidden.RemoveWhere(renderer => !renderer);
     }
 
-    private void ShowFace(CosmeticsLayer cosmetics)
+    internal void ShowFace(CosmeticsLayer cosmetics)
     {
         if (!cosmetics || cosmetics.currentBodySprite == null)
         {
@@ -98,29 +112,11 @@ public sealed class KirkModifier : UniversalGameModifier, IWikiDiscoverable
         _visibleBodies.Add(id);
         if (!_faces.TryGetValue(id, out var face) || !face)
         {
-            face = new GameObject("KirkFace").AddComponent<SpriteRenderer>();
-            face.transform.SetParent(body.transform, false);
-            face.sprite = TouModifierIcons.Kirk.LoadAsset();
+            face = CreateFace(body);
             _faces[id] = face;
         }
 
-        // Keep the body and its visibility effects. Never change the network outfit.
-        var bounds = body.sprite.bounds;
-        var height = bounds.size.y;
-        // Center the face over the visor and keep the chin just above the legs.
-        var scale = height * 0.90f / face.sprite.bounds.size.y;
-        var forward = body.flipX ? -1f : 1f;
-        face.transform.localScale = new Vector3(scale, scale, 1f);
-        face.transform.localPosition = new Vector3(forward * (bounds.center.x + height * 0.07f),
-            bounds.center.y + height * 0.18f, -0.01f);
-        face.flipX = body.flipX;
-        face.gameObject.layer = body.gameObject.layer;
-        face.sortingLayerID = body.sortingLayerID;
-        face.sortingOrder = body.sortingOrder;
-        face.maskInteraction = body.maskInteraction;
-        face.color = body.color;
-        face.enabled = true;
-
+        PlaceFace(body, face, -.01f);
         if (cosmetics.hat)
         {
             Hide(cosmetics.hat.FrontLayer);
@@ -134,6 +130,61 @@ public sealed class KirkModifier : UniversalGameModifier, IWikiDiscoverable
         {
             Hide(cosmetics.skin.layer);
         }
+    }
+
+    // The emote owns its face so the original body can stay hidden and the copy
+    // is destroyed with the dance, including on meeting portraits.
+    internal static void UpdateEmoteFace(KirkModifier? kirk, SpriteRenderer source, SpriteRenderer body,
+        ref SpriteRenderer? face)
+    {
+        if (kirk != null && kirk._faces.TryGetValue(source.GetInstanceID(), out var original) && original)
+        {
+            original.enabled = false;
+        }
+
+        if (kirk == null || !body.enabled || body.color.a <= 0f)
+        {
+            if (face)
+            {
+                face!.enabled = false;
+            }
+            return;
+        }
+
+        if (!face)
+        {
+            face = CreateFace(body);
+        }
+        // Between the visor gloss and the moving hands.
+        PlaceFace(body, face!, -.0007f);
+    }
+
+    private static SpriteRenderer CreateFace(SpriteRenderer body)
+    {
+        var face = new GameObject("KirkFace").AddComponent<SpriteRenderer>();
+        face.transform.SetParent(body.transform, false);
+        face.sprite = TouModifierIcons.Kirk.LoadAsset();
+        return face;
+    }
+
+    private static void PlaceFace(SpriteRenderer body, SpriteRenderer face, float depth)
+    {
+        // Keep the body and its visibility effects. Never change the network outfit.
+        var bounds = body.sprite.bounds;
+        var height = bounds.size.y;
+        // Center the face over the visor and keep the chin just above the legs.
+        var scale = height * 0.90f / face.sprite.bounds.size.y;
+        var forward = body.flipX ? -1f : 1f;
+        face.transform.localScale = new Vector3(scale, scale, 1f);
+        face.transform.localPosition = new Vector3(forward * (bounds.center.x + height * 0.07f),
+            bounds.center.y + height * 0.18f, depth);
+        face.flipX = body.flipX;
+        face.gameObject.layer = body.gameObject.layer;
+        face.sortingLayerID = body.sortingLayerID;
+        face.sortingOrder = body.sortingOrder;
+        face.maskInteraction = body.maskInteraction;
+        face.color = body.color;
+        face.enabled = true;
     }
 
     private void Hide(Renderer renderer)

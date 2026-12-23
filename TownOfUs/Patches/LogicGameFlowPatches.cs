@@ -309,12 +309,15 @@ public static class LogicGameFlowPatches
         {
             Error($"Game ended from a game draw!");
             var randomPlayer = PlayerControl.AllPlayerControls.Where(x =>
+                x && x.Data && !x.Data.Disconnected && x.Data.Role &&
                 !x.Data.Role.DidWin(CustomGameOver.GameOverReason<DrawGameOver>()) &&
                 !x.HasModifier<GameModifier>(y => y.DidWin(CustomGameOver.GameOverReason<DrawGameOver>()) == true)).Random();
             CustomGameOver.Trigger<DrawGameOver>([
                 randomPlayer != null ? randomPlayer.Data : PlayerControl.LocalPlayer.Data
             ]);
+            return false;
         }
+
         var (opponents, impostors) = GetPlayerCounts(out var solo);
         var result = SoloImpostorWinRules.Evaluate(opponents, impostors, solo != null);
         if (result == SoloImpostorWinRules.Result.Solo)

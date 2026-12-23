@@ -22,10 +22,9 @@ public sealed class TraitorChangeButton : TownOfUsRoleButton<TraitorRole>
     public override float Cooldown => 0.01f;
     public override ButtonLocation Location => ButtonLocation.BottomLeft;
     public override LoadableAsset<Sprite> Sprite => TouImpAssets.TraitorSelect;
-    public bool NoRolesAvailable;
     public override bool Enabled(RoleBehaviour? role)
     {
-        return base.Enabled(role) && !NoRolesAvailable;
+        return base.Enabled(role) && !Role.NoRolesAvailable;
     }
 
     public override bool ZeroIsInfinite { get; set; } = true;
@@ -49,68 +48,42 @@ public sealed class TraitorChangeButton : TownOfUsRoleButton<TraitorRole>
                             x is ISpawnChange { NoSpawn: true } || x.Role is RoleTypes.Impostor || x.IsDead || x is ITownOfUsRole
                 {
                     RoleAlignment: RoleAlignment.ImpostorPower
-                }).Select(x => x.Role).ToList();
-            var impRoles = MiscUtils.GetRolesToAssign(ModdedRoleTeams.Impostor, x => !excluded.Contains(x.Role))
-                .Select(x => x.RoleType).ToList();
-
-            var roleList = MiscUtils.GetPotentialRoles()
-                .Where(role => role is not ITraitorIgnore { IsIgnored: true })
-                .Where(role => impRoles.Contains((ushort)role.Role))
-                .Where(role => role is not TraitorRole)
-                .ToList();
-
-            if (TutorialManager.InstanceExists)
-            {
-                impRoles = MiscUtils.GetRegisteredRoles(ModdedRoleTeams.Impostor)
-                    .Where(x => !excluded.Contains(x.Role))
-                    .Select(x => (ushort)x.Role).ToList();
-                roleList = MiscUtils.AllRegisteredRoles
-                    .Where(role => role is not ITraitorIgnore { IsIgnored: true })
-                    .Where(role => impRoles.Contains((ushort)role.Role))
-                    .Where(role => role is not TraitorRole)
-                    .ToList();
-            }
+                }).Select(x => x.Role).ToHashSet();
 
             if (OptionGroupSingleton<TraitorOptions>.Instance.RemoveExistingRoles)
             {
                 foreach (var player in PlayerControl.AllPlayerControls)
                 {
-                    if (player.IsImpostor() && !player.AmOwner)
+                    // The previous impostors may already have ghost roles.
+                    if (player && player.Data && !player.AmOwner && player.GetRoleWhenAlive() is { } previous && previous)
                     {
-                        var role = player.GetRoleWhenAlive();
-                        if (role)
-                        {
-                            impRoles.Remove((ushort)role!.Role);
-                        }
+                        excluded.Add(previous.Role);
                     }
                 }
             }
 
-            roleList.Shuffle();
-            roleList.Shuffle();
-            var random = roleList.Random();
-            roleList.Shuffle();
-
-            for (var i = 0; i < 3; i++)
+            var impRoles = TutorialManager.InstanceExists
+                ? MiscUtils.GetRegisteredRoles(ModdedRoleTeams.Impostor)
+                    .Where(x => !excluded.Contains(x.Role)).Select(x => (ushort)x.Role).ToHashSet()
+                : MiscUtils.GetRolesToAssign(ModdedRoleTeams.Impostor, x => !excluded.Contains(x.Role))
+                    .Select(x => x.RoleType).ToHashSet();
+            var roleList = MiscUtils.GetPotentialRoles()
+                .Where(role => role is not ITraitorIgnore { IsIgnored: true } && role is not TraitorRole)
+                .Where(role => impRoles.Contains((ushort)role.Role))
+                .ToList();
+            if (roleList.Count > 0)
             {
-                var selected = roleList.Random();
-                if (selected == null)
-                {
-                    continue;
-                }
-
-                Role.ChosenRoles.Add(selected);
-                roleList.Remove(selected);
+                Role.RandomRole = roleList.Random();
+                roleList.Shuffle();
+                Role.ChosenRoles.AddRange(roleList.Take(3));
             }
-
-            Role.RandomRole = random;
         }
 
         if (!Minigame.Instance)
         {
             if (Role.ChosenRoles.Count == 0)
             {
-                NoRolesAvailable = true;
+                Role.NoRolesAvailable = true;
                 var notificationText = MiraLocaleManager.Get(
                     "TownOfUsMira.Role.TraitorNoRolesAvailable",
                     "No roles are available for the taking.");

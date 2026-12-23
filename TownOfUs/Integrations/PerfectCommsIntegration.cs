@@ -207,7 +207,7 @@ internal static class PerfectCommsIntegration
         var jailor = jailorRole.Player;
         var jailee = jailorRole.Jailed;
         var meeting = MeetingHud.Instance;
-        if (!Registered || !JailVoiceControlEnabled || meeting == null ||
+        if (!Registered || !JailVoiceControlEnabled || meeting == null || jailee == null ||
             IsJailVoiceAllowed(jailee.PlayerId))
         {
             ClearJailVoiceButton(jailor.PlayerId);

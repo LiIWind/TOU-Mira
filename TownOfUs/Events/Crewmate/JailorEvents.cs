@@ -2,8 +2,10 @@
 using MiraAPI.Events;
 using MiraAPI.Events.Vanilla.Gameplay;
 using MiraAPI.Events.Vanilla.Meeting;
+using MiraAPI.Events.Vanilla.Player;
 using MiraAPI.GameOptions;
 using MiraAPI.Modifiers;
+using TownOfUs.Integrations;
 using TownOfUs.Modifiers.Crewmate;
 using TownOfUs.Modifiers.Game;
 using TownOfUs.Modules;
@@ -14,6 +16,28 @@ namespace TownOfUs.Events.Crewmate;
 
 public static class JailorEvents
 {
+    [RegisterEvent]
+    public static void Death(PlayerDeathEvent e) => ClearInvalidJail(e.Player);
+
+    [RegisterEvent]
+    public static void Leave(PlayerLeaveEvent e) => ClearInvalidJail(e.ClientData?.Character);
+
+    private static void ClearInvalidJail(PlayerControl? unavailable)
+    {
+        var local = PlayerControl.LocalPlayer;
+        if (!MeetingHud.Instance || !local || local.Data?.Role is not JailorRole jailor)
+        {
+            return;
+        }
+
+        var jailed = jailor.Jailed;
+        if (unavailable == local || jailed == null || unavailable == jailed)
+        {
+            jailor.Clear();
+            PerfectCommsIntegration.ClearJailVoiceButton(local.PlayerId);
+        }
+    }
+
     [RegisterEvent]
     public static void EjectionEventHandler(EjectionEvent _)
     {

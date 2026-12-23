@@ -36,9 +36,9 @@ public static class PresetLoadPatch
             }
             finally
             {
-                config.Save();
                 config.SaveOnConfigSet = saveOnSet;
             }
+            ConfigSyncPatch.Save(config);
         }
         catch (Exception e)
         {

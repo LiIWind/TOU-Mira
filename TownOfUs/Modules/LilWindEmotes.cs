@@ -5,6 +5,7 @@ using Reactor.Utilities;
 using Rewired;
 using TownOfUs.AnimationSystem;
 using TownOfUs.Cosmetics;
+using TownOfUs.Modifiers.Game.Universal;
 using TownOfUs.Modules.ControlSystem;
 using UnityEngine;
 
@@ -211,7 +212,15 @@ public static class LilWindEmotes
 
     public static LilWindEmote? GetCurrent(PlayerControl player)
     {
-        return player && Current.TryGetValue(player.PlayerId, out var emote) ? emote : null;
+        if (!player)
+        {
+            return null;
+        }
+
+        // Several RPCs can arrive before the previous dance has reached its finally block.
+        // A pending stop with no replacement means the next selection starts a new dance.
+        var selected = StopRequested.Contains(player.PlayerId) ? Pending : Current;
+        return selected.TryGetValue(player.PlayerId, out var emote) ? emote : null;
     }
 
     public static string GetName(LilWindEmote emote) => emote switch
@@ -386,7 +395,7 @@ public static class LilWindEmotes
         if (IsEmoting(player))
         {
             // The same emote again stops it; another one takes over once this one has ended.
-            if (Current.TryGetValue(player.PlayerId, out var playing) && playing == chosen)
+            if (GetCurrent(player) == chosen)
             {
                 Pending.Remove(player.PlayerId);
             }
@@ -474,7 +483,9 @@ public static class LilWindEmotes
         root.layer = bodySprite.gameObject.layer;
 
         var hidden = OutfitRenderers(cosmetics);
-        hidden.RemoveAll(r => !r || r.forceRenderingOff);
+        var kirk = KirkModifier.Local;
+        // Keep the original layers available if KIRK is removed during the dance.
+        hidden.RemoveAll(r => !r || (r.forceRenderingOff && kirk?.Hides(r) != true));
         try
         {
             // Use the same art for the world and the masked portraits. Resolve all sprites once per dance.
@@ -483,12 +494,15 @@ public static class LilWindEmotes
             var rearView = emote == LilWindEmote.Twerk;
             var (left, right, altLeft, altRight) = HandSprites(emote);
             var body = NewRenderer("Body", root.transform, SideBody.LoadAsset());
+            SpriteRenderer? kirkFace = null;
             var highlight = NewRenderer("Highlight", root.transform, SideGloss.LoadAsset());
             var kick = emote == LilWindEmote.TakeTheL;
             var leg = (kick ? TakeLLeg : SideLeg).LoadAsset();
             var leftLeg = NewRenderer("LeftLeg", root.transform, leg);
             var rightLeg = NewRenderer("RightLeg", root.transform, leg);
             var outfit = rearView ? null : new GriddyOutfit(hidden, bodySprite, body.transform);
+            // The rear view has no outfit, but must respect a body hidden before the emote started.
+            var bodyVisible = outfit?.BodyVisible ?? !bodySprite.forceRenderingOff;
             var leftHand = NewRenderer("LeftHand", root.transform, left);
             var rightHand = NewRenderer("RightHand", root.transform, right);
             var tongue = emote == LilWindEmote.Neymar
@@ -557,7 +571,7 @@ public static class LilWindEmotes
                 var scale = bounds.size.y / BodyHeight;
                 var tint = bodySprite.color;
                 var alpha = bodySprite.enabled && bodySprite.gameObject.activeInHierarchy ? tint.a : 0f;
-                if (outfit is { BodyVisible: false } || scale <= 0f)
+                if (!bodyVisible || scale <= 0f)
                 {
                     alpha = 0f;
                 }
@@ -570,7 +584,8 @@ public static class LilWindEmotes
                 }
 
                 // Outfits fit the side silhouette. Keep the original front animation when undressed.
-                var side = !rearView && (!canFaceFront || outfit!.HasVisibleLayers);
+                kirk = KirkModifier.Local;
+                var side = !rearView && (!canFaceFront || kirk != null || outfit!.HasVisibleLayers);
                 if (side != wasSide)
                 {
                     leftLeg.enabled = rightLeg.enabled = side;
@@ -605,6 +620,7 @@ public static class LilWindEmotes
                     body.sharedMaterial = bodySprite.sharedMaterial;
                     body.gameObject.layer = bodySprite.gameObject.layer;
                     body.color = bodySprite.color.SetAlpha(alpha);
+                    KirkModifier.UpdateEmoteFace(kirk, bodySprite, body, ref kirkFace);
                     time += Time.deltaTime;
                     yield return null;
                     continue;
@@ -613,7 +629,8 @@ public static class LilWindEmotes
                 // The original front Dab has both gloves baked into the body atlas.
                 var bakedDab = dab && !side;
                 var pose = bakedDab ? default : EmotePose.Sample(emote, time, side);
-                var handZ = outfit!.Follow(root.transform, scale, facing, alpha, leftHand, rightHand, pose);
+                var handZ = outfit!.Follow(root.transform, scale, facing, kirk == null ? alpha : 0f,
+                    leftHand, rightHand, pose);
                 if (bakedDab)
                 {
                     AnimateDab(time, body, highlight);
@@ -677,6 +694,7 @@ public static class LilWindEmotes
                     renderer.color = (tinted ? tint : renderer.color).SetAlpha(alpha);
                 }
 
+                KirkModifier.UpdateEmoteFace(kirk, bodySprite, body, ref kirkFace);
                 material = currentMaterial;
                 time += Time.deltaTime;
                 yield return null;
@@ -700,6 +718,7 @@ public static class LilWindEmotes
             Running.Remove(playerId);
             StopRequested.Remove(playerId);
             Current.Remove(playerId);
+            KirkModifier.Local?.ShowFace(cosmetics);
         }
 
         if (Pending.Remove(playerId, out var next) && player && player.Data && !player.Data.Disconnected)

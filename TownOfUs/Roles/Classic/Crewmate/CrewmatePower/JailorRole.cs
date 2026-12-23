@@ -30,13 +30,16 @@ public sealed class JailorRole(IntPtr cppPtr) : CrewmateRole(cppPtr), ITouCrewRo
     public bool CanBeEgotist => true;
     public bool CanBeOtherEvil => true;
 
-    private GameObject executeButton;
-    private TMP_Text usesText;
+    private GameObject? executeButton;
+    private TMP_Text? usesText;
     public override bool IsAffectedByComms => false;
 
     public int Executes { get; set; } = (int)OptionGroupSingleton<JailorOptions>.Instance.MaxExecutes;
 
-    public PlayerControl Jailed => PlayerControl.AllPlayerControls.FirstOrDefault([HideFromIl2Cpp] (x) => x.HasModifier<JailedModifier>([HideFromIl2Cpp] (x) => x.JailorId == Player.PlayerId))!;
+    // A leaving player can outlive their network data or modifier component in the player list.
+    public PlayerControl? Jailed => PlayerControl.AllPlayerControls.FirstOrDefault([HideFromIl2Cpp] (x) =>
+        !x.HasDied() && ModifierExtensions.ModifierComponents.TryGetValue(x, out var modifiers) && modifiers &&
+        modifiers.HasModifier<JailedModifier>([HideFromIl2Cpp] (mod) => mod.JailorId == Player.PlayerId));
 
     public DoomableType DoomHintType => DoomableType.Relentless;
     public string IdPart => "Jailor";
@@ -139,30 +142,35 @@ public sealed class JailorRole(IntPtr cppPtr) : CrewmateRole(cppPtr), ITouCrewRo
         Clear();
         HasSpokenThisMeeting = false;
 
-        if (Player.HasDied())
+        if (Player.HasDied() || !Player.AmOwner)
         {
             return;
         }
 
-        if (Player.AmOwner)
+        var jailed = Jailed;
+        if (jailed == null)
         {
-            if (Jailed!.HasDied())
-            {
-                return;
-            }
-
-            var title = $"<color=#{TownOfUsColors.Jailor.ToHtmlStringRGBA()}>{MiraLocaleManager.Get("TownOfUsMira.Role.JailorMessageTitle")}</color>";
-            MiscUtils.AddFakeChat(Jailed.Data, title,
-                MiraLocaleManager.Get("TownOfUsMira.Role.JailorJailorFeedback"),
-                false,
-                true);
-            PerfectCommsIntegration.TryCreateJailVoiceButton(this);
+            return;
         }
 
+        var title = $"<color=#{TownOfUsColors.Jailor.ToHtmlStringRGBA()}>{MiraLocaleManager.Get("TownOfUsMira.Role.JailorMessageTitle")}</color>";
+        MiscUtils.AddFakeChat(jailed.Data, title,
+            MiraLocaleManager.Get("TownOfUsMira.Role.JailorJailorFeedback"),
+            false,
+            true);
+        PerfectCommsIntegration.TryCreateJailVoiceButton(this);
+
         var meeting = MeetingHud.Instance;
-        if (meeting != null)
+        if (meeting != null && Executes > 0 && !Player.HasModifier<ImitatorCacheModifier>())
         {
-            AddMeetingButtons(meeting);
+            foreach (var voteArea in meeting.playerStates)
+            {
+                if (jailed.PlayerId == voteArea.PlayerId)
+                {
+                    GenButton(voteArea, meeting);
+                    break;
+                }
+            }
         }
     }
 
@@ -170,8 +178,7 @@ public sealed class JailorRole(IntPtr cppPtr) : CrewmateRole(cppPtr), ITouCrewRo
     {
         RoleBehaviourStubs.OnVotingComplete(this);
 
-        executeButton?.Destroy();
-        usesText?.Destroy();
+        Clear();
         PerfectCommsIntegration.ClearJailVoiceButton(Player.PlayerId);
     }
 
@@ -179,40 +186,9 @@ public sealed class JailorRole(IntPtr cppPtr) : CrewmateRole(cppPtr), ITouCrewRo
     {
         executeButton?.Destroy();
         usesText?.Destroy();
+        executeButton = null;
+        usesText = null;
     }
-
-    private void AddMeetingButtons(MeetingHud __instance)
-    {
-        if (Jailed == null || Jailed.HasDied())
-        {
-            return;
-        }
-
-        if (!Player.AmOwner)
-        {
-            return;
-        }
-
-        if (Executes <= 0)
-        {
-            return;
-        }
-
-        if (Player.HasModifier<ImitatorCacheModifier>())
-        {
-            return;
-        }
-
-        foreach (var voteArea in __instance.playerStates)
-        {
-            if (Jailed?.PlayerId == voteArea.PlayerId)
-            // if (!(jailorRole.Jailed.IsLover() && PlayerControl.LocalPlayer.IsLover()))
-            {
-                GenButton(voteArea, __instance);
-            }
-        }
-    }
-
 
     private void GenButton(PlayerVoteArea voteArea, MeetingHud meeting)
     {
@@ -246,7 +222,7 @@ public sealed class JailorRole(IntPtr cppPtr) : CrewmateRole(cppPtr), ITouCrewRo
 
         var passive = newButtonObj.GetComponent<PassiveButton>();
         passive.OnClick = new Button.ButtonClickedEvent();
-        passive.OnClick.AddListener(Execute());
+        passive.OnClick.AddListener(Execute(voteArea.PlayerId));
 
         var usesTextObj = Instantiate(voteArea.NameText, voteArea.transform);
         usesTextObj.transform.localPosition = new Vector3(-0.22f, 0.16f, -6f);
@@ -257,22 +233,34 @@ public sealed class JailorRole(IntPtr cppPtr) : CrewmateRole(cppPtr), ITouCrewRo
     }
 
     [HideFromIl2Cpp]
-    private Action Execute()
+    private Action Execute(byte targetId)
     {
         void Listener()
         {
-            if (Player.HasDied())
+            if (!executeButton)
             {
                 return;
             }
 
             Clear();
+            if (!MeetingHud.Instance || Player.HasDied() || Executes <= 0)
+            {
+                return;
+            }
 
+            var jailed = Jailed;
+            if (jailed == null || jailed.PlayerId != targetId)
+            {
+                return;
+            }
+
+            // The local murder RPC can remove the jail modifier before returning.
+            var playerName = jailed.Data.PlayerName;
             var text = MiraLocaleManager.Get("TownOfUsMira.Role.JailorCannotExecute");
             var color = TownOfUsColors.Jailor;
-            if (!Jailed.HasModifier<InvulnerabilityModifier>())
+            if (!jailed.HasModifier<InvulnerabilityModifier>())
             {
-                var jailedIsCrew = Jailed.Is(ModdedRoleTeams.Crewmate) && !Jailed.IsEvilCrew();
+                var jailedIsCrew = jailed.Is(ModdedRoleTeams.Crewmate) && !jailed.IsEvilCrew();
                 var evilJailor = PlayerControl.LocalPlayer.IsEvilCrew();
 
                 // Playing against the crew, executing anyone but a crewmate is the mistake.
@@ -296,14 +284,14 @@ public sealed class JailorRole(IntPtr cppPtr) : CrewmateRole(cppPtr), ITouCrewRo
                     }
                 }
 
-                Player.RpcMeetingMurder(Jailed, MeetingAnimation.PlayerNameplateAnimation, CustomTouMurderRpcs.GetRandomMeetingAnim(DeathAnimType.Nameplate),
+                Player.RpcMeetingMurder(jailed, MeetingAnimation.PlayerNameplateAnimation, CustomTouMurderRpcs.GetRandomMeetingAnim(DeathAnimType.Nameplate),
                     causeOfDeath: "Jailor");
             }
             else
             {
                 TouAchievements.ToKillAGod.Unlock();
             }
-            text = text.Replace("<player>", Jailed.Data.PlayerName);
+            text = text.Replace("<player>", playerName);
 
             var notif1 = Helpers.CreateAndShowNotification(
                 $"<b>{text}</b>", color, new Vector3(0f, 1f, -20f), spr: TouRoleIcons.Jailor);

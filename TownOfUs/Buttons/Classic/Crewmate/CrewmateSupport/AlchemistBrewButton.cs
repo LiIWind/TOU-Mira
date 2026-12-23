@@ -105,8 +105,20 @@ public sealed class AlchemistBrewButton : TownOfUsRoleButton<AlchemistRole>
         var death = Role.Selected == AlchemistPotion.Death;
         SetDeathOutline(death ? FindDeathTarget(PlayerControl.LocalPlayer.Data.Role.GetAbilityDistance()) : null);
 
-        return (Role.Selected != AlchemistPotion.Warp || AlchemistRole.CanWarp(PlayerControl.LocalPlayer)) &&
-               AlchemistRecipes.CanAfford(Role.Ingredients, CostOf(Role.Selected)) && (!death || _deathTarget != null);
+        if (!AlchemistRecipes.CanAfford(Role.Ingredients, CostOf(Role.Selected))) return false;
+
+        var local = PlayerControl.LocalPlayer;
+        return Role.Selected switch
+        {
+            AlchemistPotion.Shield => !local.GetModifierComponent().HasModifier<AlchemistShieldModifier>(checkInactive: true),
+            // A timer that has just expired is still queued for removal until the next FixedUpdate.
+            AlchemistPotion.Sight => local.TryGetModifier<AlchemistSightModifier>(out var sight)
+                ? sight.TimerActive
+                : !local.GetModifierComponent().HasModifier<AlchemistSightModifier>(checkInactive: true),
+            AlchemistPotion.Warp => AlchemistRole.CanWarp(local),
+            AlchemistPotion.Death => _deathTarget != null,
+            _ => false
+        };
     }
 
     public override void ClickHandler()
@@ -151,14 +163,18 @@ public sealed class AlchemistBrewButton : TownOfUsRoleButton<AlchemistRole>
                 AlchemistRole.RpcShield(local);
                 break;
             case AlchemistPotion.Sight:
-                Role.Ingredients = AlchemistRecipes.Pay(Role.Ingredients, CostOf(potion));
-                TouAudio.PlaySound(LilWindAssets.AlchemistBrewSound);
-                if (local.TryGetModifier<AlchemistSightModifier>(out var old))
+                if (local.TryGetModifier<AlchemistSightModifier>(out var sight))
                 {
-                    local.RemoveModifier(old);
+                    sight.ResetTimer();
+                    sight.ResumeTimer();
+                }
+                else if (local.AddModifier<AlchemistSightModifier>() == null)
+                {
+                    return;
                 }
 
-                local.AddModifier<AlchemistSightModifier>();
+                Role.Ingredients = AlchemistRecipes.Pay(Role.Ingredients, CostOf(potion));
+                TouAudio.PlaySound(LilWindAssets.AlchemistBrewSound);
                 break;
             case AlchemistPotion.Warp:
                 var candidates = WarpCandidates();

@@ -41,7 +41,7 @@ public sealed class LooperSaveButton : TownOfUsRoleButton<LooperRole>
             OverrideSprite(active ? LilWindAssets.LooperReturnButton.LoadAsset() : Sprite.LoadAsset());
         }
 
-        Timer = Mathf.Max(0, (active ? state.ExpiresAt : state.ReadyAt) - Time.time);
+        Timer = state.Remaining(Time.time);
         if (!active)
         {
             base.FixedUpdateHandler(playerControl);

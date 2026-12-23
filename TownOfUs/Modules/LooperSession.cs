@@ -92,6 +92,7 @@ internal static class LooperSession
     {
         if (Busy || !CanAct(Local) || !Local.CanMove) return;
         var state = State(Local);
+        if (!state.Active.HasValue && (state.CooldownPaused || state.Remaining(Time.time) > 0)) return;
         pending = ++sequence;
         if (!state.Active.HasValue)
             captured = LooperTimers.Capture(CustomButtonSingleton<LooperKillButton>.Instance.Timer, Local.killTimer);
@@ -104,6 +105,21 @@ internal static class LooperSession
         LooperRpcs.RpcLooperRequest(Local, Round, state.Revision, pending, state.Active?.SaveId ?? 0, (byte)action);
     }
 
+    // Only the owner sees their panel. Predict its transitions locally without blocking attacks
+    // while the host confirms the deadline. The host never accepts a client-supplied duration.
+    private static void UpdateCooldownPause()
+    {
+        if (pending != 0 || !Alive(Local)) return;
+        var entry = Get(Local.PlayerId);
+        var state = entry.State;
+        var pause = InPlay && OptionGroupSingleton<VanillaTweakOptions>.Instance.CanPauseCooldown;
+        if (!state.SetCooldownPaused(Time.time, pause)) return;
+        var request = ++sequence;
+        if (!Local.IsHost()) entry.LastRequest = request;
+        var action = pause ? LoopAction.PauseCooldown : LoopAction.ResumeCooldown;
+        LooperRpcs.RpcLooperRequest(Local, Round, state.Revision, request, 0, (byte)action);
+    }
+
     internal static void Handle(PlayerControl actor, int round, int revision, int request, int save, LoopAction action)
     {
         if (!Current(round) || !Alive(actor) || request <= 0 || hostId != AmongUsClient.Instance.HostId) return;
@@ -113,6 +129,14 @@ internal static class LooperSession
         Expire(id, state);
         var fresh = request > entry.LastRequest;
         entry.LastRequest = Math.Max(request, entry.LastRequest);
+        if (action is LoopAction.PauseCooldown or LoopAction.ResumeCooldown)
+        {
+            if (fresh && revision == state.Revision)
+                state.SetCooldownPaused(Time.time, action == LoopAction.PauseCooldown && InPlay &&
+                    !OptionGroupSingleton<VanillaTweakOptions>.Instance.TickCooldownsInMinigame);
+            Sync(id, state, request);
+            return;
+        }
         if (fresh && CanAct(actor) && revision == state.Revision)
         {
             var pos = actor.transform.position;
@@ -131,16 +155,23 @@ internal static class LooperSession
         Sync(id, state, request);
     }
 
-    private static void Sync(byte id, LooperState state, int request) =>
-        Publish(id, state, state.Active.HasValue ? LoopReason.SyncActive : LoopReason.SyncIdle, state.Active, request);
+    private static void Sync(byte id, LooperState state, int request)
+    {
+        var reason = state switch
+        {
+            { Active: not null } => LoopReason.SyncActive,
+            { CooldownPaused: true } => LoopReason.SyncPaused,
+            _ => LoopReason.SyncIdle
+        };
+        Publish(id, state, reason, state.Active, request);
+    }
 
     private static void Publish(byte id, LooperState state, LoopReason reason, LooperSnapshot? snapshot,
         int request = 0, byte attacker = byte.MaxValue, bool reset = false)
     {
-        var deadline = state.Active.HasValue ? state.ExpiresAt : state.ReadyAt;
         var point = snapshot.GetValueOrDefault();
         LooperRpcs.RpcLooperStateChanged(Local, id, state.Round, state.Revision, point.SaveId, request,
-            (byte)reason, state.Uses, Mathf.Max(0, deadline - Time.time), new Vector2(point.X, point.Y), attacker, reset);
+            (byte)reason, state.Uses, state.Remaining(Time.time), new Vector2(point.X, point.Y), attacker, reset);
     }
 
     private static void Expire(byte id, LooperState state)
@@ -169,13 +200,16 @@ internal static class LooperSession
         var entry = Get(id);
         var state = entry.State;
         if (revision < state.Revision) return;
-        // A denied request can legitimately carry the same revision and a corrected deadline.
-        if (revision == state.Revision && pending == request && request != 0 && Local.PlayerId == id &&
-            reason is LoopReason.SyncActive or LoopReason.SyncIdle)
-            state.AdjustDeadline(Time.time + remaining);
+        // Panel transitions only change the deadline. A delayed pause must not undo a later resume.
+        float? pausedSince = reason == LoopReason.SyncPaused ? Time.time : null;
+        if (revision == state.Revision && request != 0 && request >= entry.LastRequest &&
+            (reason is LoopReason.SyncIdle or LoopReason.SyncPaused ||
+             (reason == LoopReason.SyncActive && pending == request && Local.PlayerId == id)))
+            state.AdjustDeadline(Time.time + remaining, pausedSince);
         var active = reason is LoopReason.Saved or LoopReason.SyncActive;
         if (revision > state.Revision && !state.ApplyRemote(Round, revision, uses,
-            active ? new LooperSnapshot(point.x, point.y, save) : null, Time.time + remaining)) return;
+            active ? new LooperSnapshot(point.x, point.y, save) : null, Time.time + remaining, pausedSince)) return;
+        entry.LastRequest = Math.Max(entry.LastRequest, request);
 
         var owner = Local.PlayerId == id;
         if (owner && pending != 0 && pending == request)
@@ -215,6 +249,7 @@ internal static class LooperSession
     {
         if (!running || !player || !Players.TryGetValue(player!.PlayerId, out var entry)) return;
         if (player.AmOwner) ResetLocal();
+        entry.State.SetCooldownPaused(Time.time, false);
         if (Local && Local.IsHost() && entry.State.Cancel(Time.time, Options.SaveCooldown) is { } snapshot)
             Publish(player.PlayerId, entry.State, LoopReason.Cancelled, snapshot);
     }
@@ -222,10 +257,14 @@ internal static class LooperSession
     internal static void CancelAll()
     {
         ResetLocal();
-        if (!running || !Local || !Local.IsHost()) return;
+        if (!running || !Local) return;
+        var host = Local.IsHost();
         foreach (var (id, entry) in Players)
-            if (entry.State.Cancel(Time.time, Options.SaveCooldown) is { } snapshot)
+        {
+            entry.State.SetCooldownPaused(Time.time, false);
+            if (host && entry.State.Cancel(Time.time, Options.SaveCooldown) is { } snapshot)
                 Publish(id, entry.State, LoopReason.Cancelled, snapshot);
+        }
     }
 
     internal static void Tick()
@@ -241,7 +280,8 @@ internal static class LooperSession
                 foreach (var (id, entry) in Players)
                 {
                     var state = entry.State;
-                    state.BeginRound(Round, state.Active.HasValue ? Time.time + Options.SaveCooldown : state.ReadyAt);
+                    var remaining = state.Active.HasValue ? Options.SaveCooldown : state.Remaining(Time.time);
+                    state.BeginRound(Round, Time.time + remaining);
                     Sync(id, state, 0);
                 }
             }
@@ -250,6 +290,7 @@ internal static class LooperSession
             foreach (var (id, entry) in Players)
                 if (entry.State.Active.HasValue) Expire(id, entry.State);
 
+        UpdateCooldownPause();
         if (pending != 0 && Time.time >= retryAt && Alive(Local)) Send(State(Local), LoopAction.Sync);
         if (move is not { } m) return;
         if (!InPlay || !Alive(Local) || m.Round != Round || PelicanRole.IsSwallowed(Local))

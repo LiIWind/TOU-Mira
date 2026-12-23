@@ -8,8 +8,8 @@ using UnityEngine;
 
 namespace TownOfUs.Networking;
 
-internal enum LoopAction : byte { Save, Return, Sync }
-internal enum LoopReason : byte { Saved, Manual, Lethal, Expired, Cancelled, SyncActive, SyncIdle }
+internal enum LoopAction : byte { Save, Return, Sync, PauseCooldown, ResumeCooldown }
+internal enum LoopReason : byte { Saved, Manual, Lethal, Expired, Cancelled, SyncActive, SyncIdle, SyncPaused }
 internal enum LoopAttack : byte { Ambush, Ghost }
 internal enum LoopResult : byte { Kill, Denied, Returned }
 
@@ -26,7 +26,7 @@ public static class LooperRpcs
     [MethodRpc((uint)TownOfUsRpc.LooperRequest, LocalHandling = RpcLocalHandling.After)]
     public static void RpcLooperRequest(PlayerControl actor, int round, int revision, int request, int save, byte action)
     {
-        if (!PlayerControl.LocalPlayer.IsHost() || !actor || action > (byte)LoopAction.Sync) return;
+        if (!PlayerControl.LocalPlayer.IsHost() || !actor || action > (byte)LoopAction.ResumeCooldown) return;
         var owner = GameData.Instance?.GetPlayerById(actor.PlayerId)?.Object;
         if (owner && owner == actor && owner!.OwnerId == actor.OwnerId)
             LooperSession.Handle(actor, round, revision, request, save, (LoopAction)action);
@@ -36,7 +36,7 @@ public static class LooperRpcs
     public static void RpcLooperStateChanged(PlayerControl host, byte id, int round, int revision, int save,
         int request, byte reason, int uses, float remaining, Vector2 position, byte attacker, bool reset)
     {
-        if (CurrentHost(host) && reason <= (byte)LoopReason.SyncIdle && LooperSession.Current(round))
+        if (CurrentHost(host) && reason <= (byte)LoopReason.SyncPaused && LooperSession.Current(round))
             LooperSession.Receive(id, revision, save, request, (LoopReason)reason, uses, remaining, position, attacker, reset);
     }
 
