@@ -14,8 +14,9 @@ public sealed class ManipulatedKillButton : TownOfUsTargetButton<PlayerControl>,
     public override string Name => MiraLocaleManager.Get("TownOfUsMira.Role.ManipulatedKill", "Kill");
     public override BaseKeybind Keybind => Keybinds.ModifierAction;
     public override Color TextOutlineColor => TownOfUsColors.Impostor;
+    // The modifier owns the single kill. Mira needs a non-zero cooldown for its fill calculation.
     public override float Cooldown => 0.001f;
-    public override float InitialCooldown => 0.001f;
+    public override float InitialCooldown => 0f;
     public override LoadableAsset<Sprite> Sprite => LilWindAssets.ManipulatedKillButton;
     public override bool ShouldPauseInVent => false;
 
@@ -26,14 +27,25 @@ public sealed class ManipulatedKillButton : TownOfUsTargetButton<PlayerControl>,
                manipulated.KillPhase;
     }
 
+    public override bool CanUse()
+    {
+        var player = PlayerControl.LocalPlayer;
+        return player && player.TryGetModifier<ManipulatedModifier>(out var manipulated) &&
+               manipulated.CanAttack && base.CanUse();
+    }
+
     protected override void OnClick()
     {
-        if (Target == null)
+        var player = PlayerControl.LocalPlayer;
+        var target = Target;
+        if (target == null || target.HasDied() || target == player ||
+            !player.TryGetModifier<ManipulatedModifier>(out var manipulated) || !manipulated.TryBeginAttack(target))
         {
             return;
         }
 
-        PlayerControl.LocalPlayer.RpcCustomMurder(Target, MeetingCheck.OutsideMeeting);
+        ResetTarget();
+        player.RpcCustomMurder(target, MeetingCheck.OutsideMeeting);
     }
 
     public override void SetOutline(bool active)

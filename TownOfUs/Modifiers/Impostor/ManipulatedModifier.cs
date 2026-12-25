@@ -1,9 +1,11 @@
 using MiraAPI.GameOptions;
+using MiraAPI.Hud;
 using MiraAPI.Networking;
 using MiraAPI.Utilities;
 using Reactor.Utilities;
 using Reactor.Utilities.Extensions;
 using TMPro;
+using TownOfUs.Buttons.Impostor;
 using TownOfUs.Networking;
 using TownOfUs.Options.Roles.Impostor;
 using TownOfUs.Roles.Impostor;
@@ -19,6 +21,8 @@ namespace TownOfUs.Modifiers.Impostor;
 /// </summary>
 public sealed class ManipulatedModifier(byte manipulatorId) : DisabledModifier
 {
+    private const float ConfirmationTimeout = 5f;
+
     public byte ManipulatorId { get; } = manipulatorId;
 
     public override string ModifierName => MiraLocaleManager.Get("TownOfUsMira.Role.Manipulated", "Manipulated");
@@ -28,16 +32,20 @@ public sealed class ManipulatedModifier(byte manipulatorId) : DisabledModifier
 
     public override bool AutoStart => true;
     public override bool HideOnUi => !KillPhase;
-    public override bool CanUseAbilities => true;
+    public override bool CanUseAbilities => !_pendingTarget;
     public override bool CanUseConsoles => true;
     public override bool CanOpenMap => true;
     // From the moment of infection: no reporting bodies (the emergency button is blocked in ManipulatorEvents).
     // Doors, tasks and other consoles stay usable.
     public override bool CanReport => false;
 
-    /// <summary>True once the delay is over: the player now has to kill.</summary>
-    public bool KillPhase => Duration - TimeRemaining >= OptionGroupSingleton<ManipulatorOptions>.Instance.ManipulateDelay;
+    public bool KillPhase => TimerActive && TimeRemaining <= OptionGroupSingleton<ManipulatorOptions>.Instance.KillTime;
+    internal bool CanAttack => KillPhase && TimeRemaining > 0f && !_pendingTarget;
 
+    private readonly HashSet<byte> _attemptedTargets = [];
+    private PlayerControl? _pendingTarget;
+    private float _confirmUntil;
+    private bool _released;
     private bool _announced;
 
     // On-screen countdown for the victim only, built from the Scatter timer prefab.
@@ -52,11 +60,73 @@ public sealed class ManipulatedModifier(byte manipulatorId) : DisabledModifier
             .Replace("<seconds>", $"{Mathf.CeilToInt(Mathf.Max(TimeRemaining, 0f))}");
     }
 
+    internal bool TryBeginAttack(PlayerControl target)
+    {
+        if (!CanAttack)
+        {
+            return false;
+        }
+
+        // Reserve before sending: on the host the result can arrive inside RpcCustomMurder.
+        _pendingTarget = target;
+        _confirmUntil = Time.time + ConfirmationTimeout;
+        ObserveAttack(target);
+        return true;
+    }
+
+    internal void ObserveAttack(PlayerControl target) => _attemptedTargets.Add(target.PlayerId);
+
+    internal void ResolveAttack(PlayerControl target, bool killed)
+    {
+        if (killed)
+        {
+            ReleaseAfterKill(target);
+            return;
+        }
+
+        if (_pendingTarget == target)
+        {
+            _pendingTarget = null;
+        }
+    }
+
+    internal void ReleaseAfterKill(PlayerControl target, bool afterAnimation = false)
+    {
+        if (target == Player || (afterAnimation && !_attemptedTargets.Contains(target.PlayerId)))
+        {
+            return;
+        }
+
+        Release();
+    }
+
+    private void Release()
+    {
+        if (_released)
+        {
+            return;
+        }
+
+        // RemoveSelf only queues removal for the next physics tick.
+        _released = true;
+        _pendingTarget = null;
+        ResetTimer();
+        RemoveSelf();
+        DestroyTimerUi();
+    }
+
     public override void FixedUpdate()
     {
+        // A last-tick attack may still be in flight. Never offer another attack at zero,
+        // and bound the wait in case the host leaves without replying.
+        if (TimeRemaining <= 0f && _pendingTarget && Time.time < _confirmUntil)
+        {
+            return;
+        }
+
         base.FixedUpdate();
 
-        if (!Player.AmOwner)
+        if (!Player.AmOwner || !TimerActive)
         {
             return;
         }
@@ -80,7 +150,7 @@ public sealed class ManipulatedModifier(byte manipulatorId) : DisabledModifier
     public override void OnTimerComplete()
     {
         // Only the victim's own client sends the death; a meeting in progress saves them.
-        if (!Player.AmOwner || Player.HasDied() || MeetingHud.Instance || ExileController.Instance)
+        if (_released || !Player.AmOwner || Player.HasDied() || MeetingHud.Instance || ExileController.Instance)
         {
             return;
         }
@@ -91,7 +161,7 @@ public sealed class ManipulatedModifier(byte manipulatorId) : DisabledModifier
 
     public override void OnMeetingStart()
     {
-        RemoveSelf();
+        Release();
     }
 
     public override void OnDeactivate()
@@ -99,6 +169,10 @@ public sealed class ManipulatedModifier(byte manipulatorId) : DisabledModifier
         base.OnDeactivate();
         DestroyTimerUi();
         ClearManipulatorTarget();
+        if (Player.AmOwner)
+        {
+            CustomButtonSingleton<ManipulatedKillButton>.Instance.ResetTarget();
+        }
     }
 
     private void UpdateTimerUi()
@@ -160,11 +234,19 @@ public sealed class ManipulatedModifier(byte manipulatorId) : DisabledModifier
         }
 
         _timerUi = Object.Instantiate(TouAssets.ScatterUI.LoadAsset(), HudManager.Instance.transform);
-        // Below the Scatter timer so both fit when a player has both.
-        _timerUi.transform.localPosition = new Vector3(-3.22f, 1.66f, -10f);
+        _timerUi.transform.localPosition = new Vector3(0f, 1.66f, -10f);
 
-        var canvas = _timerUi.transform.FindChild("ScatterCanvas");
+        // Scatter uses a left pivot and a separately offset, half-width label.
+        // Center the cloned canvas and give the countdown the full width of the bar.
+        var canvas = _timerUi.transform.FindChild("ScatterCanvas").GetComponent<RectTransform>();
+        canvas.pivot = new Vector2(0.5f, canvas.pivot.y);
+        canvas.anchoredPosition = new Vector2(0f, canvas.anchoredPosition.y);
+
         _timerText = canvas.FindChild("ScatterText").gameObject.GetComponent<TextMeshProUGUI>();
+        var label = _timerText.rectTransform;
+        label.anchoredPosition = new Vector2(0f, label.anchoredPosition.y);
+        label.sizeDelta = new Vector2(canvas.rect.width / label.localScale.x, label.sizeDelta.y);
+        _timerText.alignment = TextAlignmentOptions.Center;
         _timerText.gameObject.SetActive(true);
         _timerBar = canvas.FindChild("ScatterBar").gameObject.GetComponent<Image>();
         canvas.FindChild("ScatterIcon").gameObject.GetComponent<Image>().sprite = LilWindAssets.ManipulatorIcon.LoadAsset();

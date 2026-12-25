@@ -1,8 +1,9 @@
 using HarmonyLib;
 using MiraAPI.Events;
-using MiraAPI.Networking;
+using MiraAPI.Events.Vanilla.Gameplay;
 using MiraAPI.Events.Vanilla.Usables;
 using MiraAPI.Modifiers;
+using MiraAPI.Networking;
 using TownOfUs.Modifiers.Impostor;
 
 namespace TownOfUs.Events.Impostor;
@@ -10,8 +11,7 @@ namespace TownOfUs.Events.Impostor;
 [HarmonyPatch]
 public static class ManipulatorEvents
 {
-    // Resolve each successful kill once, before its animation. By AfterMurderEvent the
-    // killer may already be under a different manipulation.
+    // These hooks also cover kills made with the player's own role.
     [HarmonyPatch(typeof(KillAnimation), nameof(KillAnimation.CoPerformKill))]
     [HarmonyPrefix]
     public static void ReleaseAfterVanillaKill(PlayerControl source, PlayerControl target)
@@ -23,12 +23,24 @@ public static class ManipulatorEvents
     [HarmonyPrefix]
     public static void ReleaseAfterKill(PlayerControl source, PlayerControl target)
     {
-        if (source == target || !source.TryGetModifier<ManipulatedModifier>(out var manipulated))
-        {
-            return;
-        }
+        source.GetModifier<ManipulatedModifier>()?.ReleaseAfterKill(target);
+    }
 
-        manipulated.RemoveSelf();
+    // The animation hook isn't the only path to a kill. Match late events to attempts
+    // seen by this modifier so a previous kill never clears a new manipulation.
+    [RegisterEvent]
+    public static void BeforeMurderEventHandler(BeforeMurderEvent @event)
+    {
+        if (@event.Source != @event.Target && !@event.Target.HasDied())
+        {
+            @event.Source.GetModifier<ManipulatedModifier>()?.ObserveAttack(@event.Target);
+        }
+    }
+
+    [RegisterEvent]
+    public static void AfterMurderEventHandler(AfterMurderEvent @event)
+    {
+        @event.Source.GetModifier<ManipulatedModifier>()?.ReleaseAfterKill(@event.Target, afterAnimation: true);
     }
 
     /// <summary>From the moment of infection the manipulated player cannot call a meeting with the emergency button.</summary>

@@ -79,7 +79,8 @@ public sealed class ManipulatorRole(IntPtr cppPtr) : ImpostorRole(cppPtr), ITown
         {
             var target = ActiveTarget;
             if (!target || target!.Data == null || target.Data.Disconnected || target.HasDied() ||
-                !target.HasModifier<ManipulatedModifier>(x => x.ManipulatorId == Player.PlayerId))
+                !target.GetModifierComponent().HasModifier<ManipulatedModifier>(checkInactive: true,
+                    x => x.ManipulatorId == Player.PlayerId))
             {
                 ActiveTargetId = NoTarget;
             }
@@ -98,8 +99,9 @@ public sealed class ManipulatorRole(IntPtr cppPtr) : ImpostorRole(cppPtr), ITown
 
     public static bool CanBeManipulated(PlayerControl? target)
     {
+        // Mira queues new modifiers until FixedUpdate. A second cast in the same tick must see it too.
         return target && target!.Data && !target.HasDied() && !target.Data.Disconnected &&
-               !target.IsImpostorAligned() && !target.HasModifier<ManipulatedModifier>();
+               !target.IsImpostorAligned() && !target.GetModifierComponent().HasModifier<ManipulatedModifier>(checkInactive: true);
     }
 
     [MethodRpc((uint)TownOfUsRpc.ManipulatorManipulate)]

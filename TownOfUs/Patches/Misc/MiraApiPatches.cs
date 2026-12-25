@@ -10,6 +10,7 @@ using MiraAPI.Patches;
 using MiraAPI.Roles;
 using MiraAPI.Utilities;
 using Reactor.Utilities;
+using TownOfUs.Modifiers.Impostor;
 using TownOfUs.Modules;
 using TownOfUs.Networking;
 using UnityEngine;
@@ -130,6 +131,13 @@ public static class MiraApiPatches
             return false;
         }
         var murderResultFlags = didSucceed ? MurderResultFlags.Succeeded : MurderResultFlags.FailedError;
+
+        // A shot with the player's own role (e.g. Sheriff) also locks the temporary
+        // button until the host responds. The temporary button reserves it before sending.
+        if (source.AmOwner && source != target && !target.HasDied())
+        {
+            source.GetModifier<ManipulatedModifier>()?.TryBeginAttack(target);
+        }
 
         var beforeMurderEvent = new BeforeMurderEvent(source, target, inMeeting);
         beforeMurderEvent.InvokeEvent();
@@ -305,8 +313,15 @@ public static class MiraApiPatches
             MiscUtils.RunAnticheatWarning(source);
             return false;
         }
-        if (!host.IsHost() || target.HasDied())
+        if (!host.IsHost())
         {
+            return false;
+        }
+
+        var manipulation = source.GetModifier<ManipulatedModifier>();
+        if (target.HasDied())
+        {
+            manipulation?.ResolveAttack(target, killed: false);
             return false;
         }
 
@@ -320,6 +335,10 @@ public static class MiraApiPatches
             teleportMurderer,
             showKillAnim,
             playKillSound);
+
+        // Mira calls Die before the first animation yield. A shield or a cancelled
+        // murder leaves the target alive and must not spend the forced kill.
+        manipulation?.ResolveAttack(target, killed: target.Data.IsDead);
 
         // Record kill cooldown change after CustomMurder if it was reset
         if (CustomTouMurderRpcs.RecordedKillCooldown > -1f && resetKillTimer && source.AmOwner && source.Data?.Role?.CanUseKillButton == true)
