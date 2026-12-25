@@ -1,0 +1,7 @@
+{
+  "Name": "Kurczak Mały",
+  "MatchPlayerColor": false,
+  "BlocksVisors": true,
+  "InFront": true,
+  "NoBounce": true
+}
