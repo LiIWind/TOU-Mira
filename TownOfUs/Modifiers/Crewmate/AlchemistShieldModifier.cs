@@ -27,7 +27,7 @@ public sealed class AlchemistShieldModifier : BaseShieldModifier
     public override void FixedUpdate()
     {
         base.FixedUpdate();
-        if (_shieldRoot)
+        if (_shieldRoot != null)
         {
             _shieldRoot.SetActive(IsVisible && !MeetingHud.Instance && Player.Data.Role is AlchemistRole &&
                                   !Player.IsConcealed());
@@ -36,7 +36,7 @@ public sealed class AlchemistShieldModifier : BaseShieldModifier
 
     public override void OnDeactivate()
     {
-        if (_shieldRoot)
+        if (_shieldRoot != null)
         {
             UnityEngine.Object.Destroy(_shieldRoot);
             _shieldRoot = null;
