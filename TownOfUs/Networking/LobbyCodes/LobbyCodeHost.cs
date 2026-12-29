@@ -133,9 +133,8 @@ internal static class LobbyCodeHost
     [HarmonyPatch(typeof(AmongUsClient), nameof(AmongUsClient.OnDisconnected))]
     public static void OnDisconnected() => Reset();
 
-    [HarmonyPrefix]
-    [HarmonyPatch(typeof(AmongUsClient), nameof(AmongUsClient.OnGameCreated))]
-    public static void Reset()
+    // CheckOwner handles a new game ID. Patching OnGameCreated crashes IL2CPP at startup.
+    private static void Reset()
     {
         _pending = null;
         _active = null;
