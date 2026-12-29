@@ -7,6 +7,7 @@ using MiraAPI.Utilities;
 using Reactor.Networking.Attributes;
 using Reactor.Networking.Rpc;
 using TownOfUs.Modules.Components;
+using TownOfUs.Networking.LobbyCodes;
 using TownOfUs.Options;
 using ModCompatibility = TownOfUs.Modules.ModCompatibility;
 
@@ -142,6 +143,8 @@ internal sealed class SendClientModInfoRpc(TownOfUsPlugin plugin, uint id)
             {
                 return;
             }
+
+            LobbyCodeHost.SendToNewPlayer();
 
             var mods = IL2CPPChainloader.Instance.Plugins;
             var modDictionary = new Dictionary<byte, string>();

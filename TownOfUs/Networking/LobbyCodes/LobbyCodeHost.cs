@@ -38,7 +38,9 @@ internal static class LobbyCodeHost
         }
         else if (args[1] == "-")
         {
+            var wasActive = _active != null;
             Reset();
+            if (wasActive) LobbyCodeDisplay.Share(string.Empty);
             Notify("LilWindCodeCleared");
         }
         else if (_pending != null)
@@ -103,6 +105,7 @@ internal static class LobbyCodeHost
             _listing = id;
             _active = alias.Name;
             SteamLobbyDirectory.Leave(old);
+            LobbyCodeDisplay.Share(alias.Name);
             Notify("LilWindCodeActive");
         });
     }
@@ -116,9 +119,23 @@ internal static class LobbyCodeHost
             MiraLocaleManager.Get(key).Replace("<code>", name));
     }
 
+    internal static void SendToNewPlayer()
+    {
+        if (_active != null && IsHostInLobby && AmongUsClient.Instance.GameId == _gameId)
+        {
+            LobbyCodeDisplay.Share(_active);
+        }
+    }
+
     [HarmonyPostfix]
     [HarmonyPatch(typeof(GameStartManager), nameof(GameStartManager.Update))]
-    public static void CheckOwner()
+    public static void UpdateRoom(GameStartManager __instance)
+    {
+        CheckOwner();
+        LobbyCodeDisplay.Update(__instance, _active);
+    }
+
+    internal static void CheckOwner()
     {
         if (_listing == 0 && _pending == null) return;
         var client = AmongUsClient.Instance;
@@ -136,6 +153,7 @@ internal static class LobbyCodeHost
     // CheckOwner handles a new game ID. Patching OnGameCreated crashes IL2CPP at startup.
     private static void Reset()
     {
+        LobbyCodeDisplay.Clear();
         _pending = null;
         _active = null;
         _gameId = 0;

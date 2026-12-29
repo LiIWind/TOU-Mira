@@ -349,6 +349,7 @@ Możesz wyłączyć tą wiadomość w ustawieniach klienta.</string>
   <string name="LilWindCodeSearch">Szukaj (Enter)</string>
   <string name="LilWindCodeNormal">Zwykły kod (F2)</string>
   <string name="LilWindCodeCustom">Własny kod (F2)</string>
+  <string name="LilWindCodePreview">Własny kod · [code]</string>
   <string name="NerfMeCommandDescription">/wizja - Zmniejsza twoją wizję o połowę</string>
   <string name="SetNameCommandDescription">/ustawnick - Zmienia twój nick na to co wpiszesz po komendzie (np. /ustawnick [randomName]) na jedną grę.</string>
   <string name="SummaryCommandDescription">/podsumowanie - Pokazuje podsumowanie poprzedniej gry</string>

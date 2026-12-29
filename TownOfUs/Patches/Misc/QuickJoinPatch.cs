@@ -32,8 +32,12 @@ public static class LobbyJoin
     }
     [HarmonyPatch(typeof(EnterCodeManager), nameof(EnterCodeManager.FindGameResult))]
     [HarmonyPostfix]
-    public static void FindGameResult_Postfix(HttpMatchmakerManager.FindGameByCodeResponse response)
+    public static void FindGameResult_Postfix(EnterCodeManager __instance, HttpMatchmakerManager.FindGameByCodeResponse response)
     {
+        var entry = __instance.GetComponent<LobbyCodeEntry>();
+        if (entry) entry.ConfirmPreview(response?.Game?.GameId ?? 0);
+        if (response?.Game == null) return;
+
         if (ServerManager.InstanceExists)
         {
             IRegionInfo? region;
