@@ -28,6 +28,12 @@ internal sealed class LobbyAlias
 
     internal static LobbyAlias? Parse(string? input)
     {
+        var name = Normalize(input);
+        return name == null ? null : new LobbyAlias(name);
+    }
+
+    internal static string? Normalize(string? input)
+    {
         var name = input?.Trim();
         if (name is not { Length: >= 3 and <= MaxLength } ||
             name.Any(c => c is not (>= 'a' and <= 'z' or >= 'A' and <= 'Z' or >= '0' and <= '9')))
@@ -35,7 +41,7 @@ internal sealed class LobbyAlias
             return null;
         }
 
-        return new LobbyAlias(name.ToUpperInvariant());
+        return name.ToUpperInvariant();
     }
 
     internal static bool IsModdedEu(string? address)

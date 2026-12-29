@@ -468,6 +468,7 @@ You may disable this message through your option menu.</string>
   <string name="LilWindCodeSearch">Search (Enter)</string>
   <string name="LilWindCodeNormal">Regular code (F2)</string>
   <string name="LilWindCodeCustom">Custom code (F2)</string>
+  <string name="LilWindCodePreview">Custom code · [code]</string>
   <string name="NerfMeCommandDescription">/nerfme - Cuts your vision in half</string>
   <string name="PlayerCommandDescription">/players - Displays information about players in the lobby.</string>
   <string name="SetNameCommandDescription">/setname - Change your name to whatever text follows the command (like /setname [randomName]) for the next match.</string>

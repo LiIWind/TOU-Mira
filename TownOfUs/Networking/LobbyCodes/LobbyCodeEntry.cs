@@ -1,3 +1,4 @@
+using AmongUs.Data;
 using InnerNet;
 using Reactor.Utilities.Attributes;
 using UnityEngine;
@@ -9,11 +10,18 @@ namespace TownOfUs.Networking.LobbyCodes;
 [RegisterInIl2Cpp]
 public sealed class LobbyCodeEntry(IntPtr cppPtr) : MonoBehaviour(cppPtr)
 {
+    private sealed record Preview(string Alias, string Code, int GameId)
+    {
+        public bool Confirmed { get; set; }
+    }
+
     private EnterCodeManager _menu = null!;
     private LobbyAlias? _pending;
+    private Preview? _preview;
     private string _message = string.Empty;
     private int _limit;
     private bool _autoSubmit;
+    private bool _hidden;
     private bool _autoSize;
     private float _minSize;
     private GUIStyle? _button;
@@ -30,13 +38,40 @@ public sealed class LobbyCodeEntry(IntPtr cppPtr) : MonoBehaviour(cppPtr)
 
     private void OnDisable()
     {
+        _preview = null;
         if (Active) Restore();
+    }
+
+    // The directory resolves the alias first. Show it only once the game confirms the same room.
+    internal void ConfirmPreview(int gameId)
+    {
+        if (_preview == null) return;
+        if (_preview.GameId != gameId || !LobbyCodeHost.IsModdedEu || !_menu || !_menu.isActiveAndEnabled ||
+            !_menu.enterCodeField || _menu.enterCodeField.text != _preview.Code)
+        {
+            _preview = null;
+            return;
+        }
+
+        _preview.Confirmed = true;
     }
 
     private void Update()
     {
         if (!_menu || !_menu.isActiveAndEnabled) return;
         if (!_available) return;
+        var field = _menu.enterCodeField;
+        if (_preview != null && (!field || field.text != _preview.Code)) _preview = null;
+        if (Active && field)
+        {
+            var hidden = _hidden || DataManager.Settings.Gameplay.StreamerMode;
+            if (field.Hidden != hidden)
+            {
+                field.Hidden = hidden;
+                field.SetText(field.text);
+            }
+        }
+
         if (Input.GetKeyDown(KeyCode.F2))
         {
             Toggle();
@@ -57,12 +92,15 @@ public sealed class LobbyCodeEntry(IntPtr cppPtr) : MonoBehaviour(cppPtr)
 
         var field = _menu.enterCodeField;
         if (!field || !LobbyCodeHost.IsModdedEu) return;
+        _preview = null;
         Active = true;
         _limit = field.characterLimit;
         _autoSubmit = field.SendOnFullChars;
+        _hidden = field.Hidden;
         _autoSize = field.outputText.enableAutoSizing;
         _minSize = field.outputText.fontSizeMin;
         field.SendOnFullChars = false;
+        field.Hidden = _hidden || DataManager.Settings.Gameplay.StreamerMode;
         field.characterLimit = LobbyAlias.MaxLength;
         field.outputText.enableAutoSizing = true;
         field.outputText.fontSizeMin = _minSize * 0.5f;
@@ -80,6 +118,7 @@ public sealed class LobbyCodeEntry(IntPtr cppPtr) : MonoBehaviour(cppPtr)
             if (!_menu || !_menu.enterCodeField) return;
             var field = _menu.enterCodeField;
             field.characterLimit = _limit;
+            field.Hidden = _hidden;
             field.outputText.enableAutoSizing = _autoSize;
             field.outputText.fontSizeMin = _minSize;
             field.SetText(code);
@@ -134,6 +173,7 @@ public sealed class LobbyCodeEntry(IntPtr cppPtr) : MonoBehaviour(cppPtr)
                 {
                     // Let the game show the host, permissions and capacity before joining.
                     Restore(code);
+                    _preview = new Preview(alias.Name, code, gameId);
                     _menu.LookForGame();
                     return;
                 }
@@ -157,11 +197,20 @@ public sealed class LobbyCodeEntry(IntPtr cppPtr) : MonoBehaviour(cppPtr)
         _button.fontSize = _label.fontSize = Mathf.RoundToInt(17f * scale);
         float center = Screen.width * 0.5f;
         float y = Screen.height - 60f * scale;
-        if (Active)
+        string? caption = Active ? _message : null;
+        if (_preview is { Confirmed: true } preview && !DataManager.Settings.Gameplay.StreamerMode)
         {
-            GUI.Box(new Rect(center - 310f * scale, y - 38f * scale, 620f * scale, 34f * scale), _message, _label);
-            if (GUI.Button(new Rect(center + 4f * scale, y, 220f * scale, 40f * scale),
-                    MiraLocaleManager.Get("LilWindCodeSearch"), _button)) Search();
+            caption = MiraLocaleManager.Get("LilWindCodePreview").Replace("<code>", preview.Alias);
+        }
+        if (caption != null)
+        {
+            GUI.Box(new Rect(center - 310f * scale, y - 38f * scale, 620f * scale, 34f * scale), caption, _label);
+        }
+
+        if (Active && GUI.Button(new Rect(center + 4f * scale, y, 220f * scale, 40f * scale),
+                MiraLocaleManager.Get("LilWindCodeSearch"), _button))
+        {
+            Search();
         }
 
         var toggle = MiraLocaleManager.Get(Active ? "LilWindCodeNormal" : "LilWindCodeCustom");
