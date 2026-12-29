@@ -3,6 +3,7 @@ using HarmonyLib;
 using InnerNet;
 using MiraAPI.Utilities;
 using TMPro;
+using TownOfUs.Networking.LobbyCodes;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
@@ -61,6 +62,10 @@ public static class LobbyJoin
     [HarmonyPostfix]
     public static void OnEnable(EnterCodeManager __instance)
     {
+        var entry = __instance.GetComponent<LobbyCodeEntry>();
+        if (entry) entry.enabled = true;
+        else __instance.gameObject.AddComponent<LobbyCodeEntry>();
+
         if (LobbyText)
         {
             LobbyText.SetActive(GameId != 0);
@@ -96,10 +101,25 @@ public static class LobbyJoin
         }
     }
 
+    [HarmonyPatch(typeof(EnterCodeManager), nameof(EnterCodeManager.LookForGame))]
+    [HarmonyPrefix]
+    public static bool AllowLookup() => !LobbyCodeEntry.Active;
+
+    [HarmonyPatch(typeof(EnterCodeManager), nameof(EnterCodeManager.ContinueLookForGame))]
+    [HarmonyPrefix]
+    public static bool AllowPendingLookup() => !LobbyCodeEntry.Active;
+
+    [HarmonyPatch(typeof(EnterCodeManager), nameof(EnterCodeManager.ClickJoin))]
+    [HarmonyPrefix]
+    public static bool AllowJoin() => !LobbyCodeEntry.Active;
+
     [HarmonyPatch(typeof(EnterCodeManager), nameof(EnterCodeManager.OnDisable))]
     [HarmonyPostfix]
-    public static void OnDisable()
+    public static void OnDisable(EnterCodeManager __instance)
     {
+        var entry = __instance.GetComponent<LobbyCodeEntry>();
+        if (entry) entry.enabled = false;
+
         if (LobbyText)
         {
             LobbyText.SetActive(false);
@@ -118,6 +138,12 @@ public static class LobbyJoin
         }
         if (GameId == 0 || !LobbyText || !LobbyText.active)
         {
+            return;
+        }
+
+        if (LobbyCodeEntry.Active)
+        {
+            if (Text) Text.text = string.Empty;
             return;
         }
 

@@ -12,6 +12,7 @@ using TownOfUs.Achievements;
 using TownOfUs.Modules;
 using TownOfUs.Modules.Components;
 using TownOfUs.Modules.DraftMode;
+using TownOfUs.Networking.LobbyCodes;
 using TownOfUs.Options;
 using TownOfUs.Patches.Options;
 using TownOfUs.Patches.Roles;
@@ -66,6 +67,12 @@ public static class ChatPatches
         if (textRegular.Length < 1)
         {
             return true;
+        }
+
+        if (LobbyCodeHost.TryCommand(textRegular))
+        {
+            ClearChat(__instance);
+            return false;
         }
 
         var systemName = $"<color=#8BFDFD>{MiraLocaleManager.Get("SystemChatTitle")}</color>";
@@ -666,6 +673,11 @@ public static class ChatPatches
                       $"{MiraLocaleManager.Get("SummaryCommandDescription")}\n" +
                       $"{MiraLocaleManager.Get("RulesCommandDescription")}\n" +
                       $"{MiraLocaleManager.Get("InfoCommandDescription")}\n";
+
+            if (LobbyCodeHost.IsHostInLobby)
+            {
+                msg += $"{MiraLocaleManager.Get("LilWindCodeHelp")}\n";
+            }
 
             // Only show /up command in help if host + dev build (not beta)
             if (AmongUsClient.Instance && AmongUsClient.Instance.AmHost && TownOfUsPlugin.IsDevBuild && !TownOfUsPlugin.IsBetaBuild)

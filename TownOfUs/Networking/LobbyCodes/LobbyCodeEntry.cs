@@ -1,0 +1,171 @@
+using InnerNet;
+using Reactor.Utilities.Attributes;
+using UnityEngine;
+
+namespace TownOfUs.Networking.LobbyCodes;
+
+// The normal code field can submit as soon as the sixth character is typed.
+// Only change its behaviour after an explicit switch, never guess from the entered text.
+[RegisterInIl2Cpp]
+public sealed class LobbyCodeEntry(IntPtr cppPtr) : MonoBehaviour(cppPtr)
+{
+    private EnterCodeManager _menu = null!;
+    private LobbyAlias? _pending;
+    private string _message = string.Empty;
+    private int _limit;
+    private bool _autoSubmit;
+    private bool _autoSize;
+    private float _minSize;
+    private GUIStyle? _button;
+    private GUIStyle? _label;
+    private bool _available;
+
+    internal static bool Active { get; private set; }
+
+    private void OnEnable()
+    {
+        _menu = GetComponent<EnterCodeManager>();
+        _available = LobbyCodeHost.IsModdedEu;
+    }
+
+    private void OnDisable()
+    {
+        if (Active) Restore();
+    }
+
+    private void Update()
+    {
+        if (!_menu || !_menu.isActiveAndEnabled) return;
+        if (!_available) return;
+        if (Input.GetKeyDown(KeyCode.F2))
+        {
+            Toggle();
+        }
+        else if (Active && (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter)))
+        {
+            Search();
+        }
+    }
+
+    private void Toggle()
+    {
+        if (Active)
+        {
+            Restore();
+            return;
+        }
+
+        var field = _menu.enterCodeField;
+        if (!field || !LobbyCodeHost.IsModdedEu) return;
+        Active = true;
+        _limit = field.characterLimit;
+        _autoSubmit = field.SendOnFullChars;
+        _autoSize = field.outputText.enableAutoSizing;
+        _minSize = field.outputText.fontSizeMin;
+        field.SendOnFullChars = false;
+        field.characterLimit = LobbyAlias.MaxLength;
+        field.outputText.enableAutoSizing = true;
+        field.outputText.fontSizeMin = _minSize * 0.5f;
+        field.SetText(string.Empty);
+        _menu.SetGameFields(false);
+        field.GiveFocus();
+        _message = MiraLocaleManager.Get("LilWindCodeFormat");
+    }
+
+    private void Restore(string code = "")
+    {
+        _pending = null;
+        try
+        {
+            if (!_menu || !_menu.enterCodeField) return;
+            var field = _menu.enterCodeField;
+            field.characterLimit = _limit;
+            field.outputText.enableAutoSizing = _autoSize;
+            field.outputText.fontSizeMin = _minSize;
+            field.SetText(code);
+            field.SendOnFullChars = _autoSubmit;
+        }
+        finally
+        {
+            Active = false;
+        }
+    }
+
+    private void Search()
+    {
+        if (_pending != null) return;
+        if (!LobbyCodeHost.IsModdedEu)
+        {
+            Restore();
+            return;
+        }
+
+        var alias = LobbyAlias.Parse(_menu.enterCodeField.text);
+        if (alias == null)
+        {
+            _message = MiraLocaleManager.Get("LilWindCodeFormat");
+            _menu.enterCodeField.GiveFocus();
+            return;
+        }
+
+        _pending = alias;
+        _message = MiraLocaleManager.Get("LilWindCodeSearching");
+        SteamLobbyDirectory.Find(alias, (status, gameId) =>
+        {
+            if (!this || !Active || _pending != alias || !_menu || !_menu.isActiveAndEnabled) return;
+            _pending = null;
+            if (!LobbyCodeHost.IsModdedEu)
+            {
+                Restore();
+                return;
+            }
+
+            var field = _menu.enterCodeField;
+            if (!alias.Name.Equals(field.text?.Trim(), StringComparison.OrdinalIgnoreCase))
+            {
+                _message = MiraLocaleManager.Get("LilWindCodeFormat");
+                return;
+            }
+
+            if (status == LookupStatus.Found)
+            {
+                var code = GameCode.IntToGameName(gameId);
+                if (code is { Length: 6 } && GameCode.GameNameToInt(code) == gameId)
+                {
+                    // Let the game show the host, permissions and capacity before joining.
+                    Restore(code);
+                    _menu.LookForGame();
+                    return;
+                }
+            }
+
+            _message = MiraLocaleManager.Get(status switch
+            {
+                LookupStatus.Missing => "LilWindCodeMissing",
+                LookupStatus.Conflict => "LilWindCodeConflict",
+                _ => "LilWindCodeOffline"
+            });
+        });
+    }
+
+    private void OnGUI()
+    {
+        if (!_available || !_menu || !_menu.isActiveAndEnabled) return;
+        _button ??= new GUIStyle(GUI.skin.button) { fontStyle = FontStyle.Bold };
+        _label ??= new GUIStyle(GUI.skin.box) { alignment = TextAnchor.MiddleCenter };
+        float scale = Mathf.Min(Screen.width / 1280f, Screen.height / 720f);
+        _button.fontSize = _label.fontSize = Mathf.RoundToInt(17f * scale);
+        float center = Screen.width * 0.5f;
+        float y = Screen.height - 60f * scale;
+        if (Active)
+        {
+            GUI.Box(new Rect(center - 310f * scale, y - 38f * scale, 620f * scale, 34f * scale), _message, _label);
+            if (GUI.Button(new Rect(center + 4f * scale, y, 220f * scale, 40f * scale),
+                    MiraLocaleManager.Get("LilWindCodeSearch"), _button)) Search();
+        }
+
+        var toggle = MiraLocaleManager.Get(Active ? "LilWindCodeNormal" : "LilWindCodeCustom");
+        if (GUI.Button(new Rect(center - (Active ? 224f : 110f) * scale, y, 220f * scale, 40f * scale),
+                toggle, _button)) Toggle();
+    }
+}
