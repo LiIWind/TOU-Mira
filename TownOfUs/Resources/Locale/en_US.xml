@@ -454,10 +454,10 @@ You may disable this message through your option menu.</string>
   <string name="HelpCommandList">help:support:command:commands:guide</string>
   <string name="HelpMessageTitle">Chat Commands:</string>
   <string name="HelpCommandDescription">/help - Shows this message</string>
-  <string name="LilWindCodeHelp">/code PAWEL sets a custom code on Modded EU. /code shows it and /code - removes it.</string>
+  <string name="LilWindCodeHelp">On Modded EU, type /code followed by a name. Use /code to check it or /code - to remove it.</string>
   <string name="LilWindCodeHostOnly">Only the host can set a custom code in a Modded EU lobby.</string>
   <string name="LilWindCodePending">Checking code availability on Steam…</string>
-  <string name="LilWindCodeActive">Your code is [code]. On Modded EU, friends select Enter Code, press F2, type the code and press Enter.</string>
+  <string name="LilWindCodeActive">Your custom code is active. Find it next to the regular lobby code. On Modded EU, friends select Enter Code, press F2, type the code and press Enter.</string>
   <string name="LilWindCodeCleared">Custom code removed. The regular lobby code still works.</string>
   <string name="LilWindCodeFormat">Use 3 to 12 characters for your custom code (A–Z, 0–9).</string>
   <string name="LilWindCodeOffline">Steam is unavailable. Check your connection and try again.</string>

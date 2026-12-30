@@ -13,6 +13,7 @@ public sealed class LobbyCodeEntry(IntPtr cppPtr) : MonoBehaviour(cppPtr)
     private sealed record Preview(string Alias, string Code, int GameId)
     {
         public bool Confirmed { get; set; }
+        public bool Edited { get; set; }
     }
 
     private EnterCodeManager _menu = null!;
@@ -26,50 +27,95 @@ public sealed class LobbyCodeEntry(IntPtr cppPtr) : MonoBehaviour(cppPtr)
     private float _minSize;
     private GUIStyle? _button;
     private GUIStyle? _label;
-    private bool _available;
 
     internal static bool Active { get; private set; }
 
     private void OnEnable()
     {
         _menu = GetComponent<EnterCodeManager>();
-        _available = LobbyCodeHost.IsModdedEu;
     }
 
     private void OnDisable()
     {
-        _preview = null;
         if (Active) Restore();
+        ClearPreview(true);
+    }
+
+    private bool CheckRegion()
+    {
+        if (LobbyCodeHost.IsModdedEu) return true;
+        if (Active) Restore();
+        ClearPreview(true);
+        return false;
+    }
+
+    private void ClearPreview(bool clearCode)
+    {
+        if (_preview == null) return;
+        var code = _preview.Code;
+        _preview = null;
+        if (!_menu || !_menu.enterCodeField) return;
+        var field = _menu.enterCodeField;
+        if (clearCode && (field.text == code || (field.Hidden && !_hidden)))
+        {
+            field.SetText(string.Empty);
+            if (_menu.isActiveAndEnabled) _menu.SetGameFields(false);
+        }
+        SetHidden(field, _hidden);
+    }
+
+    private void OnCodeEdited()
+    {
+        // Backspacing part of the code must not reveal the remaining letters on stream.
+        if (_preview != null && _menu && _menu.enterCodeField &&
+            !string.IsNullOrEmpty(_menu.enterCodeField.text) && DataManager.Settings.Gameplay.StreamerMode)
+        {
+            _preview.Edited = true;
+            _preview.Confirmed = false;
+            return;
+        }
+        ClearPreview(false);
+    }
+
+    private static void SetHidden(TextBoxTMP field, bool hidden)
+    {
+        if (field.Hidden == hidden) return;
+        // Redrawing a full six-letter code must not trigger another lookup.
+        var autoSubmit = field.SendOnFullChars;
+        try
+        {
+            field.SendOnFullChars = false;
+            field.Hidden = hidden;
+            field.SetText(field.text);
+        }
+        finally
+        {
+            field.SendOnFullChars = autoSubmit;
+        }
     }
 
     // The directory resolves the alias first. Show it only once the game confirms the same room.
     internal void ConfirmPreview(int gameId)
     {
-        if (_preview == null) return;
-        if (_preview.GameId != gameId || !LobbyCodeHost.IsModdedEu || !_menu || !_menu.isActiveAndEnabled ||
-            !_menu.enterCodeField || _menu.enterCodeField.text != _preview.Code)
+        if (_preview == null || !CheckRegion() || _preview.Edited) return;
+        if (!_menu || !_menu.isActiveAndEnabled || !_menu.enterCodeField || _menu.enterCodeField.text != _preview.Code)
         {
-            _preview = null;
+            OnCodeEdited();
             return;
         }
 
-        _preview.Confirmed = true;
+        // A failed lookup still leaves the native code in the field. Keep masking it.
+        _preview.Confirmed = _preview.GameId == gameId;
     }
 
     private void Update()
     {
-        if (!_menu || !_menu.isActiveAndEnabled) return;
-        if (!_available) return;
+        if (!_menu || !_menu.isActiveAndEnabled || !CheckRegion()) return;
         var field = _menu.enterCodeField;
-        if (_preview != null && (!field || field.text != _preview.Code)) _preview = null;
-        if (Active && field)
+        if (_preview != null && (!field || _preview.Edited || field.text != _preview.Code)) OnCodeEdited();
+        if ((Active || _preview != null) && field)
         {
-            var hidden = _hidden || DataManager.Settings.Gameplay.StreamerMode;
-            if (field.Hidden != hidden)
-            {
-                field.Hidden = hidden;
-                field.SetText(field.text);
-            }
+            SetHidden(field, _hidden || DataManager.Settings.Gameplay.StreamerMode);
         }
 
         if (Input.GetKeyDown(KeyCode.F2))
@@ -92,11 +138,11 @@ public sealed class LobbyCodeEntry(IntPtr cppPtr) : MonoBehaviour(cppPtr)
 
         var field = _menu.enterCodeField;
         if (!field || !LobbyCodeHost.IsModdedEu) return;
+        if (_preview == null) _hidden = field.Hidden;
         _preview = null;
         Active = true;
         _limit = field.characterLimit;
         _autoSubmit = field.SendOnFullChars;
-        _hidden = field.Hidden;
         _autoSize = field.outputText.enableAutoSizing;
         _minSize = field.outputText.fontSizeMin;
         field.SendOnFullChars = false;
@@ -118,7 +164,7 @@ public sealed class LobbyCodeEntry(IntPtr cppPtr) : MonoBehaviour(cppPtr)
             if (!_menu || !_menu.enterCodeField) return;
             var field = _menu.enterCodeField;
             field.characterLimit = _limit;
-            field.Hidden = _hidden;
+            field.Hidden = _hidden || (code.Length > 0 && DataManager.Settings.Gameplay.StreamerMode);
             field.outputText.enableAutoSizing = _autoSize;
             field.outputText.fontSizeMin = _minSize;
             field.SetText(code);
@@ -190,7 +236,7 @@ public sealed class LobbyCodeEntry(IntPtr cppPtr) : MonoBehaviour(cppPtr)
 
     private void OnGUI()
     {
-        if (!_available || !_menu || !_menu.isActiveAndEnabled) return;
+        if (!_menu || !_menu.isActiveAndEnabled || !LobbyCodeHost.IsModdedEu) return;
         _button ??= new GUIStyle(GUI.skin.button) { fontStyle = FontStyle.Bold };
         _label ??= new GUIStyle(GUI.skin.box) { alignment = TextAnchor.MiddleCenter };
         float scale = Mathf.Min(Screen.width / 1280f, Screen.height / 720f);

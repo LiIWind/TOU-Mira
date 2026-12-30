@@ -335,10 +335,10 @@ Możesz wyłączyć tą wiadomość w ustawieniach klienta.</string>
   <string name="HelpCommandList">help:pomoc:wsparcie:komendy</string>
   <string name="HelpMessageTitle">Komendy:</string>
   <string name="HelpCommandDescription">/pomoc - Wyświetla tą wiadomość</string>
-  <string name="LilWindCodeHelp">/kod PAWEL ustawia własny kod na Modded EU. /kod pokazuje kod, a /kod - go usuwa.</string>
+  <string name="LilWindCodeHelp">Na Modded EU wpisz /kod i wybraną nazwę. Samo /kod sprawdza kod, a /kod - go usuwa.</string>
   <string name="LilWindCodeHostOnly">Własny kod może ustawić tylko host w lobby na Modded EU.</string>
   <string name="LilWindCodePending">Sprawdzam dostępność kodu na Steam…</string>
-  <string name="LilWindCodeActive">Twój kod to [code]. Na Modded EU znajomi wybierają „Wpisz kod”, wciskają F2, wpisują kod i naciskają Enter.</string>
+  <string name="LilWindCodeActive">Własny kod jest aktywny. Znajdziesz go obok zwykłego kodu lobby. Na Modded EU znajomi wybierają „Wpisz kod”, wciskają F2, wpisują kod i naciskają Enter.</string>
   <string name="LilWindCodeCleared">Własny kod wyłączony. Zwykły kod lobby nadal działa.</string>
   <string name="LilWindCodeFormat">Własny kod musi mieć od 3 do 12 znaków (A–Z, 0–9).</string>
   <string name="LilWindCodeOffline">Steam nie odpowiada. Sprawdź połączenie i spróbuj ponownie.</string>

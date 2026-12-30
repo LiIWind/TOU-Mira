@@ -15,7 +15,7 @@ internal static class SteamLobbyDirectory
     private const string IndexKey = "lilwind_meu_v1";
     private const string GameKey = "lilwind_room_v1";
 
-    internal static void Find(LobbyAlias alias, Action<LookupStatus, int> complete)
+    internal static void Find(LobbyAlias alias, Action<LookupStatus, int> complete, ulong expectedListing = 0)
     {
         SteamLobbyCall.Start(false, () =>
         {
@@ -25,12 +25,12 @@ internal static class SteamLobbyDirectory
             return SteamMatchmaking.RequestLobbyList();
         }, count =>
         {
-            var status = ReadResult(count, alias, out var gameId);
+            var status = ReadResult(count, alias, expectedListing, out var gameId);
             complete(status, gameId);
         });
     }
 
-    private static LookupStatus ReadResult(ulong? count, LobbyAlias alias, out int gameId)
+    private static LookupStatus ReadResult(ulong? count, LobbyAlias alias, ulong expectedListing, out int gameId)
     {
         gameId = 0;
         if (count == null) return LookupStatus.Unavailable;
@@ -40,6 +40,8 @@ internal static class SteamLobbyDirectory
         try
         {
             var lobby = SteamMatchmaking.GetLobbyByIndex(0);
+            if (expectedListing != 0 && lobby.m_SteamID != 0 && lobby.m_SteamID != expectedListing)
+                return LookupStatus.Conflict;
             if (lobby.m_SteamID != 0 && SteamMatchmaking.GetLobbyData(lobby, IndexKey) == alias.Token &&
                 alias.TryOpen(lobby.m_SteamID, SteamMatchmaking.GetLobbyData(lobby, GameKey), out gameId))
             {
