@@ -221,6 +221,7 @@ public enum TownOfUsRpc : uint
     SoloImpostorCover,
     LobbyCodeChanged,
     AlchemistShieldedShot,
+    DraftHistory,
 }
 
 internal enum TownOfUsInternalRpc : uint

@@ -421,7 +421,12 @@ public static class DraftEngine
         var candidates = legal.Where(copy =>
             !DraftPlan.IsFaction(copy.Alignment, DraftFaction.Impostor) &&
             !DraftPlan.IsFaction(copy.Alignment, DraftFaction.Neutral)).ToList();
-        if (Random.value < OptionalHostileOfferChance)
+        // A mixed seat can offer just one killer, even when every card fits in the hand.
+        // Weight the odds of including that card too. At weight 1 the odds stay 1:1.
+        var roll = Random.value;
+        var killerWeight = DraftFairness.Weight(slot);
+        var killerChance = killerWeight / (1f + killerWeight);
+        if (roll < Mathf.Max(OptionalHostileOfferChance, killerChance))
         {
             var optionalFactionChoices = legal.Where(copy =>
             {
@@ -431,8 +436,8 @@ public static class DraftEngine
                 return DraftPlan.IsFaction(copy.Alignment, faction) &&
                        (_plan.RemainingSpreadNeed(picks, faction) == 0 || _plan.HasMixedSeat(faction));
             }).ToList();
-            var nudge = Choose(optionalFactionChoices, 1, DraftFairness.Weight(slot)).FirstOrDefault();
-            if (nudge != null)
+            var nudge = Choose(optionalFactionChoices, 1, killerWeight).FirstOrDefault();
+            if (nudge != null && roll < (DraftFairness.IsKiller(nudge.Alignment) ? killerChance : OptionalHostileOfferChance))
             {
                 candidates.Add(nudge);
             }

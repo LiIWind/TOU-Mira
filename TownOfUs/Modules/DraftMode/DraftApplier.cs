@@ -41,5 +41,6 @@ public static class DraftApplier
 
         // A completed draft can still be cancelled during the countdown.
         DraftFairness.Record(applied);
+        if (applied.Count > 0) DraftHistoryRpc.SendSnapshot();
     }
 }
