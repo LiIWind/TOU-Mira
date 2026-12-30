@@ -22,6 +22,14 @@ public static class LobbyBehaviourPatches
     [HarmonyPostfix]
     public static void CheckHostChange() => LilWindVersionCheck.CheckHostChange();
 
+    [HarmonyPatch(typeof(AmongUsClient), nameof(AmongUsClient.ExitGame))]
+    [HarmonyPrefix]
+    public static void ClearDraftHistoryOnExit() => DraftFairness.Reset();
+
+    [HarmonyPatch(typeof(AmongUsClient), nameof(AmongUsClient.OnDisconnected))]
+    [HarmonyPrefix]
+    public static void ClearDraftHistoryOnDisconnect() => DraftFairness.Reset();
+
     [HarmonyPatch(typeof(LobbyBehaviour), nameof(LobbyBehaviour.Start))]
     [HarmonyPatch(typeof(TutorialManager), nameof(TutorialManager.Awake))]
     [HarmonyPostfix]

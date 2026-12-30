@@ -935,6 +935,30 @@ public static class TouRoleManagerPatches
             return true;
         }
 
+        // A completed draft already chose the teams. Do not roll a second,
+        // unused set of impostors or write those rolls into LastImps.
+        var distrib = OptionGroupSingleton<RoleOptions>.Instance.CurrentRoleDistribution();
+        if (distrib is RoleDistribution.Draft && Modules.DraftMode.DraftApplier.PendingDraftStates.Count > 0)
+        {
+            var draftedPlayers = Modules.DraftMode.DraftApplier.PendingDraftStates
+                .Select(state => state.PlayerId)
+                .ToHashSet();
+            Modules.DraftMode.DraftApplier.ApplyDraftResults(Modules.DraftMode.DraftApplier.PendingDraftStates);
+            Modules.DraftMode.DraftApplier.Clear();
+
+            foreach (var p in PlayerControl.AllPlayerControls)
+            {
+                if (p == null || p.Data == null || p.Data.Disconnected) continue;
+                if (draftedPlayers.Contains(p.PlayerId)) continue;
+                if (p.Data.Role == null || p.Data.Role.Role == 0)
+                {
+                    p.RpcSetRole(RoleTypes.Crewmate);
+                }
+            }
+
+            return false;
+        }
+
         var random = new System.Random();
 
         var players = GameData.Instance.AllPlayers.Excluding(x => SpectatorRole.TrackedSpectators.Contains(x.GetBestPlayerDenomination())).ToList();
@@ -1028,26 +1052,7 @@ public static class TouRoleManagerPatches
             }
         }
 
-        var distrib = OptionGroupSingleton<RoleOptions>.Instance.CurrentRoleDistribution();
-        if (distrib is RoleDistribution.Draft && Modules.DraftMode.DraftApplier.PendingDraftStates.Count > 0)
-        {
-            var draftedPlayers = Modules.DraftMode.DraftApplier.PendingDraftStates
-                .Select(state => state.PlayerId)
-                .ToHashSet();
-            Modules.DraftMode.DraftApplier.ApplyDraftResults(Modules.DraftMode.DraftApplier.PendingDraftStates);
-            Modules.DraftMode.DraftApplier.PendingDraftStates.Clear();
-
-            foreach (var p in PlayerControl.AllPlayerControls)
-            {
-                if (p == null || p.Data == null || p.Data.Disconnected) continue;
-                if (draftedPlayers.Contains(p.PlayerId)) continue;
-                if (p.Data.Role == null || p.Data.Role.Role == 0)
-                {
-                    p.RpcSetRole(RoleTypes.Crewmate);
-                }
-            }
-        }
-        else if (assignmentType is RoleSelectionMode.RoleList)
+        if (assignmentType is RoleSelectionMode.RoleList)
         {
             AssignRolesFromRoleList(infected);
         }

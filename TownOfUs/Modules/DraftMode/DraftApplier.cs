@@ -29,12 +29,17 @@ public static class DraftApplier
     {
         if (!AmongUsClient.Instance.AmHost) return;
 
+        var applied = new List<DraftSlotState>();
         foreach (var state in slotStates)
         {
             var player = MiscUtils.PlayerById(state.PlayerId);
-            if (player == null) continue;
+            if (player == null || !DraftManager.IsDraftablePlayer(player)) continue;
 
             player.RpcSetRole((RoleTypes)state.ChosenRoleId);
+            applied.Add(state);
         }
+
+        // A completed draft can still be cancelled during the countdown.
+        DraftFairness.Record(applied);
     }
 }

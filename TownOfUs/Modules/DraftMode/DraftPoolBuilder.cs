@@ -110,39 +110,29 @@ public sealed class DraftPlan
         };
     }
 
-    public List<DraftSpreadOffer?> AssignSpreadOffers(
+    internal Dictionary<int, DraftSpreadOffer> AssignSpreadOffers(
         IReadOnlyList<DraftCopy> picks,
-        int activePicks,
-        int remainingPicks)
+        IEnumerable<int> remainingSlots,
+        bool canOfferNeutralKiller)
     {
-        var deficits = new Dictionary<DraftFaction, int>
+        // Recompute the deficits after each batch. A player can decline an offer,
+        // pick a double-seat role, or cover a faction through a mixed seat.
+        var ranked = remainingSlots.OrderBy(DraftFairness.Priority).ToList();
+        var impostors = RemainingSpreadNeed(picks, DraftFaction.Impostor);
+        var neutrals = RemainingSpreadNeed(picks, DraftFaction.Neutral);
+        var offers = ranked.Take(impostors).ToDictionary(slot => slot,
+            _ => new DraftSpreadOffer(DraftFaction.Impostor, true));
+
+        var candidates = ranked.Skip(impostors);
+        if (!canOfferNeutralKiller)
         {
-            [DraftFaction.Impostor] = RequiredSeats(DraftFaction.Impostor) -
-                picks.Where(x => IsFaction(x.Alignment, DraftFaction.Impostor)).Sum(x => x.Weight),
-            [DraftFaction.Neutral] = RequiredSeats(DraftFaction.Neutral) -
-                picks.Where(x => IsFaction(x.Alignment, DraftFaction.Neutral)).Sum(x => x.Weight)
-        };
-        foreach (var faction in deficits.Keys.ToList())
-        {
-            deficits[faction] = Math.Max(0, deficits[faction]);
+            // Purely non-killing neutrals do not need a preference.
+            candidates = candidates.OrderBy(_ => Random.value);
         }
 
-        var offers = Enumerable.Repeat<DraftSpreadOffer?>(null, activePicks).ToList();
-        for (var i = 0; i < activePicks; i++)
+        foreach (var slot in candidates.Take(neutrals))
         {
-            // Every remaining pick is equally likely to be hostile. Otherwise the first players would always be.
-            var deficit = deficits.Values.Sum();
-            if (Random.RandomRangeInt(0, Math.Max(1, remainingPicks - i)) >= deficit)
-            {
-                continue;
-            }
-
-            var roll = Random.RandomRangeInt(0, deficit);
-            var factionToLock = roll < deficits[DraftFaction.Impostor]
-                ? DraftFaction.Impostor
-                : DraftFaction.Neutral;
-            offers[i] = new DraftSpreadOffer(factionToLock, true);
-            deficits[factionToLock]--;
+            offers[slot] = new DraftSpreadOffer(DraftFaction.Neutral, true);
         }
 
         return offers;

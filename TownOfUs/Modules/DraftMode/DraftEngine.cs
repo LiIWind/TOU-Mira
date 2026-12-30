@@ -97,6 +97,7 @@ public static class DraftEngine
         _doubleDraftCrewSlotsRemaining = 0;
         _running = true;
 
+        DraftFairness.Begin(players, playerSlots);
         DraftManager.Begin(playerSlots);
         DraftNetworkHelper.BroadcastStart(playerSlots);
         Coroutines.Start(Run(_session));
@@ -235,18 +236,19 @@ public static class DraftEngine
             var forcedCrewSlots = pending
                 .TakeLast(Math.Min(_doubleDraftCrewSlotsRemaining, pending.Count))
                 .ToHashSet();
-            var scheduledBatchSlots = batch.Where(slot => !forcedCrewSlots.Contains(slot)).ToList();
-            var spreadOffers = _plan.AssignSpreadOffers(Picked.Values.ToList(), scheduledBatchSlots.Count,
-                pending.Count - forcedCrewSlots.Count);
-            for (var i = 0; i < batch.Count; i++)
+            var picks = Picked.Values.ToList();
+            var canOfferNeutralKiller = _pool.Any(copy =>
+                copy.Alignment == RoleAlignment.NeutralKilling && IsLegal(copy, picks));
+            var spreadOffers = _plan.AssignSpreadOffers(picks,
+                pending.Where(slot => !forcedCrewSlots.Contains(slot)), canOfferNeutralKiller);
+            foreach (var slot in batch)
             {
-                var slot = batch[i];
                 SpreadOffers.Remove(slot);
                 if (forcedCrewSlots.Contains(slot))
                 {
                     SpreadOffers[slot] = new DraftSpreadOffer(DraftFaction.Crewmate, true);
                 }
-                else if (spreadOffers[scheduledBatchSlots.IndexOf(slot)] is { } spreadOffer)
+                else if (spreadOffers.TryGetValue(slot, out var spreadOffer))
                 {
                     SpreadOffers[slot] = spreadOffer;
                 }
@@ -413,7 +415,7 @@ public static class DraftEngine
                     pair.Value.Faction == spreadOffer.Faction && !Offers.ContainsKey(pair.Key) && IsOpen(pair.Key))
                 .Count();
             var maxOptions = Math.Max(1, factionChoices.Count - otherForcedOffers);
-            return Choose(factionChoices, Math.Min(Opts.OfferedRolesCount, maxOptions));
+            return Choose(factionChoices, Math.Min(Opts.OfferedRolesCount, maxOptions), DraftFairness.Weight(slot));
         }
 
         var candidates = legal.Where(copy =>
@@ -429,7 +431,7 @@ public static class DraftEngine
                 return DraftPlan.IsFaction(copy.Alignment, faction) &&
                        (_plan.RemainingSpreadNeed(picks, faction) == 0 || _plan.HasMixedSeat(faction));
             }).ToList();
-            var nudge = Choose(optionalFactionChoices, 1).FirstOrDefault();
+            var nudge = Choose(optionalFactionChoices, 1, DraftFairness.Weight(slot)).FirstOrDefault();
             if (nudge != null)
             {
                 candidates.Add(nudge);
@@ -456,7 +458,7 @@ public static class DraftEngine
         return neededChoices.Count > 0 ? Choose(neededChoices, 1) : legal;
     }
 
-    private static List<DraftCopy> Choose(List<DraftCopy> candidates, int count)
+    private static List<DraftCopy> Choose(List<DraftCopy> candidates, int count, float killerWeight = 1f)
     {
         var chosen = new List<DraftCopy>();
         while (chosen.Count < count)
@@ -465,7 +467,8 @@ public static class DraftEngine
             if (remaining.Count == 0) break;
 
             var weights = remaining
-                .Select(c => c.Chance * Mathf.Pow(DiversityPenalty, chosen.Count(x => x.Alignment == c.Alignment)))
+                .Select(c => c.Chance * Mathf.Pow(DiversityPenalty, chosen.Count(x => x.Alignment == c.Alignment))
+                    * (DraftFairness.IsKiller(c.Alignment) ? killerWeight : 1f))
                 .ToList();
             var roll = Random.value * weights.Sum();
             var index = 0;
@@ -499,7 +502,7 @@ public static class DraftEngine
         var count = Math.Max(1, Opts.OfferedRolesCount);
 
         var preferred = Offerable(slot);
-        var chosen = Choose(preferred.Where(x => !seen.Contains(x.RoleId)).ToList(), count);
+        var chosen = Choose(preferred.Where(x => !seen.Contains(x.RoleId)).ToList(), count, DraftFairness.Weight(slot));
         if (chosen.Count < count)
         {
             var fallback = RandomCrewBucket(slot, true);
