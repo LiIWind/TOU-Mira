@@ -3,7 +3,7 @@ using UnityEngine;
 namespace TownOfUs.Assets;
 
 /// <summary>
-/// Icons for the roles added in Lil Wind. All files are 256x256.
+/// Icons, effects and sounds for the roles added in Lil Wind.
 /// </summary>
 public static class LilWindAssets
 {
@@ -63,6 +63,10 @@ public static class LilWindAssets
     public static LoadableAsset<Sprite> PelicanIcon { get; } = Icon("PelicanIcon");
     public static LoadableAsset<Sprite> SniperIcon { get; } = Icon("SniperIcon");
     public static LoadableAsset<Sprite> AlchemistIcon { get; } = Icon("AlchemistIcon");
+    public static LoadableAsset<Sprite> AlchemistShieldIcon { get; } = Icon("AlchemistShieldIcon");
+    public static LoadableAsset<Sprite> AlchemistShieldButton { get; } = Button("AlchemistShieldIcon");
+    internal static LoadableAsset<Sprite> AlchemistShieldFrames { get; } =
+        new LoadableResourceAsset($"{Path}.AlchemistShieldFrames.png", TownOfUsPlugin.TouAssembly);
     public static LoadableAsset<Sprite> ManipulateButton { get; } = Button("ManipulateButton");
     public static LoadableAsset<Sprite> ManipulatedKillButton { get; } = Button("ManipulatedKillButton");
     public static LoadableAsset<Sprite> PelicanSwallowButton { get; } = Button("PelicanSwallowButton");

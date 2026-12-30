@@ -55,7 +55,7 @@ public static class AlchemistEvents
         var source = @event.Source;
         var target = @event.Target;
         if (@event.IsCancelled || MeetingHud.Instance || ExileController.Instance || source == target ||
-            !target.HasModifier<AlchemistShieldModifier>())
+            !target.TryGetModifier<AlchemistShieldModifier>(out var shield))
         {
             return;
         }
@@ -65,10 +65,19 @@ public static class AlchemistEvents
         if (source.AmOwner)
         {
             source.SetKillTimer(OptionGroupSingleton<GeneralOptions>.Instance.TempSaveCdReset);
-            Coroutines.Start(MiscUtils.CoFlash(TownOfUsColors.Alchemist, alpha: 0.5f));
         }
 
-        if (target.AmOwner)
+        ShowBlockedAttack(source, shield);
+    }
+
+    internal static void ShowBlockedAttack(PlayerControl source, AlchemistShieldModifier shield)
+    {
+        if (shield.Player.AmOwner)
+        {
+            shield.PlayImpact();
+        }
+
+        if (source.AmOwner || shield.Player.AmOwner)
         {
             Coroutines.Start(MiscUtils.CoFlash(TownOfUsColors.Alchemist, alpha: 0.5f));
         }

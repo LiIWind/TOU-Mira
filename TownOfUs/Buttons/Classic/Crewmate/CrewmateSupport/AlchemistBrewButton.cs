@@ -66,6 +66,7 @@ public sealed class AlchemistBrewButton : TownOfUsRoleButton<AlchemistRole>
         {
             _shownName = name;
             OverrideName(name);
+            OverrideSprite(potion == AlchemistPotion.Shield ? LilWindAssets.AlchemistShieldButton : Sprite);
         }
     }
 

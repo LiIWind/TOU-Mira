@@ -6,6 +6,7 @@ using MiraAPI.Patches.Stubs;
 using MiraAPI.Roles;
 using Reactor.Networking.Attributes;
 using TownOfUs.Buttons.Crewmate;
+using TownOfUs.Events.Crewmate;
 using TownOfUs.Interfaces;
 using TownOfUs.Modifiers.Crewmate;
 using TownOfUs.Modules.LilWindRoles;
@@ -130,6 +131,7 @@ public sealed class AlchemistRole(IntPtr cppPtr) : CrewmateRole(cppPtr), ITownOf
     [MethodRpc((uint)TownOfUsRpc.AlchemistShield)]
     public static void RpcShield(PlayerControl alchemist)
     {
+        if (MeetingHud.Instance || ExileController.Instance) return;
         if (alchemist.Data.Role is not AlchemistRole || alchemist.HasDied())
         {
             MiscUtils.RunAnticheatWarning(alchemist);
@@ -140,6 +142,29 @@ public sealed class AlchemistRole(IntPtr cppPtr) : CrewmateRole(cppPtr), ITownOf
         {
             alchemist.AddModifier<AlchemistShieldModifier>();
         }
+    }
+
+    // Sheriff and Officer stop at the shield before sending a murder request.
+    internal static void NotifyShieldedShot(PlayerControl target)
+    {
+        if (target.HasModifier<AlchemistShieldModifier>())
+        {
+            RpcShieldedShot(PlayerControl.LocalPlayer, target);
+        }
+    }
+
+    [MethodRpc((uint)TownOfUsRpc.AlchemistShieldedShot)]
+    public static void RpcShieldedShot(PlayerControl source, PlayerControl target)
+    {
+        if (LobbyBehaviour.Instance || MeetingHud.Instance || ExileController.Instance ||
+            !source || !target || source == target || (!source.AmOwner && !target.AmOwner) ||
+            source.Data?.Role is not (SheriffRole or OfficerRole) || target.Data?.Role is not AlchemistRole ||
+            source.HasDied() || target.HasDied() || !target.TryGetModifier<AlchemistShieldModifier>(out var shield))
+        {
+            return;
+        }
+
+        AlchemistEvents.ShowBlockedAttack(source, shield);
     }
 
     internal static bool CanWarp(PlayerControl player) =>

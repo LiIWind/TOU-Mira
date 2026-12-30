@@ -96,6 +96,7 @@ public sealed class SheriffShootButton : TownOfUsKillRoleButton<SheriffRole, Pla
 
         if (Target.HasModifier<BaseShieldModifier>())
         {
+            AlchemistRole.NotifyShieldedShot(Target);
             return;
         }
 

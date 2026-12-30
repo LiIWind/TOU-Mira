@@ -220,6 +220,7 @@ public enum TownOfUsRpc : uint
     LooperDirectKill,
     SoloImpostorCover,
     LobbyCodeChanged,
+    AlchemistShieldedShot,
 }
 
 internal enum TownOfUsInternalRpc : uint
