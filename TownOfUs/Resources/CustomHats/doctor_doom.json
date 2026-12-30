@@ -1,0 +1,7 @@
+{
+  "Name": "Doctor Doom",
+  "MatchPlayerColor": false,
+  "BlocksVisors": true,
+  "InFront": true,
+  "NoBounce": true
+}
