@@ -3,6 +3,7 @@ using MiraAPI.Modifiers;
 using MiraAPI.Hud;
 using MiraAPI.Utilities;
 using Reactor.Utilities;
+using TownOfUs.Events.Crewmate;
 using TownOfUs.Interfaces;
 using TownOfUs.Modifiers;
 using TownOfUs.Modules;
@@ -154,6 +155,11 @@ public sealed class PuppeteerControlButton : TownOfUsRoleButton<PuppeteerRole>, 
                             $"<b>{notificationText}</b>",
                             Color.white, new Vector3(0f, 1f, -20f), spr: TouRoleIcons.Puppeteer);
                         notif.Text.SetOutlineThickness(0.35f);
+                        return;
+                    }
+
+                    if (VeteranEvents.BlockRemoteAbility(plr))
+                    {
                         return;
                     }
 

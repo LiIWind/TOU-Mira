@@ -3,6 +3,7 @@ using MiraAPI.GameOptions;
 using MiraAPI.Modifiers;
 using MiraAPI.Networking;
 using MiraAPI.Utilities;
+using TownOfUs.Events.Crewmate;
 using TownOfUs.Modifiers;
 using TownOfUs.Modifiers.Crewmate;
 using TownOfUs.Options.Roles.Crewmate;
@@ -54,6 +55,11 @@ public sealed class WatchButton : TownOfUsRoleButton<LookoutRole>, ILegacyCapabl
                 playerMenu.ForceClose();
                 if (!plr || !plr.Data || plr.Data.Disconnected || plr.HasDied() || !CanStillWatch() ||
                     Timer > 0f || (LimitedUses && UsesLeft <= 0))
+                {
+                    return;
+                }
+
+                if (VeteranEvents.BlockRemoteAbility(plr))
                 {
                     return;
                 }

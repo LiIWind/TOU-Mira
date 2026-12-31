@@ -2,6 +2,7 @@
 using MiraAPI.Hud;
 using MiraAPI.Utilities;
 using Reactor.Utilities.Extensions;
+using TownOfUs.Events.Crewmate;
 using TownOfUs.Options.Roles.Crewmate;
 using TownOfUs.Roles.Crewmate;
 using UnityEngine;
@@ -78,7 +79,7 @@ public sealed class MirrorcasterMagicMirrorButton : TownOfUsRoleButton<Mirrorcas
             {
                 playerMenu.ForceClose();
 
-                if (plr != null)
+                if (plr != null && !VeteranEvents.BlockRemoteAbility(plr))
                 {
                     MirrorcasterRole.RpcMagicMirror(PlayerControl.LocalPlayer, plr);
 
