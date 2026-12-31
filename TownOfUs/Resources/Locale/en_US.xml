@@ -457,9 +457,10 @@ You may disable this message through your option menu.</string>
   <string name="LilWindCodeHelp">On Modded EU, type /code followed by a name. Use /code to check it or /code - to remove it.</string>
   <string name="LilWindCodeHostOnly">Only the host can set a custom code in a Modded EU lobby.</string>
   <string name="LilWindCodePending">Checking code availability on Steam…</string>
-  <string name="LilWindCodeActive">Your custom code is active. Find it next to the regular lobby code. On Modded EU, friends select Enter Code, type the code and press Enter.</string>
+  <string name="LilWindCodeActive">Your custom code is active. Find it next to the regular lobby code. Friends select Enter Code, type the code and press Enter.</string>
   <string name="LilWindCodeCleared">Custom code removed. The regular lobby code still works.</string>
   <string name="LilWindCodeFormat">Use 3 to 12 characters for your custom code (A–Z, 0–9).</string>
+  <string name="LilWindCodeRegionMissing">Modded EU is unavailable. Check the server list and try again.</string>
   <string name="LilWindCodeOffline">Steam is unavailable. Check your connection and try again.</string>
   <string name="LilWindCodeTaken">That code is taken. Please choose another one.</string>
   <string name="LilWindCodeSearching">Looking for a lobby on Modded EU…</string>
