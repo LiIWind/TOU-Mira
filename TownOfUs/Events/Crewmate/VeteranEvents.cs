@@ -138,16 +138,38 @@ public static class VeteranEvents
                 TouAchievements.DontPokeTheBear.Unlock();
             }
 
-            if (source.HasModifier<InvulnerabilityModifier>() || source.HasModifier<VeteranAlertModifier>())
-            {
-                // stops pestilence from softlocking the game when attacking vet, and stops vet from softlocking vet from other extension mod changes.
-                return;
-            }
+            Retaliate(source, target, indirect);
+        }
+    }
 
-            if ((TutorialManager.InstanceExists || source.AmOwner) && !indirect)
-            {
-                target.RpcCustomMurder(source, MeetingCheck.OutsideMeeting);
-            }
+    // Menu selections and stored targets bypass the targeted button event.
+    internal static bool BlockRemoteAbility(PlayerControl target)
+    {
+        var source = PlayerControl.LocalPlayer;
+        if (MeetingHud.Instance || ExileController.Instance || source.HasDied())
+        {
+            return true;
+        }
+
+        if (source == target || target.HasDied() || !target.HasModifier<VeteranAlertModifier>())
+        {
+            return false;
+        }
+
+        Retaliate(source, target, false);
+        return true;
+    }
+
+    private static void Retaliate(PlayerControl source, PlayerControl target, bool indirect)
+    {
+        if (indirect || source.HasModifier<InvulnerabilityModifier>() || source.HasModifier<VeteranAlertModifier>())
+        {
+            return;
+        }
+
+        if (TutorialManager.InstanceExists || source.AmOwner)
+        {
+            target.RpcCustomMurder(source, MeetingCheck.OutsideMeeting);
             MiscUtils.LogInfo(TownOfUsEventHandlers.LogLevel.Error, $"{target.Data.PlayerName} has a veteran alert, attacking {source.Data.PlayerName}!");
         }
     }

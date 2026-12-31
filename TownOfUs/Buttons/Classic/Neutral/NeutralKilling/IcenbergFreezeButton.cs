@@ -2,6 +2,7 @@ using MiraAPI.GameOptions;
 using MiraAPI.Hud;
 using MiraAPI.Modifiers;
 using Reactor.Utilities.Extensions;
+using TownOfUs.Events.Crewmate;
 using TownOfUs.Modifiers;
 using TownOfUs.Options.Roles.Neutral;
 using TownOfUs.Roles.Neutral;
@@ -46,6 +47,11 @@ public sealed class IcenbergFreezeButton : TownOfUsRoleButton<IcenbergRole>
             {
                 playerMenu.ForceClose();
                 if (plr == null || !CanStillFreeze() || Timer > 0f || !IcenbergRole.ShownInMenu(plr))
+                {
+                    return;
+                }
+
+                if (VeteranEvents.BlockRemoteAbility(plr))
                 {
                     return;
                 }

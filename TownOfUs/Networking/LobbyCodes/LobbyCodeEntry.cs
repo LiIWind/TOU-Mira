@@ -6,7 +6,7 @@ using UnityEngine;
 namespace TownOfUs.Networking.LobbyCodes;
 
 // The normal code field can submit as soon as the sixth character is typed.
-// Only change its behaviour after an explicit switch, never guess from the entered text.
+// Default to explicit submission so longer aliases can be typed in full.
 [RegisterInIl2Cpp]
 public sealed class LobbyCodeEntry(IntPtr cppPtr) : MonoBehaviour(cppPtr)
 {
@@ -21,6 +21,8 @@ public sealed class LobbyCodeEntry(IntPtr cppPtr) : MonoBehaviour(cppPtr)
     private Preview? _preview;
     private string _message = string.Empty;
     private int _limit;
+    private bool _initialized;
+    private bool _wasModdedEu;
     private bool _autoSubmit;
     private bool _hidden;
     private bool _autoSize;
@@ -33,6 +35,8 @@ public sealed class LobbyCodeEntry(IntPtr cppPtr) : MonoBehaviour(cppPtr)
     private void OnEnable()
     {
         _menu = GetComponent<EnterCodeManager>();
+        _wasModdedEu = false;
+        _initialized = false;
     }
 
     private void OnDisable()
@@ -43,10 +47,17 @@ public sealed class LobbyCodeEntry(IntPtr cppPtr) : MonoBehaviour(cppPtr)
 
     private bool CheckRegion()
     {
-        if (LobbyCodeHost.IsModdedEu) return true;
-        if (Active) Restore();
-        ClearPreview(true);
-        return false;
+        var eu = LobbyCodeHost.IsModdedEu;
+        if (_wasModdedEu && !eu)
+        {
+            if (Active) Restore();
+            ClearPreview(true);
+            _initialized = false;
+            _wasModdedEu = false;
+            return false;
+        }
+        _wasModdedEu = eu;
+        return true;
     }
 
     private void ClearPreview(bool clearCode)
@@ -112,6 +123,11 @@ public sealed class LobbyCodeEntry(IntPtr cppPtr) : MonoBehaviour(cppPtr)
     {
         if (!_menu || !_menu.isActiveAndEnabled || !CheckRegion()) return;
         var field = _menu.enterCodeField;
+        if (!_initialized && field)
+        {
+            _initialized = true;
+            if (!Active) Toggle();
+        }
         if (_preview != null && (!field || _preview.Edited || field.text != _preview.Code)) OnCodeEdited();
         if ((Active || _preview != null) && field)
         {
@@ -137,7 +153,7 @@ public sealed class LobbyCodeEntry(IntPtr cppPtr) : MonoBehaviour(cppPtr)
         }
 
         var field = _menu.enterCodeField;
-        if (!field || !LobbyCodeHost.IsModdedEu) return;
+        if (!field) return;
         if (_preview == null) _hidden = field.Hidden;
         _preview = null;
         Active = true;
@@ -179,11 +195,7 @@ public sealed class LobbyCodeEntry(IntPtr cppPtr) : MonoBehaviour(cppPtr)
     private void Search()
     {
         if (_pending != null) return;
-        if (!LobbyCodeHost.IsModdedEu)
-        {
-            Restore();
-            return;
-        }
+        if (!CheckRegion()) return;
 
         var alias = LobbyAlias.Parse(_menu.enterCodeField.text);
         if (alias == null)
@@ -199,11 +211,7 @@ public sealed class LobbyCodeEntry(IntPtr cppPtr) : MonoBehaviour(cppPtr)
         {
             if (!this || !Active || _pending != alias || !_menu || !_menu.isActiveAndEnabled) return;
             _pending = null;
-            if (!LobbyCodeHost.IsModdedEu)
-            {
-                Restore();
-                return;
-            }
+            if (!CheckRegion()) return;
 
             var field = _menu.enterCodeField;
             if (!alias.Name.Equals(field.text?.Trim(), StringComparison.OrdinalIgnoreCase))
@@ -217,6 +225,22 @@ public sealed class LobbyCodeEntry(IntPtr cppPtr) : MonoBehaviour(cppPtr)
                 var code = GameCode.IntToGameName(gameId);
                 if (code is { Length: 6 } && GameCode.GameNameToInt(code) == gameId)
                 {
+                    // RegionInstall can select a different region at startup. Only switch
+                    // after resolving a valid alias, leaving regular joins untouched.
+                    if (!LobbyCodeHost.IsModdedEu)
+                    {
+                        var region = ServerManager.InstanceExists
+                            ? ServerManager.Instance.AvailableRegions?.FirstOrDefault(r =>
+                                r != null && LobbyAlias.IsModdedEu(r.PingServer))
+                            : null;
+                        if (region != null) ServerManager.Instance.SetRegion(region);
+                        if (!LobbyCodeHost.IsModdedEu)
+                        {
+                            _message = MiraLocaleManager.Get("LilWindCodeRegionMissing");
+                            return;
+                        }
+                        _wasModdedEu = true;
+                    }
                     // Let the game show the host, permissions and capacity before joining.
                     Restore(code);
                     _preview = new Preview(alias.Name, code, gameId);
@@ -236,7 +260,7 @@ public sealed class LobbyCodeEntry(IntPtr cppPtr) : MonoBehaviour(cppPtr)
 
     private void OnGUI()
     {
-        if (!_menu || !_menu.isActiveAndEnabled || !LobbyCodeHost.IsModdedEu) return;
+        if (!_menu || !_menu.isActiveAndEnabled) return;
         _button ??= new GUIStyle(GUI.skin.button) { fontStyle = FontStyle.Bold };
         _label ??= new GUIStyle(GUI.skin.box) { alignment = TextAnchor.MiddleCenter };
         float scale = Mathf.Min(Screen.width / 1280f, Screen.height / 720f);

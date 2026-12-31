@@ -1,6 +1,7 @@
 using MiraAPI.GameOptions;
 using MiraAPI.Modifiers;
 using MiraAPI.Utilities;
+using TownOfUs.Events.Crewmate;
 using TownOfUs.Modifiers.Crewmate;
 using TownOfUs.Options.Roles.Crewmate;
 using TownOfUs.Roles.Crewmate;
@@ -31,7 +32,7 @@ public sealed class LookoutViewButton : TownOfUsRoleButton<LookoutRole>
     protected override void OnClick()
     {
         var target = WatchedTarget;
-        if (target == null)
+        if (target == null || VeteranEvents.BlockRemoteAbility(target))
         {
             return;
         }
