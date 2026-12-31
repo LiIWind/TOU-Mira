@@ -6,7 +6,7 @@ using UnityEngine;
 namespace TownOfUs.Networking.LobbyCodes;
 
 // The normal code field can submit as soon as the sixth character is typed.
-// Only change its behaviour after an explicit switch, never guess from the entered text.
+// Default to explicit submission on Modded EU so longer aliases can be typed in full.
 [RegisterInIl2Cpp]
 public sealed class LobbyCodeEntry(IntPtr cppPtr) : MonoBehaviour(cppPtr)
 {
@@ -21,6 +21,7 @@ public sealed class LobbyCodeEntry(IntPtr cppPtr) : MonoBehaviour(cppPtr)
     private Preview? _preview;
     private string _message = string.Empty;
     private int _limit;
+    private bool _initialized;
     private bool _autoSubmit;
     private bool _hidden;
     private bool _autoSize;
@@ -33,6 +34,7 @@ public sealed class LobbyCodeEntry(IntPtr cppPtr) : MonoBehaviour(cppPtr)
     private void OnEnable()
     {
         _menu = GetComponent<EnterCodeManager>();
+        _initialized = false;
     }
 
     private void OnDisable()
@@ -44,6 +46,7 @@ public sealed class LobbyCodeEntry(IntPtr cppPtr) : MonoBehaviour(cppPtr)
     private bool CheckRegion()
     {
         if (LobbyCodeHost.IsModdedEu) return true;
+        _initialized = false;
         if (Active) Restore();
         ClearPreview(true);
         return false;
@@ -112,6 +115,11 @@ public sealed class LobbyCodeEntry(IntPtr cppPtr) : MonoBehaviour(cppPtr)
     {
         if (!_menu || !_menu.isActiveAndEnabled || !CheckRegion()) return;
         var field = _menu.enterCodeField;
+        if (!_initialized && field)
+        {
+            _initialized = true;
+            if (!Active) Toggle();
+        }
         if (_preview != null && (!field || _preview.Edited || field.text != _preview.Code)) OnCodeEdited();
         if ((Active || _preview != null) && field)
         {

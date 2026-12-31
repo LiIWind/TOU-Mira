@@ -145,12 +145,6 @@ public static class LobbyJoin
             return;
         }
 
-        if (LobbyCodeEntry.Active)
-        {
-            if (Text) Text.text = string.Empty;
-            return;
-        }
-
         if (Input.GetKeyDown(KeyCode.Tab) && !JoiningAttempted)
         {
             AmongUsClient.Instance.StartCoroutine(AmongUsClient.Instance.CoFindGameInfoFromCodeAndJoin(GameId));
